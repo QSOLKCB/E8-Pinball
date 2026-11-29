@@ -23,6 +23,7 @@ function cabinet() {
   window.navigator = {getGamepads:()=>pads};
   document.querySelectorAll = ()=>[button];
   document.querySelector = ()=>dialog;
+  document.hasFocus = ()=>!document.hidden;
   button.dataset = {action:'plunger'};
   button.classList = {toggle() {}};
   button.setPointerCapture = () => {};
@@ -58,11 +59,12 @@ test('hidden and blurred windows release controls, preserve cancel, and pause th
   const c=cabinet();
   c.down('Space'); c.down('KeyA'); c.input.sample();
   c.window.fire('blur'); assert.equal(c.input.sample(),32); assert.equal(c.signals.at(-1),'blur');
+  c.down('KeyA'); assert.equal(c.input.sample(),0); c.window.fire('focus');
   c.down('KeyP'); c.down('Escape'); assert.equal(c.signals.filter(s=>s==='pause').length,2);
   c.window.fire('keydown',{code:'KeyP',repeat:true}); assert.equal(c.signals.filter(s=>s==='pause').length,2);
   c.down('ShiftRight'); c.document.hidden=true;
   c.document.fire('visibilitychange'); c.down('ShiftLeft'); assert.equal(c.input.sample(),0);
-  c.document.hidden=false; c.dialog(true); c.down('KeyA');
+  c.document.hidden=false; c.document.fire('visibilitychange'); c.dialog(true); c.down('KeyA');
   assert.equal(c.input.sample(),0); c.dialog(false); c.input.destroy();
   c.down('KeyA'); assert.equal(c.input.sample(),0);
 });

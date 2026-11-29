@@ -1,0 +1,7 @@
+# Working on E8 Pinball
+
+Run commands at the repository root with Node 22 or newer. Serve index.html from a static server to develop. Run `node --test tests/*.test.mjs` after changing logic and `node scripts/offline.mjs` after changing the module graph. Read docs/VERIFICATION.md for the browser and endurance checks.
+
+Keep simulation at 120 ticks per second. Route device inputs through the recorded bit mask. Keep clocks, browser storage, randomness, sound and rendering out of the simulation. Review table collider and visible hardware changes together. Increment the table revision when changing a shipped table's semantics and keep replay compatibility explicit.
+
+Use relative paths. Ship local assets and native ES modules. Preserve the upstream notices, source paths and hashes when adapting code. Update vendor/ENGINE_PIN.json when changing a pin. Avoid introducing runtime packages. Keep artwork, audio and rules original. Owner approval is required to merge, tag or publish a release.

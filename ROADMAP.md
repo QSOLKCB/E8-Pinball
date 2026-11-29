@@ -1,0 +1,16 @@
+# Proposed release sequence
+
+| Version | Mission | Proposed scope |
+| --- | --- | --- |
+| v0.1.0 | E8-PIN-001 · The Geometry Machine | First restored cabinet, one playable table, verifiable offline build |
+| v0.2.0 | E8-PHYS-001 · Mechanical Precision | Physics laboratory, controlled time-step experiments, elevated ramps and wireforms |
+| v0.3.0 | E8-AUDIO-001 · Copper, Paula & Steel | Deeper tracker score, ADSR and Paula-inspired sample-voice design |
+| v0.4.0 | E8-RULES-001 · Beyond the High Score | Deeper shot chains, wizard modes and local multiplayer |
+| v0.5.0 | E8-MULTI-001 · Multiball Madness | Physical locks, multiball collisions and releases |
+| v0.6.0 | E8-CABINET-001 · The Virtual Arcade Cabinet | Cabinet options, 2.5D rendering and hardware characterisation |
+| v0.7.0 | E8-TABLES-001 · The Eight Machines | Seven additional hand-tuned tables |
+| v0.8.0 | E8-REPLAY-001 · Replay Theatre & Championships | Frame stepping, trajectory inspection and championship progression |
+| v0.9.0 | E8-FOUNDRY-001 · The Table Foundry | Custom table creation and creator interoperability |
+| v1.0.0 | THE LOST ARCADE COLLECTION | Eight-machine collection and release qualification |
+
+The v0.1.0 review is split into E8-PIN-001 foundation and the stacked E8-PIN-002 Classic Arcade Polish Pass. Later entries are development proposals.

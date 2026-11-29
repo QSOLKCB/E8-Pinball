@@ -27,6 +27,7 @@ export function createInput({
   let previousStart = false;
   let suppressPad = false;
   let currentPad = -1;
+  let focused = true;
 
   function listen(target, event, listener) {
     target.addEventListener(event, listener);
@@ -61,20 +62,27 @@ export function createInput({
     cancel ||= Boolean(heldMask() & actions.plunger);
     held.clear();
     taps.clear();
-    suppressPad = true;
+    suppressPad ||= Boolean(padMask || previousStart);
     padMask = 0;
     paintControls();
   }
   function loseFocus() {
+    focused = false;
+    suppressPad = true;
     release();
     onBlur();
   }
   const modal = () => !!doc.querySelector('dialog[open], [role="dialog"]:not([hidden])');
   listen(win, 'blur', loseFocus);
+  listen(win, 'focus', () => { focused = true; });
+  listen(win, 'pageshow', () => { focused = doc.hasFocus(); });
   listen(win, 'pagehide', loseFocus);
-  listen(doc, 'visibilitychange', () => { if (doc.hidden) loseFocus(); });
+  listen(doc, 'visibilitychange', () => {
+    if (doc.hidden) loseFocus();
+    else focused = doc.hasFocus();
+  });
   listen(win, 'keydown', event => {
-    if (doc.hidden || event.defaultPrevented || event.altKey || event.metaKey || event.ctrlKey || modal()) return;
+    if (!focused || doc.hidden || event.defaultPrevented || event.altKey || event.metaKey || event.ctrlKey || modal()) return;
     if (event.target?.closest?.('input, select, textarea, [contenteditable="true"]')) return;
     if ((event.code === 'Enter' || event.code === 'Space') && event.target?.closest?.('button, a, summary')) return;
     if (event.code === 'Enter' || event.code === 'Escape' || event.code === 'KeyP') {
@@ -125,7 +133,7 @@ export function createInput({
     if (event.gamepad.index === currentPad) forgetPad();
   });
   function poll() {
-    if (doc.hidden || modal() || !win.navigator?.getGamepads) return;
+    if (!focused || doc.hidden || modal() || !win.navigator?.getGamepads) return;
     let pads;
     try { pads = win.navigator.getGamepads(); } catch { forgetPad(); return; }
     const pad = Array.from(pads).find(p => p?.connected && p.mapping === 'standard');
@@ -137,6 +145,7 @@ export function createInput({
       (sample.plunger ? 4 : 0) | (sample.nudgeLeft ? 8 : 0) | (sample.nudgeRight ? 16 : 0);
     if (suppressPad) {
       suppressPad = Boolean(nextMask || sample.start);
+      previousStart = sample.start;
       return;
     }
     const rising = nextMask & ~padMask;

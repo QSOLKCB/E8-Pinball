@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#091320"><link rel="icon" href="data:,"><link rel="stylesheet" href="./cabinet.css"><title>E8 Pinball — The Lost Arcade Collection</title></head>
+<body><header><h1>E8 Pinball</h1><p>The Lost Arcade Collection</p></header><main>
+<canvas id="playfield" width="540" height="741" aria-label="Geometry Machine playfield"></canvas>
+<section><h2>The Geometry Machine</h2><div id="status"></div><h3>Score</h3><output id="score"></output><p>Best <b id="best"></b> · Ball <b id="ball"></b>/3 · Bonus <b id="multiplier"></b></p><p>Roots <b id="roots"></b>/240</p><p id="objective"></p>
+<button id="start"><span id="primary-label">Start game</span></button> <button id="pause">Pause / Resume</button>
+<p><button data-action="left">Left flip</button><button data-action="right">Right flip</button><button data-action="plunger">Plunger</button><button data-action="nudgeLeft">Nudge</button></p>
+<p><button id="machines">Machines</button> <button id="scores">Scores</button> <button id="help">How to play</button></p>
+<p><button id="sound">Effects</button> <button id="music">Music</button> <label>Volume <input id="volume" type="range" min="0" max="1" step=".05" value=".6"></label></p>
+<p>Eight dimensions. One steel ball. Infinite possibilities.</p></section></main>
+<dialog id="overlay" aria-labelledby="dialog-title"><h2 id="dialog-title"></h2><div id="dialog-body"></div><button id="dialog-close">Close</button></dialog>
+<script type="module" src="./game/cabinet.js"></script></body></html>
