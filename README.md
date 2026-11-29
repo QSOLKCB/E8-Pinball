@@ -48,6 +48,6 @@ Read the [verification record](docs/VERIFICATION.md) for workloads, measured res
 
 ## Deployment and licence
 
-The Pages workflow runs tests, builds the single-file edition and stages only the public cabinet. Select GitHub Actions as the Pages source. On an accepted push to main, the intended mount is `https://qsolkcb.github.io/E8-Pinball/`; its standalone edition is at `dist/e8-pinball.html` beneath that mount. Relative paths also support hosting elsewhere.
+The [prepared Pages workflow](.github/pages.yml) runs tests, builds the single-file edition and stages only the public cabinet. To activate it, a maintainer with GitHub workflow-write permission can move it to `.github/workflows/pages.yml` and select GitHub Actions as the Pages source. GitHub rejected the active workflow path under the implementation credential. On an accepted push to main, the intended mount is `https://qsolkcb.github.io/E8-Pinball/`; its standalone edition is at `dist/e8-pinball.html` beneath that mount. Relative paths also support hosting elsewhere.
 
 Apache-2.0. See [LICENSE](LICENSE), [NOTICE](NOTICE), [architecture](docs/ARCHITECTURE.md), [physics](docs/PHYSICS.md), [table format](docs/TABLE_FORMAT.md), [E8 mathematics](docs/E8_MATHEMATICS.md) and the [release roadmap](ROADMAP.md).
