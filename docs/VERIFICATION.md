@@ -1,6 +1,8 @@
 # Verification record
 
-## Foundation
+The [v0.2.0 candidate results](#elevated-candidate) cover the complete machine. The two v0.1.0 sections preserve the original release evidence.
+
+## v0.1.0 foundation
 
 The foundation passed 21 local test cases, covering all 50 launch strengths, first-input handling, multi-owner controls, cancellation, circle/capsule and moving-bat contacts, rollovers, scoring, settling all three balls, root enumeration, rejection of invalid receipts and geometry, clock partitioning, pause, and storage failure. A prolonged replay check compresses an hour of held input into one change. The ten upstream Games2 pinball tests and 22 tagged VANILLAJS tests for the three imported modules also passed.
 
@@ -46,7 +48,7 @@ Rendering measurements use live requestAnimationFrame scheduling separately from
 
 The live GitHub Pages deployment, subjective play feel, physical controller mapping, actual touch hardware and numerical identity across browsers remain unverified.
 
-## Classic Arcade Polish Pass
+## v0.1.0 Classic Arcade Polish Pass
 
 Run on 29 November 2026. The accepted foundation tree at `622549bd5fbb22e4a87c1bd3a72c4b878e0886df` matches the PR A candidate. The polish pass uses the same core simulation and table revision. The final suite has 24 passing cases across core (14), devices and provenance (5), persistence (2) and audio (3). The audio tests compare whole-song and partial renders, exercise individual cues and saturate the bounded voice pool.
 
@@ -80,7 +82,8 @@ Reproduce the candidate checks from the repository root with Node 22+ and local 
 ```sh
 node --test tests/*.test.mjs
 node --expose-gc tests/core-stress.mjs 1000
-node tests/mechanics-stress.mjs
+node tests/mechanics-stress.mjs 1000
+node tests/route-endurance.mjs 1000
 node tests/lab-rates.mjs
 node tests/recording-benchmark.mjs
 node scripts/offline.mjs
@@ -95,3 +98,28 @@ Programmed rigs provide reproducible mechanical measurements. The full-game endu
 The Mechanical Precision foundation completed 1,000 public-input games and replayed 3,866,468 ticks. The contact workload repeated 1,000 high-speed rail flights and 1,000 moving-bat flights. A diagnostic exposed a feed into a heel obstructed by an inlane guide. The failure and an explicit regression are retained. Exact rail endpoint error stayed below 2.01 × 10⁻⁹ units in those trajectories. The 32-row configuration ledger qualified 120 Hz with three substeps and swept rails. [Foundation games](evidence/phys001/foundation/games.json) · [Contact workload](evidence/phys001/high-speed-contacts.json) · [Rate study](PHYSICS_LAB.md) · [Flipper characterization](FLIPPER_CHARACTERISATION.md)
 
 The foundation browser test completed the game from the project path and the disconnected standalone file, replaying both to 59,850 points and digest c1b82675. Normal and quarter-speed diagnostic receipts agreed at the same tick. [Browser results](evidence/phys001/foundation/chrome-headless.json) · [Interactive timing shot map](evidence/phys001/foundation/lab-shot-map.png)
+
+### Elevated candidate
+
+All **52 project tests** passed. The final cabinet uses table revision 3, physics `mechanical-precision-route-1`, 120 ticks per second, three substeps and a maximum of three swept rail contacts per substep. Tests include all 240 distinct scaled E8 roots, 50 spring settings, two held-bat traps, a timed shooting assay from each inlane, shape and layer validation, simultaneous switch awards, scope controls and both replay engines. [Individual test results](evidence/phys002/tests.tap)
+
+| Independent workload | Observed results |
+| --- | --- |
+| 1,000 complete three-ball games and 1,000 independent replays | 3,850,616 ticks per pass, 3,000 drains, 567 saves, 14,566 bat-contact switch events. All eight targets registered hits. Longest game 9,915 ticks. |
+| Elevated mechanisms during those games | 1,468 entries, 803 scoring ascents, 815 physical exits, 653 rollbacks, three reversals, 302 Symmetry Circuits and 76 Precision Bonuses. Tilt can suppress a crest award. |
+| 1,000 targeted guide launches, each repeated | 500 complete returns, 500 rollbacks, 1,191 lateral wall impacts across 80,564 ticks per pass, with matching digests. Largest center displacement 9.906 units/tick. Largest observed gain above entry energy 0.00857 units²/tick². |
+| 1,000 seeded rail and moving-bat pairs, each repeated | 1,000 rail impacts and 3,573 bat contacts across both bats. Maximum analytic rail position error 2.01 × 10⁻⁹ units, time error 3.34 × 10⁻¹⁵ base ticks and zero observed passive kinetic-energy gain. |
+
+The game controller drives only recorded public inputs. It checks contact cooldowns, score changes against the per-tick event ledger, single ownership of route entry and exit, one crest award per traversal, forward progress, stock, finite motion and replay digests. The guide rig independently varies entry speed and lateral offset. The rail rig uses analytic impact solutions and the bat rig checks moving surfaces under the production speed cap. All three final workloads completed without a failed invariant. [Games](evidence/phys002/games.json) · [Guides](evidence/phys002/route-trials.json) · [High-speed contacts](evidence/phys002/contacts.json)
+
+The first full-game run exposed a faulty guide clearance at seed 653, tick 2,906. The next tick rejected the acquired state. The original input prefix now exercises the corrected entry. The first obstructed heel experiment, changed timing and drain expectations, inclined-nudge energy error, overlapping award message and short-survey drawing defect are also documented with regressions. [First failure receipt](evidence/phys002/seed-653-original-failure.json) · [Route corrections](RAMP_MECHANICS.md) · [Flipper observations](FLIPPER_CHARACTERISATION.md) · [Heel fixture](COLLISION_MODEL.md)
+
+The hosted-path and disconnected tests exercise all three balls, keyboard and touch-emulated flippers, launch, cancellation, pause, lab stepping and reset, normal/slow receipts, legacy and current replay verification, reduced motion, high-score persistence and independent audio controls. The cabinet replay ended at 28,675 points and digest `1ccd6c8b`. A separate four-tick launch and timed right flip climbed the ramp, crossed the wire and returned to the lower field at 1,825 points. The network-disabled edition requested one file. [Hardware Chrome](evidence/phys002/chrome-display.json) · [Headless Chrome](evidence/phys002/chrome-headless.json) · [Performance comparison](PERFORMANCE_COMPARISON.md)
+
+Two builds produced the same 296,008-byte standalone HTML, SHA-256 `df55a91eac4d7a3cb3b709fb5c80480e6cd4c9cf60c4f7c4d9ac44f1b4d56412`. The increase of 99,625 bytes over v0.1.0 includes the byte-identical legacy engine, production diagnostics, laboratory, elevated mechanisms and procedural artwork in the import map. [Build receipt](evidence/phys002/offline.json)
+
+### Review and release gates
+
+GitHub Pages uses the repository root on main. The repository has a Pages build on that branch. No required branch checks or pull-request CI workflow were configured during this review. The current GitHub credential has repository access and lacks the workflow scope. A maintainer who needs hosted CI can install [.github/mechanical-checks.yml](../.github/mechanical-checks.yml) as `.github/workflows/mechanical-checks.yml` on the elevated branch using an account with workflow-write permission. Push that change and verify **Mechanical qualification / qualify** against the resulting head SHA before approval. The job runs the regressions, all three seeded workloads and the standalone reproducibility check. The existing Pages deployment requires no configuration change.
+
+For owner playtesting, open the reviewed single-file cabinet. Compare a weak and strong entry in **Physics lab → Weyl Ascent**, then try the shot with a flipper from each inlane in a three-ball game. Catch the Gosset Return on the left and try the lit right-bank shot. Check keyboard, physical controller or touchscreen feel, mix balance and ball visibility on the intended display. Preserve a replay from **Game over → Save replay** and verify it in **High scores**. Owner playtesting and explicit release authorization remain open. The measurements cover the tested hardware and same-runtime replay identity.

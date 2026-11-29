@@ -1,0 +1,7 @@
+{
+  "command": "node scripts/offline.mjs",
+  "bytes": 296008,
+  "firstBuildSHA256": "df55a91eac4d7a3cb3b709fb5c80480e6cd4c9cf60c4f7c4d9ac44f1b4d56412",
+  "secondBuildSHA256": "df55a91eac4d7a3cb3b709fb5c80480e6cd4c9cf60c4f7c4d9ac44f1b4d56412",
+  "matched": true
+}

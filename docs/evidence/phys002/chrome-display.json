@@ -1,0 +1,150 @@
+{
+  "browser": "Chrome/158.0.8127.36",
+  "mode": "headed",
+  "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5060 Ti/PCIe/SSE2, OpenGL ES 3.2 NVIDIA 595.99.02)",
+  "compositing": "enabled",
+  "hosted": {
+    "balls": [
+      "1",
+      "2",
+      "3"
+    ],
+    "frames": 2293,
+    "mode": "ended",
+    "score": 28675,
+    "summary": "Game over",
+    "digest": "1ccd6c8b",
+    "lab": {
+      "choices": [
+        "rolling",
+        "rail",
+        "capsule",
+        "flipper",
+        "timing",
+        "plunger",
+        "bumper",
+        "sling",
+        "spin",
+        "high-speed",
+        "nudge",
+        "energy",
+        "rate",
+        "ramp",
+        "wire"
+      ],
+      "ticks": 18,
+      "guideEvents": {
+        "ramp-entry": 1,
+        "ascent": 1,
+        "wire-entry": 1,
+        "guide-wall": 1,
+        "wire-exit": 1,
+        "rail": 4,
+        "sling": 2,
+        "bumper": 1
+      }
+    },
+    "routeScore": 1825,
+    "legacyResult": "Verified · 15,625 points · 70310ac2",
+    "resourceCount": 32,
+    "sampleRate": 48000,
+    "liveRms": 0.0011771217475151168,
+    "mutedRms": 0
+  },
+  "offline": {
+    "balls": [
+      "1",
+      "2",
+      "3"
+    ],
+    "frames": 2293,
+    "mode": "ended",
+    "score": 28675,
+    "summary": "Game over",
+    "digest": "1ccd6c8b",
+    "lab": {
+      "choices": [
+        "rolling",
+        "rail",
+        "capsule",
+        "flipper",
+        "timing",
+        "plunger",
+        "bumper",
+        "sling",
+        "spin",
+        "high-speed",
+        "nudge",
+        "energy",
+        "rate",
+        "ramp",
+        "wire"
+      ],
+      "ticks": 18,
+      "guideEvents": {
+        "ramp-entry": 1,
+        "ascent": 1,
+        "wire-entry": 1,
+        "guide-wall": 1,
+        "wire-exit": 1,
+        "rail": 4,
+        "sling": 2,
+        "bumper": 1
+      }
+    },
+    "routeScore": 1825,
+    "legacyResult": "Verified · 15,625 points · 70310ac2",
+    "resourceCount": 1,
+    "sampleRate": 48000,
+    "liveRms": 0.004033807400638751,
+    "mutedRms": 0
+  },
+  "render": {
+    "frames": 150,
+    "bitmap": [
+      720,
+      988
+    ],
+    "drawMedianMs": 0.09999999962747097,
+    "drawP95Ms": 0.20000000018626451,
+    "rafP95Ms": 17.09999999999991,
+    "meanFps": 59.94485073732164
+  },
+  "overlay": {
+    "frames": 150,
+    "canvas": [
+      600,
+      540
+    ],
+    "drawMedianMs": 0.09999999962747097,
+    "drawP95Ms": 0.20000000018626451
+  },
+  "liveGame": {
+    "elapsedMs": 15001.5,
+    "frames": 899,
+    "liveFrames": 886,
+    "completedGames": 0,
+    "previousScore": 0,
+    "rafP50Ms": 16.69999999999891,
+    "rafP99Ms": 18.699999999999818,
+    "meanFps": 59.92734059927341,
+    "rafP95Ms": 18,
+    "maxIntervalMs": 33.39999999999998,
+    "finalPhase": "playing",
+    "score": 12175
+  },
+  "sustained": {
+    "elapsedMs": 120001.2,
+    "frames": 7199,
+    "liveFrames": 7095,
+    "completedGames": 2,
+    "previousScore": 134900,
+    "rafP50Ms": 16.69999999999709,
+    "rafP99Ms": 19.599999999998545,
+    "meanFps": 59.99106675599911,
+    "rafP95Ms": 18.899999999999864,
+    "maxIntervalMs": 32.099999999999966,
+    "finalPhase": "playing",
+    "score": 8450
+  }
+}
