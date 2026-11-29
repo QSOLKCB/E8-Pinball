@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.3.0 candidate · Copper, Paula & Steel
+## v0.3.0 · Copper, Paula & Steel
 
 - Play six original four-channel arrangements, an adaptive selection or classic Eightfold. Separate music and mechanical switches share a master volume.
 - Hear the ball cross from wood to brass and chrome, with bounded layered strikes, rolling textures, flipper end-stops and spring releases.
