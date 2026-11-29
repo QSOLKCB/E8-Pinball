@@ -4,9 +4,11 @@
 
 A lost 1996 arcade cabinet, imagined by QSOL-IMC. **The Geometry Machine** is the first of eight proposed original machines. Shoot the side targets to light the dimension bank, collect roots and open the upper orbit for a Gosset jackpot. One early ball save gives you a second chance. The other seven cabinets appear in the collection menu as future machines.
 
+![The Geometry Machine in attract mode](docs/evidence/cabinet.png)
+
 ## Play
 
-Use a current desktop or touchscreen browser. Open the standalone game directly from disk, or serve the source checkout at any static path.
+Open [the standalone cabinet](dist/e8-pinball.html) from a downloaded checkout in a current browser. The file includes the table, artwork, music, runtime and notices. Rebuild it with the following command.
 
 ```sh
 node scripts/offline.mjs
@@ -23,12 +25,13 @@ For local development, run `uv run --no-project python -m http.server 3000 --bin
 | Nudge | Z left, X or N right |
 | Pause / resume | P or Escape |
 
-Touch controls sit beside the table on small screens. Standard gamepads use the shoulder buttons for flippers and A for the plunger. See [controls](docs/CONTROLS.md).
+Touch controls sit below the table on small screens. Standard gamepads use the shoulder buttons for flippers and A for the plunger. See [controls](docs/CONTROLS.md).
 
 ## Inside the machine
 
 - One three-ball table with a spring plunger, moving flippers, three powered bumpers, two slings, side targets, return lanes, rollovers and an upper orbit.
 - Integer enumeration of all 240 scaled E8 roots. Gameplay assigns them as collectibles. Each newly lit dimension builds a ball-end bonus. Mirrored and ascending shots award extra points.
+- A painted playfield, original amber matrix numerals, mechanical animation and a silent attract game. The four-channel tracker piece *Eightfold* accompanies the ball, with separate music, effects and master volume controls.
 - Bounded 120 Hz simulation, tick-indexed input recording, a game-over scorecard and a downloadable replay receipt. High scores persist in the local browser when storage is available.
 - The simulation and input build on Games2's Orbital Pinball. The vendored VANILLAJS clock is byte-identical to its predecessor in that cabinet. The receipt includes the exact revisions, original paths, hashes and licences. [Upstream inspection](docs/UPSTREAM.md) · [Engine receipt](vendor/ENGINE_PIN.json)
 

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import {FixedClock} from '../vendor/vanillajs/modules/time/index.js';
-import {TABLE, HZ, INPUT} from './core/game.js';
+import {TABLE, HZ, INPUT, createGame, stepGame} from './core/game.js';
 import {createRecorder} from './core/replay.js';
 import {createRenderer} from './render.js';
 import {createInput} from './input.js';
@@ -23,6 +23,7 @@ const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const dialog = $('overlay');
 let mode = 'attract';
 let recorder = createRecorder(1);
+let demo = createGame(8);
 let scores = loadScores();
 let completed = null;
 let previousFrame;
@@ -133,6 +134,7 @@ function summary() {
   const save = completed ? element('button', 'Save replay') : element('p', 'Replay limit of one hour reached.');
   if (completed) save.onclick = downloadReplay;
   show('Game over', element('p',format(s.score) + ' points · ' + s.rootCount + ' roots collected'),
+    element('p', 'Banks completed: ' + s.banks + ' · Final ball bonus: ' + format(s.bonusPaid)),
     element('h3','Local high scores'), scoreList(), save);
 }
 $('start').onclick = () => { audio.activate(); start(); };
@@ -145,8 +147,15 @@ $('help').onclick = () => show('How to play',
   element('p','On a standard gamepad use the shoulders to flip, A to launch, X/B to nudge and Start to start or pause.'));
 $('machines').onclick = () => {
   const list = element('ol','');
-  for (const [i,name] of machines.entries()) list.append(element('li',name + (i ? ' · Future machine' : ' · Selected')));
-  show('The lost arcade collection',list);
+  list.className = 'machine-list';
+  for (const [i,name] of machines.entries()) {
+    const row = element('li','');
+    row.append(element('span',name),element('small',i ? 'Future machine' : 'Selected'));
+    list.append(row);
+  }
+  const play = element('button', mode === 'active' || mode === 'paused' ? 'Resume Geometry Machine' : 'Play Geometry Machine');
+  play.onclick = () => { dialog.close(); audio.activate(); start(); };
+  show('The lost arcade collection',list,play);
 };
 $('scores').onclick = () => show('Local high scores',scoreList());
 $('sound').onclick = () => { effects = !effects; audio.setEffects(effects); audio.activate(); sync(); };
@@ -168,7 +177,10 @@ function tick() {
   const s = recorder.state;
   audio.update(s);
   for (const event of s.events) {
-    if (notices[event.type]) {
+    if (event.type === 'bonus' && event.points) {
+      lastNotice = 'Ball bonus +' + format(event.points);
+      noticeUntil = s.tick + 2*HZ;
+    } else if (notices[event.type]) {
       lastNotice = notices[event.type];
       noticeUntil = s.tick + HZ;
     }
@@ -182,12 +194,27 @@ function tick() {
     summary();
   }
 }
+// The silent attract game uses the same hardware, without recording scores.
+function attractTick() {
+  if (demo.phase === 'over') demo = createGame(8);
+  let mask = 0;
+  if (demo.phase === 'shooter' && demo.tick > HZ*2 && demo.chargeTicks < 25) mask = INPUT.PLUNGER;
+  if (demo.phase === 'playing' && demo.ball.y > 379 && demo.ball.vy > 0) {
+    mask = demo.ball.x < 172 ? INPUT.LEFT : INPUT.RIGHT;
+  }
+  stepGame(demo,mask);
+}
 function frame(now) {
   input.poll();
-  if (mode === 'active' && previousFrame !== undefined) clock.advance(Math.max(0,now-previousFrame)/1000,tick);
+  const animateDemo = mode === 'attract' && !motion.matches && !dialog.open && !document.hidden;
+  if (previousFrame !== undefined) {
+    const elapsed = Math.max(0,now-previousFrame)/1000;
+    if (mode === 'active') clock.advance(elapsed,tick);
+    else if (animateDemo) clock.advance(elapsed,attractTick);
+  }
   previousFrame = now;
   if (mode === 'active') sync();
-  renderer.draw(recorder.state,{attract:mode === 'attract',reducedMotion:motion.matches,now});
+  renderer.draw(animateDemo ? demo : recorder.state,{attract:mode === 'attract',reducedMotion:motion.matches,now});
   requestAnimationFrame(frame);
 }
 sync();

@@ -78,6 +78,25 @@ async function ready() {
   throw Error('Cabinet failed to boot '+JSON.stringify(requests.slice(-10)));
 }
 const harness = `
+  window.meter = null;window.contexts=[];
+  const nativeContext = window.AudioContext, connect = AudioNode.prototype.connect;
+  window.AudioContext=class extends nativeContext {
+    constructor(...args){ super(...args);window.contexts.push(this); }
+  };
+  AudioNode.prototype.connect=function(dest,...rest){
+    if(dest instanceof AudioDestinationNode){
+      const analyser=this.context.createAnalyser();
+      analyser.fftSize=2048;connect.call(this,analyser);window.meter=analyser;
+    }
+    return connect.call(this,dest,...rest);
+  };
+  window.audioProof=()=>{const data=new Float32Array(2048);
+    meter?.getFloatTimeDomainData(data);
+    return {state:contexts[0]?.state,count:contexts.length,time:contexts[0]?.currentTime,
+      sampleRate:contexts[0]?.sampleRate, min:Math.min(...data),max:Math.max(...data),
+      rms:Math.sqrt(data.reduce((n,v)=>n+v*v,0)/data.length)};
+  };
+
   const raf = requestAnimationFrame.bind(window);
   window.nativeFrame = raf;
   let queued = [], stamp=0;
@@ -98,6 +117,7 @@ async function run(url,offline) {
   requests.length=0;
   await call('Page.navigate',{url});await ready();
   const err=()=>assert.deepEqual(errors,[]);
+  assert.equal(await evaluate('audioProof().count'),0);
   await evaluate('drive(2)');
   if(process.env.SCREENSHOT && !offline) {
     const png=await call('Page.captureScreenshot',{format:'png'});
@@ -119,6 +139,14 @@ async function run(url,offline) {
   assert.equal(await evaluate('document.body.dataset.phase'),'shooter');
   await key('Space','keyDown');await evaluate('drive(13)');await key('Space','keyUp');await evaluate('drive(1)');
   assert.equal(await evaluate('document.body.dataset.phase'),'playing');
+  // Let the real audio device clock advance while simulation remains paused by the harness.
+  await new Promise(r=>setTimeout(r,250));
+  const liveAudio=await evaluate('audioProof()');
+  assert.equal(liveAudio.state,'running');
+  assert(liveAudio.rms>0,'No audio signal after launch');
+  await evaluate('document.getElementById("sound").click();document.getElementById("music").click()');
+  await new Promise(r=>setTimeout(r,300));
+  assert.equal(await evaluate('audioProof().rms'),0);
   await key('ShiftLeft','keyDown');await key('ShiftRight','keyDown');await evaluate('drive(3);window.dispatchEvent(new Event("blur"))');
   assert.equal(await evaluate('document.body.dataset.mode'),'paused');
   await evaluate('window.dispatchEvent(new Event("focus"))');
@@ -161,6 +189,8 @@ async function run(url,offline) {
     await call('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
     await call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
     await evaluate('drive(2)');
+    const phone=await evaluate('(()=>{const r=playfield.getBoundingClientRect();const t=document.querySelector("[data-action=plunger]").getBoundingClientRect();return [r.left,r.top,r.right,r.bottom,t.bottom,document.body.scrollWidth]})()');
+    assert(phone[0]>=0 && phone[1]>=0 && phone[2]<=390 && phone[3]<=844 && phone[4]<=844 && phone[5]<=390, 'mobile table and controls '+phone);
     const box=await evaluate(`(()=>{
       const btn=document.querySelector('[data-action=plunger]');btn.scrollIntoView({block:'center'});
       const b=btn.getBoundingClientRect();return {x:b.left+b.width/2,y:b.top+b.height/2};
@@ -174,7 +204,45 @@ async function run(url,offline) {
   }
   err();
   await rpc('Target.closeTarget',{targetId});
-  return {...result,resourceCount:reads.length};
+  return {...result,resourceCount:reads.length,sampleRate:liveAudio.sampleRate,liveRms:liveAudio.rms,mutedRms:0};
+}
+async function liveBenchmark() {
+  const {targetId}=await rpc('Target.createTarget',{url:'about:blank'});
+  session=(await rpc('Target.attachToTarget',{targetId,flatten:true})).sessionId;
+  await call('Page.enable');
+  await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+  await call('Page.navigate',{url:hosted});
+  await evaluate(`new Promise(resolve=>{
+    const wait=()=>document.body?.dataset.mode==='attract'?resolve():setTimeout(wait,20); wait();
+  })`);
+  await key('Space','keyDown');
+  await new Promise(resolve=>setTimeout(resolve,220));
+  await key('Space','keyUp');
+  const sample=await evaluate(`(async()=>{
+    const intervals=[];let last=await new Promise(r=>requestAnimationFrame(r));
+    const start=last;let chargeFrames=0,liveFrames=0;
+    const send=(code,pressed)=>window.dispatchEvent(new KeyboardEvent(pressed?'keydown':'keyup',{code,bubbles:true,cancelable:true}));
+    while(last-start<15000) {
+      const now=await new Promise(r=>requestAnimationFrame(r));
+      intervals.push(now-last);last=now;
+      if(document.body.dataset.phase==='shooter'){
+        if(chargeFrames===0)send('Space',true);
+        if(++chargeFrames>12){send('Space',false);chargeFrames=0;}
+      } else {
+        chargeFrames=0;liveFrames++;
+        if(liveFrames%30===0)send('KeyA',true);
+        if(liveFrames%30===5)send('KeyA',false);
+        if(liveFrames%46===0)send('KeyD',true);
+        if(liveFrames%46===5)send('KeyD',false);
+      }
+    }
+    return {elapsedMs:last-start,frames:intervals.length,liveFrames,meanFps:intervals.length*1000/(last-start),
+      rafP95Ms:intervals.sort((a,b)=>a-b)[Math.floor(.95*intervals.length)],maxIntervalMs:intervals.at(-1),
+      finalPhase:document.body.dataset.phase,score:Number(document.querySelector('#score').textContent)};
+  })()`);
+  assert(sample.score>0 && sample.liveFrames>0 && sample.finalPhase!=='over');
+  await rpc('Target.closeTarget',{targetId});
+  return sample;
 }
 async function benchmark() {
   const {targetId}=await rpc('Target.createTarget',{url:hosted});
@@ -206,7 +274,8 @@ async function benchmark() {
   })()`);
 }
 try {
-  console.log('Browser', (await rpc('Browser.getVersion')).product,process.env.HEADED?'headed':'headless');
+  const browser=(await rpc('Browser.getVersion')).product, mode=process.env.HEADED?'headed':'headless';
+  console.log('Browser',browser,mode);
   const gpu=(await rpc('SystemInfo.getInfo')).gpu;
   console.log('Graphics',gpu.auxAttributes?.glRenderer,gpu.featureStatus?.gpu_compositing);
   const web=await run(hosted,false);
@@ -216,7 +285,11 @@ try {
   const file=await run(pathToFileURL(standalone).href,true);
   console.log('Offline file',file);
   assert.equal(web.digest,file.digest);
-  console.log('Rendering',await benchmark());
+  const render=await benchmark();
+  console.log('Rendering',render);
+  const liveGame=await liveBenchmark();
+  console.log('Live cabinet',liveGame);
+  if(process.env.E8_EVIDENCE) await writeFile(process.env.E8_EVIDENCE,JSON.stringify({browser,mode,renderer:gpu.auxAttributes?.glRenderer,compositing:gpu.featureStatus?.gpu_compositing,hosted:web,offline:file,render,liveGame},null,2)+'\n');
   assert.deepEqual(errors,[]);
 } finally {
   chrome.kill();

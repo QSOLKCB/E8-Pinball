@@ -1,0 +1,59 @@
+{
+  "browser": "Chrome/158.0.8127.36",
+  "mode": "headed",
+  "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5060 Ti/PCIe/SSE2, OpenGL ES 3.2 NVIDIA 595.99.02)",
+  "compositing": "enabled",
+  "hosted": {
+    "balls": [
+      "1",
+      "2",
+      "3"
+    ],
+    "frames": 2113,
+    "mode": "ended",
+    "score": 32075,
+    "summary": "Game over",
+    "digest": "8967c11f",
+    "resourceCount": 16,
+    "sampleRate": 48000,
+    "liveRms": 0.004033807400638751,
+    "mutedRms": 0
+  },
+  "offline": {
+    "balls": [
+      "1",
+      "2",
+      "3"
+    ],
+    "frames": 2113,
+    "mode": "ended",
+    "score": 32075,
+    "summary": "Game over",
+    "digest": "8967c11f",
+    "resourceCount": 1,
+    "sampleRate": 48000,
+    "liveRms": 0.004033807400638751,
+    "mutedRms": 0
+  },
+  "render": {
+    "frames": 150,
+    "bitmap": [
+      720,
+      988
+    ],
+    "drawMedianMs": 0.09999999962747097,
+    "drawP95Ms": 0.20000000018626451,
+    "rafP95Ms": 16.799999999999955,
+    "meanFps": 60.00240009600386
+  },
+  "liveGame": {
+    "elapsedMs": 15001.1,
+    "frames": 899,
+    "liveFrames": 860,
+    "meanFps": 59.928938544506735,
+    "rafP95Ms": 17.700000000000728,
+    "maxIntervalMs": 33.30000000000001,
+    "finalPhase": "playing",
+    "score": 19575
+  }
+}

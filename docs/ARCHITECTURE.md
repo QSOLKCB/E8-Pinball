@@ -23,3 +23,9 @@ A schema-1 receipt contains the game version, table ID and revision, Hz, contact
 The offline packager walks the static local imports and emits a native import map, base64 module data, CSS and notices into one HTML file. Import maps keep a single shared instance of each module. The hosted edition serves the source modules directly. Neither version requires a build service.
 
 Scores merge the session ranking with the current stored ranking before each write. Simultaneous completions in separate browser processes depend on the storage backend’s update ordering.
+
+## Arcade presentation
+
+The renderer caches printed artwork and stationary hardware into one backing canvas. It paints the ball, bats, spring, active inserts and bumper caps on top. An independent silent demonstration uses the real solver while the machine is in attract mode. Reduced motion shows the resting table. An original numeric WOFF2 is embedded in the stylesheet for the dot-matrix score. The orbital poster and E8 marque are inline SVG.
+
+The original four-bar tracker composition *Eightfold* contains 76 events. The pinned chip-audio module produces its stereo PCM from locally generated triangle, narrow pulse and noise waves with per-note envelopes. Web Audio loops that score, varies a filtered rolling voice with ball speed and plays bounded one-shot mechanical and musical cues. A source and its envelope disconnect when playback ends. Audio activation, rendering and muting do not alter the replay state.

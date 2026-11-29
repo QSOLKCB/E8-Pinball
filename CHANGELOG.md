@@ -8,3 +8,9 @@
 - Added a 240-vector integer root catalogue, bounded replay receipts, local scores and control cancellation across pause and focus changes.
 - Pinned three Apache-2.0 VANILLAJS modules and preserved the Games2 and VANILLAJS notices and source hashes.
 - Added native ES module hosting, an offline HTML packager, Pages preparation and automated verification.
+
+### E8-PIN-002 · The Classic Arcade Polish Pass
+
+- Added original screenprinted cabinet art, a painted playfield, amber matrix numerals, illuminated inserts, mechanical animation and a silent attract game.
+- Added the original four-channel tracker piece *Eightfold*, rolling-ball texture, impact transients and scoring fanfares. Music, effects and master volume have independent controls.
+- Added responsive touch controls and a reduced-motion presentation. Included a verified single-file cabinet, live browser audio checks and render measurements.
