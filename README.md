@@ -4,7 +4,7 @@
 
 A lost 1996 arcade cabinet, imagined by QSOL-IMC. **The Geometry Machine** is the first of eight proposed original machines. Shoot the side targets to light the dimension bank, collect roots and open the upper orbit for a Gosset jackpot. One early ball save gives you a second chance. The other seven cabinets appear in the collection menu as future machines.
 
-![The Geometry Machine in attract mode](docs/evidence/cabinet.png)
+![The ball crossing the chrome Gosset Return after a timed right-flipper shot](docs/evidence/phys002/gosset-return.png)
 
 ## Play
 
@@ -29,7 +29,9 @@ Touch controls sit below the table on small screens. Standard gamepads use the s
 
 ## Mechanical Precision candidate
 
-Open **Physics lab** in the cabinet menu to run repeatable bench experiments against the production solver, step one tick, inspect contacts and export measurements. High scores includes a local replay verifier for both the accepted v0.1.0 cabinet and the new physics configuration. [Laboratory guide](docs/PHYSICS_LAB.md) · [Replay compatibility](docs/REPLAY_COMPATIBILITY.md)
+Aim at the brass **Weyl Ascent** just above the right flipper. A strong shot climbs to the crest, scores 1,000 points and rides the **Gosset Return** to the left inlane. A weak shot rolls back. After a return, shoot the opposite bank or orbit within six seconds for a Symmetry Circuit. The cabinet then names the next target for a Precision Bonus. [Ramp mechanics and awards](docs/RAMP_MECHANICS.md)
+
+Open **Physics lab** in the cabinet menu to run repeatable bench experiments against the production solver, step one tick, inspect contacts and export measurements. The **High scores** menu includes a local replay verifier for both the accepted v0.1.0 cabinet and the new physics configuration. [Laboratory guide](docs/PHYSICS_LAB.md) · [Replay compatibility](docs/REPLAY_COMPATIBILITY.md)
 
 ## Inside the machine
 
@@ -45,7 +47,9 @@ Use Node 22 or later. The browser harness drives a temporary local Chrome profil
 
 ```sh
 node --test tests/*.test.mjs
-node tests/core-stress.mjs 1000
+node --expose-gc tests/core-stress.mjs 1000
+node tests/route-endurance.mjs 1000
+node tests/mechanics-stress.mjs 1000
 node scripts/offline.mjs
 node scripts/browser.mjs
 node scripts/replay.mjs path/to/e8-geometry-replay.json

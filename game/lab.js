@@ -51,7 +51,7 @@ export function createLabPanel() {
   scope.append(canvas,legend);
   const readings=node('dl');readings.className='lab-readings';
   const terms={tick:'Tick',position:'Position · x / y',velocity:'Velocity · x / y',spin:'Spin · rad/tick',
-    elevation:'Layer / height',energy:'Kinetic / potential',work:'Total E / last ΔK',contact:'Last contact',impulse:'Impulse · x / y',
+    elevation:'Layer / height',guide:'Path distance / speed',energy:'Kinetic / potential',work:'Total E / last ΔK',contact:'Last contact',impulse:'Impulse · x / y',
     bat:'Left bat · angle / speed',event:'Switch / event',reference:'Reference error · units'};
   const outputs={};
   for(const [key,title] of Object.entries(terms)) {
@@ -89,6 +89,8 @@ export function createLabPanel() {
     outputs.velocity.textContent=pair(b.vx,b.vy);
     outputs.spin.textContent=fixed(b.spin);
     outputs.elevation.textContent=(b.layer||'field')+' / '+fixed(b.z||0);
+    outputs.guide.parentElement.hidden=b.layer==='field';
+    if(b.layer!=='field')outputs.guide.textContent=pair(b.pathS,b.pathV);
     outputs.energy.textContent=pair(k.kinetic,k.potential);
     outputs.work.textContent=pair(k.total,contact ? contact.energyAfter-contact.energyBefore : NaN);
     outputs.contact.textContent=contact?contact.kind+' · '+contact.tick:'—';

@@ -34,6 +34,7 @@ for (let seed=1; seed<=count; seed++) {
   let held = 0, nextFlip = 0, launchTicks = 1 + rng()%50, run = 0, idle = 0;
   let lastX = 0, lastY = 0, lastBall = 1, drains = 0, saves = 0;
   const lastHit = new Map();
+  let onRoute=false,creditedThisEntry=false;
   while (s.phase !== 'over') {
     assert.ok(s.tick < 24000,'Game timeout at seed '+seed);
     let mask;
@@ -50,6 +51,7 @@ for (let seed=1; seed<=count; seed++) {
       if ((rng() >>> 16)%257 === 0 && run < 1800) mask |= (rng() & 1) ? 8 : 16;
     }
     attemptedMask=mask;attemptedTick=s.tick+1;
+    const beforeScore=s.score;
     rec.step(mask);
     const layer=s.ball.layer ?? 'playfield';
     layers[layer]=(layers[layer] || 0)+1;
@@ -63,7 +65,18 @@ for (let seed=1; seed<=count; seed++) {
       if (idle >= 720 && !(mask & 3)) throw new Error('Idle ball at seed '+seed);
     }
     lastX = b.x; lastY = b.y;
+    assert.equal(s.score-beforeScore,s.events.reduce((sum,e)=>sum+(e.points??0),0),'Score event ledger at seed '+seed);
     for (const e of s.events) {
+      if (e.type==='ramp-entry') {
+        assert.equal(onRoute,false,'Duplicate entry at seed '+seed);
+        onRoute=true;creditedThisEntry=false;
+      } else if(e.type==='ascent') {
+        assert(onRoute && !creditedThisEntry,'Duplicate or unowned crest at seed '+seed);
+        creditedThisEntry=true;
+      } else if(e.type==='wire-exit' || e.type==='ramp-rollback') {
+        assert(onRoute,'Unowned guide exit at seed '+seed);
+        onRoute=false;
+      }
       events[e.type] = (events[e.type]||0)+1;
       if (e.type === 'target') targets[e.id]++;
       if (['target','bumper','sling'].includes(e.type)) {
@@ -76,6 +89,7 @@ for (let seed=1; seed<=count; seed++) {
         launchTicks = 1+(rng()>>>16)%50;
       }
     }
+    assert.equal(onRoute,b.layer!=='field','Route switch disagrees with layer at seed '+seed);
     maxRun = Math.max(maxRun,run);
   }
   assert.equal(drains,3);
@@ -90,6 +104,11 @@ for (let seed=1; seed<=count; seed++) {
   if (global.gc && seed%100 === 0) {
     global.gc();
     retainedHeapSamples.push({games:seed,bytes:process.memoryUsage().heapUsed});
+  }
+}
+if(count>=1000) {
+  for(const kind of ['ascent','wire-exit','ramp-rollback','precision','symmetry-circuit','save','bat-contact']) {
+    assert(events[kind]>0,'Missing complete-game coverage for '+kind);
   }
 }
 activeRecorder=null;

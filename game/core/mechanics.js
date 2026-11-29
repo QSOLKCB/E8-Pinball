@@ -8,7 +8,9 @@ const material = TABLE.mechanics;
 const clamp = (v,lo,hi) => Math.min(hi,Math.max(lo,v));
 
 export function kineticEnergy(b) {
-  return .5*(b.vx*b.vx+b.vy*b.vy + inertiaFactor*(b.r*(b.spin ?? 0))**2);
+  const guided=b.layer==='ramp' || b.layer==='wire';
+  const u=guided?b.pathV:b.vx, v=guided?b.lateralV:b.vy;
+  return .5*(u*u+v*v + inertiaFactor*(b.r*(b.spin ?? 0))**2);
 }
 
 export function rollVelocity(b,dt,gravity=material.gravity) {

@@ -1,0 +1,1014 @@
+{
+  "failure": {
+    "seed": 1,
+    "inputs": [
+      [
+        0,
+        4
+      ],
+      [
+        40,
+        0
+      ]
+    ],
+    "tick": 4000,
+    "expected": "drained by tick 4000",
+    "observed": {
+      "phase": "playing",
+      "ball": {
+        "x": 200.54002172472335,
+        "y": 403.362705188326,
+        "vx": -2.0355214030286746,
+        "vy": -0.0455214578075484,
+        "r": 6,
+        "spin": -0.015743768590999126,
+        "layer": "field",
+        "z": 0,
+        "pathS": 0,
+        "pathV": 0,
+        "lateral": 0,
+        "lateralV": 0,
+        "ascentArmed": false,
+        "returnArmed": false
+      }
+    },
+    "events": {
+      "rail": 49,
+      "rollover": 16,
+      "orbit": 3,
+      "target": 25,
+      "bumper": 24,
+      "sling": 11,
+      "sequence": 5,
+      "bat-contact": 8,
+      "symmetry": 4,
+      "ramp-entry": 1,
+      "guide-wall": 1,
+      "ramp-rollback": 1,
+      "bank": 1
+    }
+  },
+  "shotFailure": {
+    "seed": 1,
+    "initial": {
+      "x": 258,
+      "y": 362,
+      "vx": 0,
+      "vy": 1.4,
+      "r": 6,
+      "spin": 0,
+      "layer": "field",
+      "z": 0,
+      "pathS": 0,
+      "pathV": 0,
+      "lateral": 0,
+      "lateralV": 0,
+      "ascentArmed": false,
+      "returnArmed": false
+    },
+    "inputs": [
+      [
+        0,
+        0
+      ],
+      [
+        54,
+        2
+      ],
+      [
+        71,
+        0
+      ]
+    ],
+    "tick": 184,
+    "expected": "ball above Y=275 by tick 184",
+    "observed": {
+      "phase": "playing",
+      "ball": {
+        "x": 72.18959688546241,
+        "y": 385.18708716060496,
+        "vx": 1.4195395701488551,
+        "vy": 1.5128284603246402,
+        "r": 6,
+        "spin": -0.3047038348255804,
+        "layer": "field",
+        "z": 0,
+        "pathS": 0,
+        "pathV": 0,
+        "lateral": 0,
+        "lateralV": 0,
+        "ascentArmed": false,
+        "returnArmed": false
+      }
+    },
+    "contacts": [
+      {
+        "tick": 60,
+        "kind": "flipper",
+        "x": 201.62771782434172,
+        "y": 382.98948199036727
+      },
+      {
+        "tick": 67,
+        "kind": "rail",
+        "x": 238.25179289652354,
+        "y": 307.4214383112275
+      },
+      {
+        "tick": 69,
+        "kind": "rail",
+        "x": 238.44297031722945,
+        "y": 307.36489983702967
+      },
+      {
+        "tick": 79,
+        "kind": "flipper",
+        "x": 213.52570793444642,
+        "y": 412.0462684443576
+      }
+    ]
+  },
+  "summary": [
+    {
+      "chargeTicks": 1,
+      "totalTicks": 1206,
+      "entered": true,
+      "phase": "shooter",
+      "events": {
+        "rail": 22,
+        "rollover": 4,
+        "bumper": 9,
+        "sling": 6,
+        "bat-contact": 3,
+        "target": 3,
+        "bonus": 1,
+        "drain": 1
+      }
+    },
+    {
+      "chargeTicks": 2,
+      "totalTicks": 904,
+      "entered": true,
+      "phase": "shooter",
+      "events": {
+        "rail": 23,
+        "rollover": 6,
+        "bumper": 4,
+        "target": 4,
+        "sequence": 1,
+        "sling": 2,
+        "bonus": 1,
+        "drain": 1
+      }
+    },
+    {
+      "chargeTicks": 3,
+      "totalTicks": 691,
+      "entered": true,
+      "phase": "shooter",
+      "events": {
+        "rail": 14,
+        "rollover": 4,
+        "bumper": 2,
+        "orbit": 1,
+        "target": 1,
+        "bat-contact": 3,
+        "bonus": 1,
+        "drain": 1
+      }
+    },
+    {
+      "chargeTicks": 4,
+      "totalTicks": 388,
+      "entered": true,
+      "phase": "shooter",
+      "events": {
+        "rail": 6,
+        "rollover": 5,
+        "bumper": 2,
+        "bat-contact": 1,
+        "save": 1
+      }
+    },
+    {
+      "chargeTicks": 5,
+      "totalTicks": 542,
+      "entered": true,
+      "phase": "shooter",
+      "events": {
+        "rail": 15,
+        "rollover": 8,
+        "bumper": 12,
+        "sling": 2,
+        "target": 1,
+        "save": 1
+      }
+    },
+    {
+      "chargeTicks": 6,
+      "totalTicks": 871,
+      "entered": true,
+      "phase": "shooter",
+      "events": {
+        "rail": 9,
+        "rollover": 3,
+        "bumper": 2,
+        "target": 1,
+        "bat-contact": 4,
+        "ramp-entry": 1,
+        "guide-wall": 1,
+        "ramp-rollback": 1,
+        "bonus": 1,
+        "drain": 1
+      }
+    },
+    {
+      "chargeTicks": 7,
+      "totalTicks": 837,
+      "entered": true,
+      "phase": "shooter",
+      "events": {
+        "rail": 16,
+        "rollover": 4,
+        "bumper": 10,
+        "sling": 6,
+        "target": 1,
+        "bonus": 1,
+        "drain": 1
+      }
+    },
+    {
+      "chargeTicks": 8,
+      "totalTicks": 305,
+      "entered": true,
+      "phase": "shooter",
+      "events": {
+        "rail": 6,
+        "rollover": 2,
+        "bumper": 5,
+        "target": 1,
+        "save": 1
+      }
+    },
+    {
+      "chargeTicks": 9,
+      "totalTicks": 1119,
+      "entered": true,
+      "phase": "shooter",
+      "events": {
+        "rail": 20,
+        "rollover": 5,
+        "bumper": 9,
+        "sling": 6,
+        "target": 1,
+        "bat-contact": 4,
+        "bonus": 1,
+        "drain": 1
+      }
+    },
+    {
+      "chargeTicks": 10,
+      "totalTicks": 1015,
+      "entered": true,
+      "phase": "shooter",
+      "events": {
+        "rail": 16,
+        "rollover": 1,
+        "bumper": 5,
+        "sling": 2,
+        "target": 5,
+        "sequence": 2,
+        "symmetry": 1,
+        "bat-contact": 5,
+        "bonus": 1,
+        "drain": 1
+      }
+    },
+    {
+      "chargeTicks": 11,
+      "totalTicks": 896,
+      "entered": true,
+      "phase": "shooter",
+      "events": {
+        "rail": 13,
+        "rollover": 2,
+        "bumper": 4,
+        "bat-contact": 3,
+        "sling": 3,
+        "target": 4,
+        "bonus": 1,
+        "drain": 1
+      }
+    },
+    {
+      "chargeTicks": 12,
+      "totalTicks": 1498,
+      "entered": true,
+      "phase": "shooter",
+      "events": {
+        "rail": 24,
+        "rollover": 5,
+        "bumper": 8,
+        "sling": 3,
+        "orbit": 1,
+        "bat-contact": 2,
+        "target": 4,
+        "sequence": 2,
+        "bonus": 1,
+        "drain": 1
+      }
+    },
+    {
+      "chargeTicks": 13,
+      "totalTicks": 1329,
+      "entered": true,
+      "phase": "shooter",
+      "events": {
+        "rail": 29,
+        "rollover": 7,
+        "bumper": 19,
+        "sling": 1,
+        "target": 8,
+        "symmetry": 1,
+        "bat-contact": 2,
+        "bonus": 1,
+        "drain": 1
+      }
+    },
+    {
+      "chargeTicks": 14,
+      "totalTicks": 1001,
+      "entered": true,
+      "phase": "shooter",
+      "events": {
+        "rail": 8,
+        "rollover": 5,
+        "bat-contact": 4,
+        "sling": 3,
+        "orbit": 1,
+        "ramp-entry": 1,
+        "guide-wall": 3,
+        "ramp-rollback": 1,
+        "bonus": 1,
+        "drain": 1
+      }
+    },
+    {
+      "chargeTicks": 15,
+      "totalTicks": 769,
+      "entered": true,
+      "phase": "shooter",
+      "events": {
+        "rail": 7,
+        "rollover": 2,
+        "sling": 1,
+        "bat-contact": 6,
+        "bonus": 1,
+        "drain": 1
+      }
+    },
+    {
+      "chargeTicks": 16,
+      "totalTicks": 673,
+      "entered": true,
+      "phase": "shooter",
+      "events": {
+        "rail": 6,
+        "rollover": 3,
+        "orbit": 1,
+        "sling": 1,
+        "bat-contact": 2,
+        "bonus": 1,
+        "drain": 1
+      }
+    },
+    {
+      "chargeTicks": 17,
+      "totalTicks": 1182,
+      "entered": true,
+      "phase": "shooter",
+      "events": {
+        "rail": 21,
+        "rollover": 5,
+        "orbit": 1,
+        "target": 2,
+        "sling": 2,
+        "bumper": 3,
+        "bat-contact": 3,
+        "bonus": 1,
+        "drain": 1
+      }
+    },
+    {
+      "chargeTicks": 18,
+      "totalTicks": 1219,
+      "entered": true,
+      "phase": "shooter",
+      "events": {
+        "rail": 17,
+        "rollover": 4,
+        "orbit": 1,
+        "sling": 3,
+        "target": 3,
+        "bumper": 1,
+        "bat-contact": 4,
+        "bonus": 1,
+        "drain": 1
+      }
+    },
+    {
+      "chargeTicks": 19,
+      "totalTicks": 2463,
+      "entered": true,
+      "phase": "shooter",
+      "events": {
+        "rail": 38,
+        "rollover": 17,
+        "orbit": 3,
+        "sling": 7,
+        "bumper": 18,
+        "ramp-entry": 1,
+        "guide-wall": 3,
+        "ascent": 1,
+        "wire-entry": 1,
+        "wire-exit": 1,
+        "symmetry-circuit": 1,
+        "bat-contact": 4,
+        "target": 7,
+        "precision": 1,
+        "sequence": 1,
+        "bonus": 1,
+        "drain": 1
+      }
+    },
+    {
+      "chargeTicks": 20,
+      "totalTicks": 909,
+      "entered": true,
+      "phase": "shooter",
+      "events": {
+        "rail": 17,
+        "rollover": 8,
+        "orbit": 3,
+        "bumper": 4,
+        "sling": 6,
+        "target": 5,
+        "symmetry": 1,
+        "sequence": 2,
+        "bat-contact": 1,
+        "bonus": 1,
+        "drain": 1
+      }
+    },
+    {
+      "chargeTicks": 21,
+      "totalTicks": 948,
+      "entered": true,
+      "phase": "shooter",
+      "events": {
+        "rail": 12,
+        "skill": 1,
+        "rollover": 4,
+        "orbit": 1,
+        "target": 2,
+        "sling": 1,
+        "bumper": 1,
+        "bat-contact": 4,
+        "bonus": 1,
+        "drain": 1
+      }
+    },
+    {
+      "chargeTicks": 22,
+      "totalTicks": 658,
+      "entered": true,
+      "phase": "shooter",
+      "events": {
+        "rail": 10,
+        "skill": 1,
+        "rollover": 3,
+        "orbit": 1,
+        "bumper": 1,
+        "bat-contact": 4,
+        "bonus": 1,
+        "drain": 1
+      }
+    },
+    {
+      "chargeTicks": 23,
+      "totalTicks": 703,
+      "entered": true,
+      "phase": "shooter",
+      "events": {
+        "rail": 13,
+        "skill": 1,
+        "rollover": 10,
+        "orbit": 3,
+        "bumper": 4,
+        "sling": 5,
+        "target": 6,
+        "bonus": 1,
+        "drain": 1
+      }
+    },
+    {
+      "chargeTicks": 24,
+      "totalTicks": 2071,
+      "entered": true,
+      "phase": "shooter",
+      "events": {
+        "rail": 40,
+        "skill": 1,
+        "rollover": 17,
+        "orbit": 3,
+        "bumper": 21,
+        "sling": 16,
+        "ramp-entry": 2,
+        "guide-wall": 4,
+        "ascent": 1,
+        "wire-entry": 1,
+        "wire-exit": 1,
+        "bat-contact": 2,
+        "target": 10,
+        "symmetry-circuit": 1,
+        "precision": 1,
+        "sequence": 3,
+        "ramp-rollback": 1,
+        "bonus": 1,
+        "drain": 1
+      }
+    },
+    {
+      "chargeTicks": 25,
+      "totalTicks": 1652,
+      "entered": true,
+      "phase": "shooter",
+      "events": {
+        "rail": 20,
+        "skill": 1,
+        "rollover": 5,
+        "orbit": 1,
+        "bumper": 4,
+        "sling": 8,
+        "target": 4,
+        "bat-contact": 6,
+        "sequence": 1,
+        "bonus": 1,
+        "drain": 1
+      }
+    },
+    {
+      "chargeTicks": 26,
+      "totalTicks": 1535,
+      "entered": true,
+      "phase": "shooter",
+      "events": {
+        "rail": 23,
+        "skill": 1,
+        "rollover": 11,
+        "orbit": 1,
+        "bumper": 24,
+        "target": 10,
+        "bat-contact": 5,
+        "sling": 5,
+        "symmetry": 1,
+        "ramp-entry": 1,
+        "guide-wall": 3,
+        "ramp-rollback": 1,
+        "bonus": 1,
+        "drain": 1
+      }
+    },
+    {
+      "chargeTicks": 27,
+      "totalTicks": 1147,
+      "entered": true,
+      "phase": "shooter",
+      "events": {
+        "rail": 22,
+        "skill": 1,
+        "rollover": 9,
+        "orbit": 1,
+        "bumper": 6,
+        "target": 2,
+        "sling": 2,
+        "bat-contact": 3,
+        "bonus": 1,
+        "drain": 1
+      }
+    },
+    {
+      "chargeTicks": 28,
+      "totalTicks": 2074,
+      "entered": true,
+      "phase": "shooter",
+      "events": {
+        "rail": 37,
+        "skill": 1,
+        "rollover": 13,
+        "orbit": 3,
+        "bumper": 28,
+        "target": 10,
+        "sling": 8,
+        "bat-contact": 6,
+        "symmetry": 2,
+        "ramp-entry": 1,
+        "guide-wall": 2,
+        "ramp-rollback": 1,
+        "sequence": 1,
+        "bonus": 1,
+        "drain": 1
+      }
+    },
+    {
+      "chargeTicks": 29,
+      "totalTicks": 523,
+      "entered": true,
+      "phase": "shooter",
+      "events": {
+        "rail": 7,
+        "skill": 1,
+        "rollover": 4,
+        "orbit": 1,
+        "bumper": 1,
+        "sling": 1,
+        "bat-contact": 3,
+        "save": 1
+      }
+    },
+    {
+      "chargeTicks": 30,
+      "totalTicks": 1018,
+      "entered": true,
+      "phase": "shooter",
+      "events": {
+        "rail": 18,
+        "skill": 1,
+        "rollover": 5,
+        "orbit": 1,
+        "bumper": 11,
+        "target": 6,
+        "sling": 4,
+        "bat-contact": 5,
+        "bonus": 1,
+        "drain": 1
+      }
+    },
+    {
+      "chargeTicks": 31,
+      "totalTicks": 377,
+      "entered": true,
+      "phase": "shooter",
+      "events": {
+        "rail": 8,
+        "skill": 1,
+        "rollover": 8,
+        "orbit": 2,
+        "bumper": 3,
+        "target": 2,
+        "save": 1
+      }
+    },
+    {
+      "chargeTicks": 32,
+      "totalTicks": 1065,
+      "entered": true,
+      "phase": "shooter",
+      "events": {
+        "rail": 14,
+        "rollover": 8,
+        "orbit": 1,
+        "bumper": 8,
+        "sling": 3,
+        "target": 5,
+        "symmetry": 1,
+        "sequence": 1,
+        "bat-contact": 3,
+        "ramp-entry": 1,
+        "guide-wall": 1,
+        "ramp-rollback": 1,
+        "bonus": 1,
+        "drain": 1
+      }
+    },
+    {
+      "chargeTicks": 33,
+      "totalTicks": 657,
+      "entered": true,
+      "phase": "shooter",
+      "events": {
+        "rail": 17,
+        "rollover": 9,
+        "orbit": 2,
+        "bumper": 10,
+        "sling": 5,
+        "target": 8,
+        "sequence": 1,
+        "symmetry": 1,
+        "bonus": 1,
+        "drain": 1
+      }
+    },
+    {
+      "chargeTicks": 34,
+      "totalTicks": 1203,
+      "entered": true,
+      "phase": "shooter",
+      "events": {
+        "rail": 10,
+        "rollover": 8,
+        "orbit": 1,
+        "bumper": 4,
+        "sling": 2,
+        "target": 5,
+        "sequence": 1,
+        "bat-contact": 5,
+        "ramp-entry": 1,
+        "guide-wall": 2,
+        "ramp-rollback": 1,
+        "bonus": 1,
+        "drain": 1
+      }
+    },
+    {
+      "chargeTicks": 35,
+      "totalTicks": 1334,
+      "entered": true,
+      "phase": "shooter",
+      "events": {
+        "rail": 12,
+        "rollover": 11,
+        "orbit": 2,
+        "target": 5,
+        "bumper": 3,
+        "bat-contact": 8,
+        "symmetry": 1,
+        "bonus": 1,
+        "drain": 1
+      }
+    },
+    {
+      "chargeTicks": 36,
+      "totalTicks": 663,
+      "entered": true,
+      "phase": "shooter",
+      "events": {
+        "rail": 14,
+        "rollover": 4,
+        "orbit": 1,
+        "target": 4,
+        "bumper": 5,
+        "sequence": 1,
+        "bat-contact": 4,
+        "bonus": 1,
+        "drain": 1
+      }
+    },
+    {
+      "chargeTicks": 37,
+      "totalTicks": 1133,
+      "entered": true,
+      "phase": "shooter",
+      "events": {
+        "rail": 21,
+        "rollover": 3,
+        "orbit": 1,
+        "target": 4,
+        "symmetry": 2,
+        "bumper": 8,
+        "sling": 3,
+        "bat-contact": 7,
+        "bonus": 1,
+        "drain": 1
+      }
+    },
+    {
+      "chargeTicks": 38,
+      "totalTicks": 1847,
+      "entered": true,
+      "phase": "shooter",
+      "events": {
+        "rail": 39,
+        "rollover": 16,
+        "orbit": 2,
+        "target": 7,
+        "bumper": 26,
+        "sequence": 1,
+        "sling": 9,
+        "symmetry": 1,
+        "bat-contact": 3,
+        "bonus": 1,
+        "drain": 1
+      }
+    },
+    {
+      "chargeTicks": 39,
+      "totalTicks": 470,
+      "entered": true,
+      "phase": "shooter",
+      "events": {
+        "rail": 14,
+        "rollover": 5,
+        "orbit": 1,
+        "target": 1,
+        "bumper": 1,
+        "save": 1
+      }
+    },
+    {
+      "chargeTicks": 40,
+      "totalTicks": 4252,
+      "entered": true,
+      "phase": "shooter",
+      "events": {
+        "rail": 50,
+        "rollover": 16,
+        "orbit": 3,
+        "target": 25,
+        "bumper": 24,
+        "sling": 11,
+        "sequence": 5,
+        "bat-contact": 10,
+        "symmetry": 4,
+        "ramp-entry": 1,
+        "guide-wall": 1,
+        "ramp-rollback": 1,
+        "bank": 1,
+        "bonus": 1,
+        "drain": 1
+      }
+    },
+    {
+      "chargeTicks": 41,
+      "totalTicks": 414,
+      "entered": true,
+      "phase": "shooter",
+      "events": {
+        "rail": 7,
+        "rollover": 9,
+        "orbit": 2,
+        "target": 3,
+        "bumper": 5,
+        "bat-contact": 1,
+        "save": 1
+      }
+    },
+    {
+      "chargeTicks": 42,
+      "totalTicks": 1122,
+      "entered": true,
+      "phase": "shooter",
+      "events": {
+        "rail": 11,
+        "rollover": 7,
+        "orbit": 1,
+        "target": 1,
+        "bumper": 1,
+        "bat-contact": 4,
+        "bonus": 1,
+        "drain": 1
+      }
+    },
+    {
+      "chargeTicks": 43,
+      "totalTicks": 818,
+      "entered": true,
+      "phase": "shooter",
+      "events": {
+        "rail": 11,
+        "rollover": 8,
+        "orbit": 1,
+        "target": 2,
+        "bumper": 1,
+        "ramp-entry": 1,
+        "guide-wall": 3,
+        "ramp-rollback": 1,
+        "bat-contact": 4,
+        "bonus": 1,
+        "drain": 1
+      }
+    },
+    {
+      "chargeTicks": 44,
+      "totalTicks": 386,
+      "entered": true,
+      "phase": "shooter",
+      "events": {
+        "rail": 8,
+        "rollover": 7,
+        "orbit": 2,
+        "target": 2,
+        "bumper": 2,
+        "sling": 1,
+        "save": 1
+      }
+    },
+    {
+      "chargeTicks": 45,
+      "totalTicks": 706,
+      "entered": true,
+      "phase": "shooter",
+      "events": {
+        "rail": 9,
+        "rollover": 6,
+        "orbit": 1,
+        "target": 2,
+        "symmetry": 1,
+        "bumper": 1,
+        "bat-contact": 5,
+        "sling": 1,
+        "bonus": 1,
+        "drain": 1
+      }
+    },
+    {
+      "chargeTicks": 46,
+      "totalTicks": 1004,
+      "entered": true,
+      "phase": "shooter",
+      "events": {
+        "rail": 14,
+        "rollover": 7,
+        "orbit": 3,
+        "target": 3,
+        "sling": 1,
+        "bumper": 3,
+        "sequence": 1,
+        "bat-contact": 5,
+        "bonus": 1,
+        "drain": 1
+      }
+    },
+    {
+      "chargeTicks": 47,
+      "totalTicks": 1279,
+      "entered": true,
+      "phase": "shooter",
+      "events": {
+        "rail": 16,
+        "rollover": 9,
+        "orbit": 1,
+        "target": 1,
+        "bumper": 1,
+        "sling": 2,
+        "bat-contact": 4,
+        "bonus": 1,
+        "drain": 1
+      }
+    },
+    {
+      "chargeTicks": 48,
+      "totalTicks": 1677,
+      "entered": true,
+      "phase": "shooter",
+      "events": {
+        "rail": 36,
+        "rollover": 12,
+        "orbit": 1,
+        "target": 10,
+        "bumper": 15,
+        "sling": 6,
+        "symmetry": 2,
+        "bat-contact": 3,
+        "sequence": 1,
+        "bonus": 1,
+        "drain": 1
+      }
+    },
+    {
+      "chargeTicks": 49,
+      "totalTicks": 642,
+      "entered": true,
+      "phase": "shooter",
+      "events": {
+        "rail": 7,
+        "rollover": 3,
+        "orbit": 1,
+        "target": 2,
+        "bumper": 1,
+        "sling": 2,
+        "bat-contact": 2,
+        "save": 1
+      }
+    },
+    {
+      "chargeTicks": 50,
+      "totalTicks": 3725,
+      "entered": true,
+      "phase": "shooter",
+      "events": {
+        "rail": 68,
+        "rollover": 26,
+        "orbit": 5,
+        "target": 19,
+        "bumper": 39,
+        "sling": 15,
+        "symmetry": 3,
+        "sequence": 2,
+        "bat-contact": 14,
+        "bonus": 1,
+        "drain": 1
+      }
+    }
+  ]
+}

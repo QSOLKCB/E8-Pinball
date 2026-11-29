@@ -2,7 +2,7 @@
 
 ## Time, distance and the ball
 
-The 360 × 494 field uses positive Y toward the player. One base time unit equals one 120 Hz tick. A velocity of 1 means 120 field units per second. Measuring the radius-6 drawing as a 13.5 mm pinball gives an illustrative 2.25 mm per field unit and 0.27 m/s per unit of speed. The incline and coil strengths are arcade calibrations. All equations use unit mass.
+The 360 × 494 field uses positive Y toward the player. One base time unit equals one 120 Hz tick. A velocity of 1 means 120 field units per second. Taking the radius-6 drawing to represent a pinball of radius 13.5 mm gives an illustrative 2.25 mm per field unit and 0.27 m/s per unit of speed. The incline and coil strengths are arcade calibrations. All equations use unit mass.
 
 Production consumes three equal substeps per tick. On the lower field each substep applies semi-implicit Euler gravity and linear rolling resistance before drifting the ball. With base duration h, g = 0.033 and c = 0.00012, the velocity update is **v′ = (v + (0,g)h)(1 − ch)**. Free axial spin decays by the same factor. This reduced-order rolling resistance applies once. Surface friction acts separately at impact. The speed ceiling of 11 bounds the displacement before contact and clips exceptional energy transfer after flipper motion.
 

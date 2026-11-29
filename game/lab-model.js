@@ -10,7 +10,7 @@ const fixtures = [
   ['rail','Rail impact','Measure normal restitution on a straight steel rail.','Incoming speed',2,11,.5,7],
   ['capsule','Capsule endpoint','Clip the rounded end of a horizontal capsule.','Vertical offset',-5,5,.25,-3],
   ['flipper','Moving flipper','Change pivot distance and measure the outgoing shot.','Bat fraction',.15,.94,.01,.65],
-  ['timing','Flipper timing map','Pulse the left bat as the inlane delivers a reproducible feed.','Press tick',36,125,1,92],
+  ['timing','Flipper timing map','Pulse the left bat as the inlane delivers a reproducible feed.','Press tick',36,125,1,69],
   ['plunger','Spring plunger','Release after the selected compression time and follow the real shooter lane.','Charge ticks',1,50,1,25],
   ['bumper','Powered bumper','Resolve a controlled impact against the left pop bumper.','Incoming speed',1,10,.25,4],
   ['sling','Powered slingshot','Hit the left rubber and inspect its powered impulse.','Incoming speed',1,10,.25,4],
@@ -27,6 +27,7 @@ const rates = [60,120,240,480];
 const substeps = [1,2,3,6];
 const benches = new Set(['rolling','rail','capsule','spin','high-speed','energy','rate']);
 const pt = (x,y) => ({x,y});
+const plotBall = b => pt(b.x,b.y-(b.z||0)*.28);
 const segment = (a,b,friction=TABLE.mechanics.railFriction) => ({kind:'rail',a,b,r:2,friction});
 const straight = segment([246,32],[246,238]);
 const endCap = segment([140,130],[258,130]);
@@ -72,7 +73,7 @@ export function createExperiment(id,options={}) {
     if (id==='spin') Object.assign(state.ball,{vx:6,vy:1.5,spin:value});
   } else seedField(state,id,value);
   return {id,value,hz,substeps:steps,bench,gravity,rails,state,initialBall:{...state.ball},ticks:0,done:false,
-    trail:[pt(state.ball.x,state.ball.y)],contacts:[],eventCounts:{},contactCounts:{},work:{},
+    trail:[plotBall(state.ball)],contacts:[],eventCounts:{},contactCounts:{},work:{},
     lastEvent:'',lastContact:null,samples:[]};
 }
 
@@ -107,7 +108,7 @@ function advance(exp,trace) {
 export function stepExperiment(exp) {
   if (exp.done) return;
   advance(exp,c=>{
-    const contact={...c,tick:exp.ticks+1};
+    const contact={...c,tick:exp.ticks+1,z:exp.state.ball.z||0};
     exp.lastContact=contact;
     if (Number.isFinite(c.toi)) {
       const r=exp.state.ball.r;
@@ -123,7 +124,7 @@ export function stepExperiment(exp) {
     exp.lastEvent=type;
     exp.eventCounts[type]=(exp.eventCounts[type]||0)+1;
   }
-  exp.trail.push(pt(b.x,b.y));
+  exp.trail.push(plotBall(b));
   if (exp.trail.length>180) exp.trail.splice(0,exp.trail.length-180);
   if (exp.ticks%Math.max(1,Math.round(exp.hz/20))===0 || exp.done) {
     exp.samples.push({tick:exp.ticks,x:b.x,y:b.y,vx:b.vx,vy:b.vy,spin:b.spin,layer:b.layer||'field',z:b.z||0});
@@ -133,10 +134,10 @@ export function stepExperiment(exp) {
 // A short look-ahead on an independent copy consumes the same scripted inputs.
 export function predictExperiment(exp,count=36) {
   const copy={...exp,state:structuredClone(exp.state)};
-  const points=[pt(copy.state.ball.x,copy.state.ball.y)];
+  const points=[plotBall(copy.state.ball)];
   for (let i=0;i<count && !copy.done;i++) {
     advance(copy);
-    points.push(pt(copy.state.ball.x,copy.state.ball.y));
+    points.push(plotBall(copy.state.ball));
   }
   return points;
 }
@@ -150,15 +151,9 @@ export function referenceBall(exp) {
 
 export function energyReading(exp) {
   const b=exp.state.ball;
-  function kinetic(ball) {
-    if(ball.layer==='ramp' || ball.layer==='wire') {
-      return .5*(ball.pathV**2+ball.lateralV**2)+.2*(ball.r*ball.spin)**2;
-    }
-    return kineticEnergy(ball);
-  }
-  const k=kinetic(b);
+  const k=kineticEnergy(b);
   const potential=-exp.gravity*b.y+(TABLE.route?.verticalGravity||0)*(b.z||0);
-  return {kinetic:k,potential,total:k+potential,deltaKinetic:k-kinetic(exp.initialBall)};
+  return {kinetic:k,potential,total:k+potential,deltaKinetic:k-kineticEnergy(exp.initialBall)};
 }
 export function experimentReceipt(exp) {
   return {schema:'e8.physics-experiment',schemaVersion:1,gameVersion:'0.2.0',physicsVersion:PHYSICS_VERSION,

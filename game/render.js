@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Geometry Machine's original playfield print and physical hardware, in table units.
 // Cache the printed field, static rails and dormant caps together at display resolution.
+import {createRouteArt,projectedBallY} from './route-art.js';
 const TAU = 2 * Math.PI;
 
 function line(ctx, points, color, width = 1, close = false) {
@@ -292,8 +293,8 @@ function paddle(ctx,f) {
 }
 
 function steelBall(ctx,b) {
-  const {x,y,r}=b;
-  disc(ctx,x+2,y+2.8,r+.5,'#041318c9');
+  const {x,r}=b, y=projectedBallY(b);
+  disc(ctx,x+2+b.z*.12,b.y+2.8,r+.5+b.z*.02,'#04131898');
   const metal=linear(ctx,x-r*.7,y-r,x+r*.5,y+r,[[0,'#ffffff'],[.21,'#faf7dc'],[.48,'#afbcb7'],[.53,'#596969'],[.63,'#243741'],[.86,'#849c9e'],[1,'#e6e5d3']]);
   disc(ctx,x,y,r,metal,'#f8f9e3',.65);
   disc(ctx,x-r*.33,y-r*.42,r*.25,'#ffffff');
@@ -307,6 +308,7 @@ export function createRenderer(canvas,table) {
   ink.scale(back.width/table.width,back.height/table.height);
   paintField(ink,table);
   printHardware(ink,table);
+  const elevatedSheet=createRouteArt(canvas,table);
   return {draw(state,options={}){
     ctx.setTransform(1,0,0,1,0,0);
     ctx.drawImage(back,0,0,canvas.width,canvas.height);
@@ -339,6 +341,13 @@ export function createRenderer(canvas,table) {
       polygon(ctx,[[331,y],[340,y-3],[340,y+3]],inBand?'#c6f5ce':'#ffc989');
       print(ctx,Math.round(state.charge*100)+'%',331,431,7,inBand?'#c6f5ce':'#ffdaa6');
     }
-    if(state.phase!=='over')steelBall(ctx,state.ball);
+    if(state.phase!=='over' && state.ball.layer==='field')steelBall(ctx,state.ball);
+    ctx.drawImage(elevatedSheet,0,0,table.width,table.height);
+    if(state.phase!=='over' && state.ball.layer!=='field')steelBall(ctx,state.ball);
+    if(state.ascents || state.ball.layer!=='field'){
+      fillBox(ctx,110,369,97,10,'#172624');
+      const name=state.ball.layer==='wire'?'GOSSET RETURN':state.ball.layer==='ramp'?'WEYL ASCENT':'ASCENTS '+state.ascents;
+      print(ctx,name,159,376,6.2,state.ball.layer==='field'?'#c4aa79':'#f9d191');
+    }
   }};
 }

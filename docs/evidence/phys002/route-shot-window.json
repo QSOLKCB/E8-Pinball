@@ -1,0 +1,583 @@
+{
+  "schemaVersion": 1,
+  "hz": 120,
+  "samples": [
+    {
+      "side": "left",
+      "initial": {
+        "x": 52,
+        "y": 356,
+        "vx": 0,
+        "vy": 1.4,
+        "r": 6,
+        "spin": 0,
+        "layer": "field",
+        "z": 0,
+        "pathS": 0,
+        "pathV": 0,
+        "lateral": 0,
+        "lateralV": 0,
+        "ascentArmed": false,
+        "returnArmed": false
+      },
+      "delay": 78,
+      "pressTicks": 17,
+      "contact": {
+        "tick": 83,
+        "fraction": 1,
+        "angle": -0.26786666666666675,
+        "omega": -0.18540000000000018,
+        "vxIn": 3.098539217072859,
+        "vyIn": -0.6457923987455138,
+        "vxOut": 7.576941433126183,
+        "vyOut": -10.940600167574305
+      },
+      "events": [
+        {
+          "tick": 93,
+          "type": "ramp-entry"
+        },
+        {
+          "tick": 113,
+          "type": "ascent"
+        },
+        {
+          "tick": 113,
+          "type": "wire-entry"
+        },
+        {
+          "tick": 158,
+          "type": "wire-exit"
+        }
+      ]
+    },
+    {
+      "side": "right",
+      "initial": {
+        "x": 258,
+        "y": 362,
+        "vx": 0,
+        "vy": 1.4,
+        "r": 6,
+        "spin": 0,
+        "layer": "field",
+        "z": 0,
+        "pathS": 0,
+        "pathV": 0,
+        "lateral": 0,
+        "lateralV": 0,
+        "ascentArmed": false,
+        "returnArmed": false
+      },
+      "delay": 61,
+      "pressTicks": 17,
+      "contact": {
+        "tick": 66,
+        "fraction": 0.9080001977024081,
+        "angle": 3.5330593202564597,
+        "omega": 0.18540000000000015,
+        "vxIn": -1.285971237144744,
+        "vyIn": 0.5680571989925659,
+        "vxOut": 6.921466942867979,
+        "vyOut": -17.90718726158612
+      },
+      "events": [
+        {
+          "tick": 74,
+          "type": "ramp-entry"
+        },
+        {
+          "tick": 94,
+          "type": "ascent"
+        },
+        {
+          "tick": 94,
+          "type": "wire-entry"
+        },
+        {
+          "tick": 136,
+          "type": "wire-exit"
+        }
+      ]
+    },
+    {
+      "side": "right",
+      "initial": {
+        "x": 258,
+        "y": 362,
+        "vx": 0,
+        "vy": 1.4,
+        "r": 6,
+        "spin": 0,
+        "layer": "field",
+        "z": 0,
+        "pathS": 0,
+        "pathV": 0,
+        "lateral": 0,
+        "lateralV": 0,
+        "ascentArmed": false,
+        "returnArmed": false
+      },
+      "delay": 62,
+      "pressTicks": 17,
+      "contact": {
+        "tick": 67,
+        "fraction": 0.9228229331284779,
+        "angle": 3.5330593202564597,
+        "omega": 0.18540000000000015,
+        "vxIn": -1.2858169267688662,
+        "vyIn": 0.6009863949257243,
+        "vxOut": 7.053042407489773,
+        "vyOut": -18.20214294710693
+      },
+      "events": [
+        {
+          "tick": 75,
+          "type": "ramp-entry"
+        },
+        {
+          "tick": 95,
+          "type": "ascent"
+        },
+        {
+          "tick": 95,
+          "type": "wire-entry"
+        },
+        {
+          "tick": 137,
+          "type": "wire-exit"
+        }
+      ]
+    },
+    {
+      "side": "right",
+      "initial": {
+        "x": 258,
+        "y": 362,
+        "vx": 0,
+        "vy": 1.4,
+        "r": 6,
+        "spin": 0,
+        "layer": "field",
+        "z": 0,
+        "pathS": 0,
+        "pathV": 0,
+        "lateral": 0,
+        "lateralV": 0,
+        "ascentArmed": false,
+        "returnArmed": false
+      },
+      "delay": 63,
+      "pressTicks": 17,
+      "contact": {
+        "tick": 68,
+        "fraction": 0.9374501981661117,
+        "angle": 3.5330593202564597,
+        "omega": 0.18540000000000015,
+        "vxIn": -1.2856626349094926,
+        "vyIn": 0.6339116395134287,
+        "vxOut": 7.183096981058929,
+        "vyOut": -18.49341689625312
+      },
+      "events": [
+        {
+          "tick": 76,
+          "type": "ramp-entry"
+        },
+        {
+          "tick": 96,
+          "type": "ascent"
+        },
+        {
+          "tick": 96,
+          "type": "wire-entry"
+        },
+        {
+          "tick": 138,
+          "type": "wire-exit"
+        }
+      ]
+    },
+    {
+      "side": "right",
+      "initial": {
+        "x": 258,
+        "y": 362,
+        "vx": 0,
+        "vy": 1.4,
+        "r": 6,
+        "spin": 0,
+        "layer": "field",
+        "z": 0,
+        "pathS": 0,
+        "pathV": 0,
+        "lateral": 0,
+        "lateralV": 0,
+        "ascentArmed": false,
+        "returnArmed": false
+      },
+      "delay": 64,
+      "pressTicks": 17,
+      "contact": {
+        "tick": 69,
+        "fraction": 0.9518820162708181,
+        "angle": 3.5330593202564597,
+        "omega": 0.18540000000000015,
+        "vxIn": -1.2855083615644016,
+        "vyIn": 0.6668329332298216,
+        "vxOut": 7.311630846075184,
+        "vyOut": -18.78100955081537
+      },
+      "events": [
+        {
+          "tick": 77,
+          "type": "ramp-entry"
+        },
+        {
+          "tick": 97,
+          "type": "ascent"
+        },
+        {
+          "tick": 97,
+          "type": "wire-entry"
+        },
+        {
+          "tick": 139,
+          "type": "wire-exit"
+        }
+      ]
+    },
+    {
+      "side": "right",
+      "initial": {
+        "x": 258,
+        "y": 362,
+        "vx": 0,
+        "vy": 1.4,
+        "r": 6,
+        "spin": 0,
+        "layer": "field",
+        "z": 0,
+        "pathS": 0,
+        "pathV": 0,
+        "lateral": 0,
+        "lateralV": 0,
+        "ascentArmed": false,
+        "returnArmed": false
+      },
+      "delay": 65,
+      "pressTicks": 17,
+      "contact": {
+        "tick": 70,
+        "fraction": 0.9522096164173227,
+        "angle": 3.47125932025646,
+        "omega": 0.18540000000000015,
+        "vxIn": -1.2854055229522898,
+        "vyIn": 0.688778267679696,
+        "vxOut": 6.091057295596132,
+        "vyOut": -19.191270559880454
+      },
+      "events": [
+        {
+          "tick": 78,
+          "type": "ramp-entry"
+        },
+        {
+          "tick": 98,
+          "type": "ascent"
+        },
+        {
+          "tick": 98,
+          "type": "wire-entry"
+        },
+        {
+          "tick": 140,
+          "type": "wire-exit"
+        }
+      ]
+    },
+    {
+      "side": "right",
+      "initial": {
+        "x": 258,
+        "y": 362,
+        "vx": 0,
+        "vy": 1.4,
+        "r": 6,
+        "spin": 0,
+        "layer": "field",
+        "z": 0,
+        "pathS": 0,
+        "pathV": 0,
+        "lateral": 0,
+        "lateralV": 0,
+        "ascentArmed": false,
+        "returnArmed": false
+      },
+      "delay": 66,
+      "pressTicks": 17,
+      "contact": {
+        "tick": 71,
+        "fraction": 0.9673789896574487,
+        "angle": 3.47125932025646,
+        "omega": 0.18540000000000015,
+        "vxIn": -1.2852512804593996,
+        "vyIn": 0.7216929776640653,
+        "vxOut": 6.205322008049241,
+        "vyOut": -19.501374985737687
+      },
+      "events": [
+        {
+          "tick": 79,
+          "type": "ramp-entry"
+        },
+        {
+          "tick": 99,
+          "type": "ascent"
+        },
+        {
+          "tick": 99,
+          "type": "wire-entry"
+        },
+        {
+          "tick": 141,
+          "type": "wire-exit"
+        }
+      ]
+    },
+    {
+      "side": "right",
+      "initial": {
+        "x": 258,
+        "y": 362,
+        "vx": 0,
+        "vy": 1.4,
+        "r": 6,
+        "spin": 0,
+        "layer": "field",
+        "z": 0,
+        "pathS": 0,
+        "pathV": 0,
+        "lateral": 0,
+        "lateralV": 0,
+        "ascentArmed": false,
+        "returnArmed": false
+      },
+      "delay": 67,
+      "pressTicks": 17,
+      "contact": {
+        "tick": 72,
+        "fraction": 0.982382201749303,
+        "angle": 3.47125932025646,
+        "omega": 0.18540000000000015,
+        "vxIn": -1.2850970564748683,
+        "vyIn": 0.7546037380412248,
+        "vxOut": 6.318489493471228,
+        "vyOut": -19.808275437449637
+      },
+      "events": [
+        {
+          "tick": 80,
+          "type": "ramp-entry"
+        },
+        {
+          "tick": 100,
+          "type": "ascent"
+        },
+        {
+          "tick": 100,
+          "type": "wire-entry"
+        },
+        {
+          "tick": 142,
+          "type": "wire-exit"
+        }
+      ]
+    },
+    {
+      "side": "right",
+      "initial": {
+        "x": 258,
+        "y": 362,
+        "vx": 0,
+        "vy": 1.4,
+        "r": 6,
+        "spin": 0,
+        "layer": "field",
+        "z": 0,
+        "pathS": 0,
+        "pathV": 0,
+        "lateral": 0,
+        "lateralV": 0,
+        "ascentArmed": false,
+        "returnArmed": false
+      },
+      "delay": 68,
+      "pressTicks": 17,
+      "contact": {
+        "tick": 73,
+        "fraction": 0.9972192726314265,
+        "angle": 3.47125932025646,
+        "omega": 0.18540000000000015,
+        "vxIn": -1.2849428509964749,
+        "vyIn": 0.7875105492851088,
+        "vxOut": 6.430559883523994,
+        "vyOut": -20.111972299477838
+      },
+      "events": [
+        {
+          "tick": 81,
+          "type": "ramp-entry"
+        },
+        {
+          "tick": 101,
+          "type": "ascent"
+        },
+        {
+          "tick": 101,
+          "type": "wire-entry"
+        },
+        {
+          "tick": 143,
+          "type": "wire-exit"
+        }
+      ]
+    },
+    {
+      "side": "right",
+      "initial": {
+        "x": 258,
+        "y": 362,
+        "vx": 0,
+        "vy": 1.4,
+        "r": 6,
+        "spin": 0,
+        "layer": "field",
+        "z": 0,
+        "pathS": 0,
+        "pathV": 0,
+        "lateral": 0,
+        "lateralV": 0,
+        "ascentArmed": false,
+        "returnArmed": false
+      },
+      "delay": 69,
+      "pressTicks": 17,
+      "contact": {
+        "tick": 74,
+        "fraction": 0.9980299349939197,
+        "angle": 3.4094593202564596,
+        "omega": 0.18540000000000015,
+        "vxIn": -1.2848400576243035,
+        "vyIn": 0.8094462297187828,
+        "vxOut": 5.1290825410005425,
+        "vyOut": -20.471845510985084
+      },
+      "events": [
+        {
+          "tick": 82,
+          "type": "ramp-entry"
+        },
+        {
+          "tick": 102,
+          "type": "ascent"
+        },
+        {
+          "tick": 102,
+          "type": "wire-entry"
+        },
+        {
+          "tick": 144,
+          "type": "wire-exit"
+        }
+      ]
+    },
+    {
+      "side": "right",
+      "initial": {
+        "x": 258,
+        "y": 362,
+        "vx": 0,
+        "vy": 1.4,
+        "r": 6,
+        "spin": 0,
+        "layer": "field",
+        "z": 0,
+        "pathS": 0,
+        "pathV": 0,
+        "lateral": 0,
+        "lateralV": 0,
+        "ascentArmed": false,
+        "returnArmed": false
+      },
+      "delay": 77,
+      "pressTicks": 17,
+      "contact": {
+        "tick": 81,
+        "fraction": 1,
+        "angle": 3.3476593202564597,
+        "omega": 0.18540000000000015,
+        "vxIn": -1.2836585247289436,
+        "vyIn": 1.0615804623744676,
+        "vxOut": -8.447860156388236,
+        "vyOut": -10.610732399732289
+      },
+      "events": [
+        {
+          "tick": 198,
+          "type": "ramp-entry"
+        },
+        {
+          "tick": 301,
+          "type": "ramp-rollback"
+        }
+      ]
+    },
+    {
+      "side": "left",
+      "initial": {
+        "x": 52,
+        "y": 356,
+        "vx": 0,
+        "vy": 1.4,
+        "r": 6,
+        "spin": 0,
+        "layer": "field",
+        "z": 0,
+        "pathS": 0,
+        "pathV": 0,
+        "lateral": 0,
+        "lateralV": 0,
+        "ascentArmed": false,
+        "returnArmed": false
+      },
+      "delay": null,
+      "pressTicks": 17,
+      "contact": null,
+      "events": []
+    },
+    {
+      "side": "right",
+      "initial": {
+        "x": 258,
+        "y": 362,
+        "vx": 0,
+        "vy": 1.4,
+        "r": 6,
+        "spin": 0,
+        "layer": "field",
+        "z": 0,
+        "pathS": 0,
+        "pathV": 0,
+        "lateral": 0,
+        "lateralV": 0,
+        "ascentArmed": false,
+        "returnArmed": false
+      },
+      "delay": null,
+      "pressTicks": 17,
+      "contact": null,
+      "events": []
+    }
+  ]
+}

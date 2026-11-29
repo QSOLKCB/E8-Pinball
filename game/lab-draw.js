@@ -23,6 +23,16 @@ function arrow(g,x,y,dx,dy,color) {
   g.lineTo(x+dx-4*Math.cos(a-.6),y+dy-4*Math.sin(a-.6));
   g.lineTo(x+dx-4*Math.cos(a+.6),y+dy-4*Math.sin(a+.6));g.closePath();g.fill();
 }
+const guideLines=new WeakMap();
+function edges(route) {
+  let lines=guideLines.get(route);
+  if(!lines) {
+    lines=[-1,1].map(side=>route.nodes.map(p=>({x:p.x+side*p.halfWidth*p.nx,
+      y:p.y+side*p.halfWidth*p.ny-p.z*.28})));
+    guideLines.set(route,lines);
+  }
+  return lines;
+}
 function rail(g,r) {
   g.lineWidth=2*r.r+1;g.lineCap='round';g.strokeStyle=ink.hardware;
   line(g,...r.a,...r.b);
@@ -46,7 +56,7 @@ export function drawExperiment(canvas,exp,predicted=[],map=[]) {
     const route=routeOutline();
     if(route) {
       g.strokeStyle='#8facad';g.setLineDash([4,3]);g.lineWidth=.9;
-      for(const sign of [-1,1])path(g,route.nodes.map(p=>({x:p.x+sign*p.halfWidth*p.nx,y:p.y+sign*p.halfWidth*p.ny})));
+      for(const points of edges(route))path(g,points);
       g.setLineDash([]);
     }
     for(const f of exp.state.flippers) {
@@ -66,9 +76,10 @@ export function drawExperiment(canvas,exp,predicted=[],map=[]) {
   const b=exp.state.ball;
   const c=exp.lastContact;
   if(c && exp.ticks-c.tick < exp.hz && Number.isFinite(c.x+c.y)) {
-    g.fillStyle=ink.normal;circle(g,c.x,c.y,2);g.fill();
-    arrow(g,c.x,c.y,c.nx*23,c.ny*23,ink.normal);
-    arrow(g,c.x,c.y,c.jx*3,c.jy*3,ink.amber);
+    const contactY=c.y-(c.z||0)*.28;
+    g.fillStyle=ink.normal;circle(g,c.x,contactY,2);g.fill();
+    arrow(g,c.x,contactY,c.nx*23,c.ny*23,ink.normal);
+    arrow(g,c.x,contactY,c.jx*3,c.jy*3,ink.amber);
   }
   if(b.z>0) {
     g.strokeStyle='#537568';circle(g,b.x,b.y,b.r);g.stroke();

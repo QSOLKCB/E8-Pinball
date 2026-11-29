@@ -82,7 +82,7 @@ test('activation, bounded voice ownership and independent rolling/effect and tra
 test('all mechanical one-shots and event fanfares produce bounded original voices',()=>{
   const f=fixture();
   f.audio.activate(); f.audio.setMusic(false);
-  for (const type of ['flip','sling','bumper','rail','launch','nudge','tilt','target','skill','drain','bonus','bank','jackpot','rollover']) {
+  for (const type of ['flip','sling','bumper','rail','launch','nudge','tilt','target','skill','drain','bonus','bank','jackpot','rollover','ramp-entry','ramp-rollback','wire-entry','wire-exit','guide-wall','bat-contact','ascent','symmetry-circuit','precision']) {
     f.audio.update({tick:1,phase:'shooter',ball:{vx:0,vy:0},events:[{type,id:2,points:125}]});
     assert.ok(f.live().length>0,type);
     for (const voice of f.live()) voice.onended();

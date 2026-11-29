@@ -121,7 +121,8 @@ export function createAudio({AudioContext: Context = globalThis.AudioContext || 
     musicVoice.start();
   }
   function rolling(state) {
-    const speed = Math.min(12,Math.hypot(state.ball.vx,state.ball.vy));
+    const guided=state.ball.layer==='wire' || state.ball.layer==='ramp';
+    const speed=Math.min(12,guided?Math.hypot(state.ball.pathV,state.ball.lateralV):Math.hypot(state.ball.vx,state.ball.vy));
     if (!roll && state.phase === 'playing') {
       const node = context.createBufferSource();
       const filter = context.createBiquadFilter();
@@ -132,7 +133,9 @@ export function createAudio({AudioContext: Context = globalThis.AudioContext || 
       node.start(); roll = {node,filter,level};
     }
     if (roll && state.tick % 4 === 0) {
-      roll.filter.frequency.value = 130 + 34*speed;
+      roll.filter.type = guided?'bandpass':'lowpass';
+      roll.filter.Q.value = state.ball.layer==='wire'?2.4:.75;
+      roll.filter.frequency.value = (guided?330:130) + (state.ball.layer==='wire'?95:34)*speed;
       roll.node.playbackRate.value = .36 + speed/12;
       roll.level.gain.setTargetAtTime(state.phase==='playing' ? speed*.013 : 0,context.currentTime,.032);
     }
@@ -148,6 +151,15 @@ export function createAudio({AudioContext: Context = globalThis.AudioContext || 
       case 'bumper':
         hit({hz:231,end:72,length:.16,volume:.30,wave:'triangle'});
         hit({wave:'noise',hz:2200,end:580,length:.04,volume:.16}); break;
+      case 'ramp-entry': hit({wave:'noise',hz:750,end:1400,length:.08,volume:.22}); break;
+      case 'ramp-rollback': hit({hz:263,end:154,length:.16,volume:.15,wave:'triangle'}); break;
+      case 'wire-entry': case 'wire-exit':
+        hit({hz:event.type==='wire-entry'?1250:790,end:670,length:.14,volume:.10});
+        hit({hz:1520,end:1450,length:.08,volume:.055}); break;
+      case 'guide-wall': case 'bat-contact':
+        hit({wave:'noise',hz:event.type==='bat-contact'?490:2300,end:310,length:.045,
+          volume:Math.min(.25,.035+.02*(event.impact||0))}); break;
+      case 'ascent': case 'symmetry-circuit': case 'precision': fanfare([392,523.25,659.25]); break;
       case 'sling':
         hit({hz:460,end:85,length:.075,wave:'triangle',volume:.28}); break;
       case 'rail':

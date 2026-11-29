@@ -1,0 +1,16 @@
+{
+  "seeds": 1000,
+  "railFlights": 1000,
+  "flipperFlights": 1000,
+  "mirroredRight": 500,
+  "staticHits": 1000,
+  "batHits": 3573,
+  "repeated": 1000,
+  "maxPositionError": 2.006122933287951e-9,
+  "maxVelocityError": 3.950751793776267e-12,
+  "maxToiError": 3.3306690738754696e-15,
+  "maxPassiveEnergyGain": 0,
+  "maxIterations": 1,
+  "minBatFraction": 0.3077818098879864,
+  "maxBatFraction": 1
+}

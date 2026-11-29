@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 704 492" role="img" aria-label="Flipper timing plotted against the horizontal landing coordinate">
+<rect width="704" height="492" fill="#142427"/><style>text{font:13px monospace;fill:#e9e4cf;stroke:none}path{stroke:#35474a;fill:none}</style>
+<text x="20" y="23">INPUT DELAY (ticks)</text><text x="432" y="23" style="fill:#f8bd78">● LEFT BAT</text><text x="551" y="23" style="fill:#8cddcf">● RIGHT BAT</text>
+<path d="M68 44v375"/><text x="68" y="440">0</text><path d="M164 44v375"/><text x="164" y="440">60</text><path d="M260 44v375"/><text x="260" y="440">120</text><path d="M356 44v375"/><text x="356" y="440">180</text><path d="M452 44v375"/><text x="452" y="440">240</text><path d="M548 44v375"/><text x="548" y="440">300</text><path d="M644 44v375"/><text x="644" y="440">360</text><path d="M68 44h576"/><text x="36" y="49">20</text><path d="M68 104h576"/><text x="36" y="109">40</text><path d="M68 164h576"/><text x="36" y="169">60</text><path d="M68 224h576"/><text x="36" y="229">80</text><path d="M68 284h576"/><text x="36" y="289">100</text><path d="M68 344h576"/><text x="36" y="349">120</text><path d="M68 404h576"/><text x="36" y="409">140</text><circle cx="116.94" cy="152" r="3" fill="#f8bd78"/>
+<circle cx="202.72" cy="161" r="3" fill="#f8bd78"/>
+<circle cx="222.71" cy="164" r="3" fill="#f8bd78"/>
+<circle cx="262.77" cy="167" r="3" fill="#f8bd78"/>
+<circle cx="313.22" cy="170" r="3" fill="#f8bd78"/>
+<circle cx="279.07" cy="173" r="3" fill="#f8bd78"/>
+<circle cx="261.16" cy="176" r="3" fill="#f8bd78"/>
+<circle cx="315.74" cy="179" r="3" fill="#f8bd78"/>
+<circle cx="291.46" cy="182" r="3" fill="#f8bd78"/>
+<circle cx="289.13" cy="185" r="3" fill="#f8bd78"/>
+<circle cx="273.66" cy="188" r="3" fill="#f8bd78"/>
+<circle cx="274.39" cy="191" r="3" fill="#f8bd78"/>
+<circle cx="276.12" cy="194" r="3" fill="#f8bd78"/>
+<circle cx="279.26" cy="197" r="3" fill="#f8bd78"/>
+<circle cx="282.65" cy="200" r="3" fill="#f8bd78"/>
+<circle cx="258.94" cy="203" r="3" fill="#f8bd78"/>
+<circle cx="258.91" cy="206" r="3" fill="#f8bd78"/>
+<circle cx="270.53" cy="209" r="3" fill="#f8bd78"/>
+<circle cx="291.14" cy="212" r="3" fill="#f8bd78"/>
+<circle cx="382.23" cy="215" r="3" fill="#f8bd78"/>
+<circle cx="453.74" cy="218" r="3" fill="#f8bd78"/>
+<circle cx="502.32" cy="134" r="3" fill="#8cddcf"/>
+<circle cx="500.86" cy="137" r="3" fill="#8cddcf"/>
+<circle cx="499.42" cy="140" r="3" fill="#8cddcf"/>
+<circle cx="482.97" cy="143" r="3" fill="#8cddcf"/>
+<circle cx="281.22" cy="149" r="3" fill="#8cddcf"/>
+<circle cx="164.32" cy="152" r="3" fill="#8cddcf"/>
+<circle cx="261.70" cy="155" r="3" fill="#8cddcf"/>
+<circle cx="231.34" cy="158" r="3" fill="#8cddcf"/>
+<circle cx="199.69" cy="161" r="3" fill="#8cddcf"/>
+<circle cx="204.34" cy="164" r="3" fill="#8cddcf"/>
+<circle cx="454.84" cy="167" r="3" fill="#8cddcf"/>
+<circle cx="454.86" cy="170" r="3" fill="#8cddcf"/>
+<circle cx="454.85" cy="173" r="3" fill="#8cddcf"/>
+<circle cx="454.82" cy="176" r="3" fill="#8cddcf"/>
+<circle cx="448.36" cy="179" r="3" fill="#8cddcf"/>
+<circle cx="444.98" cy="182" r="3" fill="#8cddcf"/>
+<circle cx="438.88" cy="185" r="3" fill="#8cddcf"/>
+<circle cx="431.72" cy="188" r="3" fill="#8cddcf"/>
+<circle cx="421.75" cy="191" r="3" fill="#8cddcf"/>
+<circle cx="228.61" cy="194" r="3" fill="#8cddcf"/>
+<circle cx="374.66" cy="197" r="3" fill="#8cddcf"/>
+<circle cx="349.21" cy="200" r="3" fill="#8cddcf"/>
+<circle cx="350.77" cy="203" r="3" fill="#8cddcf"/>
+<circle cx="327.36" cy="206" r="3" fill="#8cddcf"/>
+<circle cx="294.50" cy="209" r="3" fill="#8cddcf"/>
+<circle cx="252.60" cy="212" r="3" fill="#8cddcf"/>
+<circle cx="194.97" cy="215" r="3" fill="#8cddcf"/>
+<circle cx="169.65" cy="218" r="3" fill="#8cddcf"/>
+<circle cx="345.66" cy="221" r="3" fill="#8cddcf"/>
+<text x="164" y="476">CROSSING POSITION X AT Y = 275 (table units)</text></svg>

@@ -15,7 +15,7 @@ while(frames.length<30000){
   if(s.phase==='over')s=createGame();
   const mask=s.phase==='shooter' ? (s.chargeTicks<25?4:0) : Math.floor(s.tick/17)%4;
   stepGame(s,mask);
-  if(s.phase==='playing')frames.push({...s.ball});
+  if(s.phase==='playing' && s.ball.layer==='field') frames.push({...s.ball});
 }
 const bounds=TABLE.rails.map(({a,b,r})=>[Math.min(a[0],b[0])-r,Math.max(a[0],b[0])+r,
   Math.min(a[1],b[1])-r,Math.max(a[1],b[1])+r]);

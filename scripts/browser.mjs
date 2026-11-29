@@ -145,13 +145,24 @@ async function exerciseLab(offline) {
   await evaluate('document.getElementById("lab-export").click()');
   assert.deepEqual(await downloadJson('e8-physics-experiment.json'),receipt);
   const choices=await evaluate('Array.from(document.querySelector("#lab-experiment").options).map(o=>o.value)');
+  assert.equal(choices.length,15);
+  await evaluate(`(() => {
+    const menu=document.getElementById('lab-experiment');
+    menu.value='ramp';menu.dispatchEvent(new Event('change'));
+    document.getElementById('lab-speed').value='1';
+    document.getElementById('lab-run').click();drive(140);
+    document.getElementById('lab-export').click();
+  })()`);
+  const guide=await downloadJson('e8-physics-experiment.json');
+  assert.equal(guide.events['wire-exit'],1);
+  assert.equal(guide.events.ascent,1);
   if (process.env.LAB_SCREENSHOT && !offline) {
     await evaluate('const menu=document.getElementById("lab-experiment");menu.value="timing";menu.dispatchEvent(new Event("change"));');
     const png=await call('Page.captureScreenshot',{format:'png'});
     await writeFile(process.env.LAB_SCREENSHOT,Buffer.from(png.data,'base64'));
   }
   await evaluate('document.getElementById("dialog-close").click();document.activeElement.blur()');
-  return {choices,ticks:paused};
+  return {choices,ticks:paused,guideEvents:guide.events};
 }
 
 async function run(url,offline) {
@@ -228,6 +239,38 @@ async function run(url,offline) {
   for(const name of reads) assert(offline ? name === url : name.startsWith(hosted), 'Unexpected request '+name);
   await call('Page.reload');await ready();
   assert.equal(await evaluate('Number(document.getElementById("best").textContent.replaceAll(",",""))'),result.score);
+  // Import the accepted release fixture through the same file chooser an owner uses.
+  await evaluate("document.getElementById('scores').click()");
+  const {root:dom}=await call('DOM.getDocument');
+  const {nodeId}=await call('DOM.querySelector',{nodeId:dom.nodeId,selector:'#dialog-body input[type=file]'});
+  await call('DOM.setFileInputFiles',{nodeId,files:[new URL('../tests/fixtures/geometry-v010.json',import.meta.url).pathname]});
+  const legacyResult=await evaluate(`new Promise((resolve,reject)=>{
+    const status=document.querySelector('#dialog-body [role=status]');
+    let attempts=0;
+    const check=()=>status.textContent?resolve(status.textContent):++attempts>100?reject(Error('Receipt verification timed out')):setTimeout(check,20);
+    check();
+  })`);
+  assert.match(legacyResult,/Verified.*15,625.*70310ac2/);
+  await evaluate("document.getElementById('dialog-close').click()");
+  // Reconstruct the recorded four-tick launch and right-flipper pulse through cabinet keys.
+  await evaluate(`document.getElementById('start').click();drive(1);
+    tapKey('Space',true); drive(2); tapKey('Space',false); drive(183);
+    tapKey('ShiftRight',true); drive(8)`);
+  const layer=()=>evaluate('document.body.dataset.layer');
+  assert.equal(await layer(),'ramp');
+  await evaluate("drive(1);tapKey('ShiftRight',false);drive(9)");
+  assert.equal(await layer(),'wire');
+  assert.equal(await evaluate("document.getElementById('route-count').textContent"),'1 / 0');
+  if(process.env.ROUTE_SCREENSHOT && !offline) {
+    const png=await call('Page.captureScreenshot',{format:'png'});
+    await writeFile(process.env.ROUTE_SCREENSHOT,Buffer.from(png.data,'base64'));
+  }
+  await evaluate('drive(20)');
+  assert.equal(await layer(),'field');
+  assert.equal(await evaluate("document.getElementById('route-count').textContent"),'1 / 1');
+  const routeScore=await evaluate("Number(document.getElementById('score').textContent)");
+  assert.equal(routeScore,1825);
+  await call('Page.reload');await ready();
   if(!offline) {
     await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
     await call('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
@@ -244,11 +287,20 @@ async function run(url,offline) {
     await call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
     await evaluate('drive(1)');
     assert.equal(await evaluate('document.body.dataset.phase'),'playing');
+    const fingers=await evaluate(`['left','right'].map((action,id)=>{
+      const r=document.querySelector('[data-action="'+action+'"]').getBoundingClientRect();
+      return {id:id+1,x:r.x+r.width/2,y:r.y+r.height/2};
+    })`);
+    await call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:fingers});
+    await evaluate('drive(3)');
+    assert.equal(await evaluate("document.querySelectorAll('[data-action].held').length"),2);
+    await call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    assert.equal(await evaluate("document.querySelectorAll('[data-action].held').length"),0);
     assert.equal(await evaluate('matchMedia("(prefers-reduced-motion: reduce)").matches'),true);
   }
   err();
   await rpc('Target.closeTarget',{targetId});
-  return {...result,lab,resourceCount:reads.length,sampleRate:liveAudio.sampleRate,liveRms:liveAudio.rms,mutedRms:0};
+  return {...result,lab,routeScore,legacyResult,resourceCount:reads.length,sampleRate:liveAudio.sampleRate,liveRms:liveAudio.rms,mutedRms:0};
 }
 
 // Measure diagnostic draw submission on one production-state trace. Exclude prediction,
