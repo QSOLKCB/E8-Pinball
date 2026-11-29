@@ -205,7 +205,7 @@ test('outlanes drain past held flippers, inlanes feed a range of timed cross-fie
     assert.equal(s.phase,'shooter');
     assert.equal(s.ballNumber,2);
   }
-  for (const [x,y,side,start,end] of [[52,356,1,82,118],[258,362,2,47,75]]) {
+  for (const [x,y,side,start,end] of [[52,356,1,59,78],[258,362,2,50,79]]) {
     const landing=[];
     for (let delay=start;delay<=end;delay++) {
       const s=feed(x,y);

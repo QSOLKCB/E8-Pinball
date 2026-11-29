@@ -5,8 +5,13 @@ function path(points, kind = 'rail') {
 }
 
 const definition = {
-  schemaVersion: 1, id: 'geometry-machine', revision: 1, width: 360, height: 494, drainY: 462,
+  schemaVersion: 2, id: 'geometry-machine', revision: 2, width: 360, height: 494, drainY: 462,
   ballRadius: 6, shooter: {x: 331, y: 455, gate: {a: [309,29], b: [309,112], r: 1}},
+  mechanics: {
+    gravity: .033, rollingDrag: .00012, railRestitution: .81, railFriction: .025,
+    batRestitution: .69, batFriction: .09, riseSpeed: .18, returnSpeed: .085,
+    riseAcceleration: .16, returnAcceleration: .075, springK: 12.25, springPreload: 6.6/3.5,
+  },
   rails: [
     ...path([[12,128],[24,69],[64,32],[124,18],[266,18],[309,29],[350,70],[350,477]]),
     ...path([[12,128],[12,389],[23,432],[43,466]]),
@@ -41,12 +46,21 @@ const definition = {
 export function validateTable(t) {
   const finite = Number.isFinite;
   const length = (value, max) => finite(value) && value > 0 && value <= max;
-  if (!t || t.schemaVersion !== 1 || typeof t.id !== 'string' || !/^[a-z0-9-]{1,64}$/.test(t.id)
+  if (!t || t.schemaVersion !== 2 || typeof t.id !== 'string' || !/^[a-z0-9-]{1,64}$/.test(t.id)
       || !Number.isSafeInteger(t.revision) || t.revision < 1 || !length(t.width,2048)
       || !length(t.height,2048) || !length(t.drainY,t.height) || !length(t.ballRadius,32)) throw new Error('Invalid table header');
+  const limits = {gravity:.1,rollingDrag:.01,railRestitution:1,railFriction:1,
+    batRestitution:1,batFriction:1,riseSpeed:.5,returnSpeed:.5,riseAcceleration:.5,
+    returnAcceleration:.5,springK:100,springPreload:5};
+  for (const [name,upper] of Object.entries(limits)) {
+    const value = t.mechanics?.[name];
+    const allowZero = ['rollingDrag','railFriction','batFriction','railRestitution','batRestitution'].includes(name);
+    if (!finite(value) || value > upper || value < 0 || (!allowZero && value === 0)) throw new Error('Invalid mechanical parameter '+name);
+  }
   const point = (x,y) => finite(x) && finite(y) && x >= 0 && x <= t.width && y >= 0 && y <= t.height;
   function segment(s) {
     return s && [s.a,s.b].every(p => Array.isArray(p) && p.length === 2 && point(...p))
+      && [s.friction,s.restitution].every(v=>v===undefined || (finite(v) && v>=0 && v<=1))
       && (s.a[0] !== s.b[0] || s.a[1] !== s.b[1]) && length(s.r,16);
   }
   if (!Array.isArray(t.rails) || !t.rails.length || t.rails.length > 128
@@ -57,7 +71,8 @@ export function validateTable(t) {
         && point(p.x,p.y) && length(p.r,64) && typeof p.label === 'string')) throw new Error('Invalid table hardware');
   }
   if (!Array.isArray(t.flippers) || t.flippers.length !== 2 || !Array.from(t.flippers).every(f => f && point(f.x,f.y)
-      && length(f.length,t.width) && length(f.r,32) && finite(f.rest) && finite(f.active))) throw new Error('Invalid flippers');
+      && length(f.length,t.width) && length(f.r,32) && finite(f.rest) && finite(f.active)
+      && Math.abs(f.active-f.rest)>=.05 && Math.abs(f.active-f.rest)<=Math.PI/2)) throw new Error('Invalid flippers');
   return t;
 }
 

@@ -38,3 +38,7 @@ Measurements used Node v22.18.0 on Linux x64 with an AMD Ryzen 9 5950X. The smal
 ## Model limits
 
 The implementation inherits the Games2 single-ball circle/capsule solver, spring curve, five-second save, moving bat response and three-substep baseline. The Geometry Machine supplies its own table hardware and scoring. Contact response is sequential and discrete. The rate experiment measures the positional error caused by correcting overlap at the end of a substep. Corners and simultaneous contacts depend on the defined hardware iteration order. The model omits spin, elasticity along a finite contact patch, three-dimensional ramps, gravity calibration in SI units and ball-to-ball contact. No continuous time-of-impact guarantee is claimed.
+
+## v0.2.0 Mechanical Precision
+
+The values and timing windows above describe the accepted v0.1.0 reference. For the new 120 Hz/three-substep cabinet, see the [production equations and input model](PHYSICS_MODEL.md), [swept collision ordering and tolerances](COLLISION_MODEL.md) and [measured flipper timing map](FLIPPER_CHARACTERISATION.md). The root enumeration, skill-shot band and three-ball stock are retained.

@@ -1,0 +1,108 @@
+{
+  "browser": "Chrome/158.0.8127.36",
+  "mode": "headless",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+  "compositing": "disabled_software",
+  "hosted": {
+    "balls": [
+      "1",
+      "2",
+      "3"
+    ],
+    "frames": 2738,
+    "mode": "ended",
+    "score": 59850,
+    "summary": "Game over",
+    "digest": "c1b82675",
+    "lab": {
+      "choices": [
+        "rolling",
+        "rail",
+        "capsule",
+        "flipper",
+        "timing",
+        "plunger",
+        "bumper",
+        "sling",
+        "spin",
+        "high-speed",
+        "nudge",
+        "energy",
+        "rate"
+      ],
+      "ticks": 18
+    },
+    "resourceCount": 29,
+    "sampleRate": 48000,
+    "liveRms": 0.004033807400638751,
+    "mutedRms": 0
+  },
+  "offline": {
+    "balls": [
+      "1",
+      "2",
+      "3"
+    ],
+    "frames": 2738,
+    "mode": "ended",
+    "score": 59850,
+    "summary": "Game over",
+    "digest": "c1b82675",
+    "lab": {
+      "choices": [
+        "rolling",
+        "rail",
+        "capsule",
+        "flipper",
+        "timing",
+        "plunger",
+        "bumper",
+        "sling",
+        "spin",
+        "high-speed",
+        "nudge",
+        "energy",
+        "rate"
+      ],
+      "ticks": 18
+    },
+    "resourceCount": 1,
+    "sampleRate": 48000,
+    "liveRms": 0.004033807400638751,
+    "mutedRms": 0
+  },
+  "render": {
+    "frames": 150,
+    "bitmap": [
+      720,
+      988
+    ],
+    "drawMedianMs": 0.09999999962747097,
+    "drawP95Ms": 0.20000000018626451,
+    "rafP95Ms": 16.700000000000273,
+    "meanFps": 60.00480038403079
+  },
+  "overlay": {
+    "frames": 150,
+    "canvas": [
+      600,
+      540
+    ],
+    "drawMedianMs": 0.09999999962747097,
+    "drawP95Ms": 0.10000000055879354
+  },
+  "liveGame": {
+    "elapsedMs": 15016.1,
+    "frames": 900,
+    "liveFrames": 887,
+    "completedGames": 0,
+    "previousScore": 0,
+    "rafP50Ms": 16.699999999999818,
+    "rafP99Ms": 16.800000000000182,
+    "meanFps": 59.93566904855455,
+    "rafP95Ms": 16.799999999999272,
+    "maxIntervalMs": 33.30000000000001,
+    "finalPhase": "playing",
+    "score": 12300
+  }
+}

@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Adapted from QSOLKCB/Games2 pinball/src/world.js. See NOTICE and engine receipt.
 import {TABLE} from './table.js';
+import {kineticEnergy,emitContact,springSpeed} from './mechanics.js';
 import {physicsTick} from './physics.js';
 import {ruleState,settleBall} from './rules.js';
 export {TABLE};
 export const HZ = 120;
 export const INPUT = Object.freeze({LEFT:1,RIGHT:2,PLUNGER:4,NUDGE_LEFT:8,NUDGE_RIGHT:16,CANCEL:32});
-const shooterBall = () => ({x:TABLE.shooter.x,y:TABLE.shooter.y,vx:0,vy:0,r:TABLE.ballRadius});
+const shooterBall = () => ({x:TABLE.shooter.x,y:TABLE.shooter.y,vx:0,vy:0,r:TABLE.ballRadius,spin:0,layer:'field',z:0});
 
 export function createGame(seed=1) {
   if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) throw new Error('Invalid seed');
@@ -14,7 +15,7 @@ export function createGame(seed=1) {
     inShooter:true,armedShot:false,saveAvailable:true,saveTicks:0,tilted:false,tiltHeat:0,
     lastNudge:-240,previousMask:0,sensorMask:0,events:[],railTick:-10,
     bumperTicks:Array(3).fill(-20),targetTicks:Array(8).fill(-20),slingTicks:[-20,-20],
-    flippers:TABLE.flippers.map(f => ({...f,angle:f.rest,lift:0,
+    flippers:TABLE.flippers.map(f => ({...f,angle:f.rest,lift:0,omega:0,hitTick:-10,
       tx:f.x+f.length*Math.cos(f.rest),ty:f.y+f.length*Math.sin(f.rest)})),
     ...ruleState()};
 }
@@ -42,7 +43,7 @@ function drain(s) {
   s.orbitStart = -1;
   s.orbitMiddle = false;
 }
-function nudge(s,mask) {
+function nudge(s,mask,trace) {
   const presses = mask & ~s.previousMask & (INPUT.NUDGE_LEFT|INPUT.NUDGE_RIGHT);
   if (!presses || s.phase !== 'playing' || s.inShooter || s.tilted) return;
   s.tiltHeat += 1;
@@ -51,14 +52,28 @@ function nudge(s,mask) {
     s.events.push({type:'tilt'});
   } else if (s.tick-s.lastNudge >= 240) {
     const direction = Number(!!(presses & INPUT.NUDGE_RIGHT))-Number(!!(presses & INPUT.NUDGE_LEFT));
+    const vx=s.ball.vx,vy=s.ball.vy,K=trace?kineticEnergy(s.ball):0;
     s.ball.vx += direction*1.9;
     s.ball.vy -= 2.5;
+    if (trace) emitContact(trace,s.ball,'nudge',0,-1,vx,vy,K);
     s.lastNudge = s.tick;
     s.events.push({type:'nudge'});
   }
 }
-export function stepGame(s,mask=0) {
+export function validateMechanics(s) {
+  const b=s.ball;
+  if (!Number.isFinite(b.x) || !Number.isFinite(b.y) || !Number.isFinite(b.vx)
+      || !Number.isFinite(b.vy) || !Number.isFinite(b.spin) || b.r!==TABLE.ballRadius
+      || b.layer!=='field' || b.z!==0) throw Error('Invalid physical ball state at tick '+s.tick);
+  if (!Number.isInteger(s.ballNumber) || s.ballNumber<1 || s.ballNumber>3) throw Error('Invalid ball stock at tick '+s.tick);
+  for (const f of s.flippers) {
+    if (!(f.lift>=0 && f.lift<=1 && Math.abs(f.omega)<=.5 && Number.isFinite(f.angle)
+        && Number.isFinite(f.tx) && Number.isFinite(f.ty))) throw Error('Invalid flipper state at tick '+s.tick);
+  }
+}
+export function stepGame(s,mask=0,trace) {
   if (!Number.isInteger(mask) || mask<0 || mask>63) throw new Error('Invalid input mask');
+  validateMechanics(s);
   if (s.phase === 'over') return;
   s.tick++;
   s.events.length = 0;
@@ -68,13 +83,14 @@ export function stepGame(s,mask=0) {
   }
   if (s.saveTicks) s.saveTicks--;
   if (s.tiltHeat) s.tiltHeat = Math.max(0,s.tiltHeat-1/600);
-  nudge(s,mask);
+  nudge(s,mask,trace);
   if (s.phase === 'shooter') {
     if (mask & INPUT.PLUNGER) {
       s.chargeTicks = Math.min(50,s.chargeTicks+1);
       s.charge = s.chargeTicks/50;
     } else if (s.chargeTicks) {
-      s.ball.vy = -6.6-3.5*s.charge;
+      s.ball.vy = -springSpeed(s.charge);
+      if (trace) emitContact(trace,s.ball,'plunger',0,-1,0,0,0);
       s.armedShot = s.chargeTicks >= 21 && s.chargeTicks <= 31;
       s.charge = s.chargeTicks = 0;
       s.saveTicks = s.saveAvailable ? 600 : 0;
@@ -82,6 +98,6 @@ export function stepGame(s,mask=0) {
       s.events.push({type:'launch'});
     }
   }
-  if (physicsTick(s,!!(mask&INPUT.LEFT),!!(mask&INPUT.RIGHT))) drain(s);
+  if (physicsTick(s,!!(mask&INPUT.LEFT),!!(mask&INPUT.RIGHT),trace)) drain(s);
   s.previousMask = mask;
 }

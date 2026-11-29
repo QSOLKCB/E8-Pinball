@@ -3,9 +3,14 @@
 import {TABLE} from './table.js';
 import {award,hitTarget,hitRollover} from './rules.js';
 
+import {advanceRails,contactImpulse,emitContact,kineticEnergy,rollVelocity} from './mechanics.js';
+export {MAX_IMPACTS} from './mechanics.js';
+export const PHYSICS_VERSION = 'mechanical-precision-1';
 export const SUBSTEPS = 3;
 const DT = 1 / SUBSTEPS;
 const MAX_SPEED = 11;
+const closedRails = Object.freeze([...TABLE.rails,TABLE.shooter.gate]);
+const M = TABLE.mechanics;
 const clamp = (value,low,high) => Math.min(high, Math.max(low,value));
 
 export function rebound(ball,nx,ny,restitution,surfaceX=0,surfaceY=0) {
@@ -30,52 +35,54 @@ export function capsule(ball,x,y,tx,ty,thickness,tipVX=0,tipVY=0,restitution=.81
   ball.y += ny*(reach-distance);
   return rebound(ball,nx,ny,restitution,t*tipVX,t*tipVY);
 }
-function railContact(b,rail) {
-  return capsule(b,rail.a[0],rail.a[1],rail.b[0],rail.b[1],rail.r);
-}
-function postContact(s,post,isBumper) {
+function postContact(s,post,isBumper,trace) {
   const b = s.ball, dx = b.x-post.x, dy = b.y-post.y;
   const limit = b.r+post.r, d2 = dx*dx+dy*dy;
   if (d2 >= limit*limit) return;
   const d = Math.sqrt(d2), nx = d ? dx/d : 0, ny = d ? dy/d : -1;
   b.x = post.x+nx*limit;
   b.y = post.y+ny*limit;
-  const impact = rebound(b,nx,ny,isBumper ? 1 : .8);
+  const beforeX=b.vx,beforeY=b.vy,energy=trace ? kineticEnergy(b) : 0;
+  const impact = contactImpulse(b,nx,ny,isBumper ? 1 : .8,.015);
+  if (impact && trace) emitContact(trace,b,isBumper?'bumper-rubber':'target',nx,ny,beforeX,beforeY,energy,{id:post.id});
   const hits = isBumper ? s.bumperTicks : s.targetTicks;
   if (!impact || s.tick-hits[post.id] < 8 || s.tilted) return;
   hits[post.id] = s.tick;
   if (isBumper) {
+    const vx=b.vx,vy=b.vy,K=trace?kineticEnergy(b):0;
     b.vx += nx*2.2;
     b.vy += ny*2.2;
+    if (trace) emitContact(trace,b,'bumper-coil',nx,ny,vx,vy,K,{id:post.id});
     award(s,'bumper',100,post.id);
     s.bonusBase += 25;
   } else hitTarget(s,post.id);
 }
-function hardware(s) {
-  const b = s.ball;
-  for (const rail of TABLE.rails) {
-    const impact = railContact(b,rail);
-    if (rail.kind === 'sling' && impact > .25 && !s.tilted) {
-      const side = rail.a[0] < TABLE.width/2 ? 0 : 1;
-      if (s.tick-s.slingTicks[side] >= 12) {
-        s.slingTicks[side] = s.tick;
-        b.vx += side ? -2.4 : 2.4;
-        b.vy -= 2.8;
-        award(s,'sling',50,side);
-      }
-    } else if (impact > .8 && s.tick-s.railTick >= 4) {
-      s.railTick = s.tick;
-      s.events.push({type:'rail',impact});
+function railImpact(s,rail,impact,nx,ny,trace) {
+  const b=s.ball;
+  if (rail.kind === 'sling' && impact > .25 && !s.tilted) {
+    const side = rail.a[0] < TABLE.width/2 ? 0 : 1;
+    if (s.tick-s.slingTicks[side] >= 12) {
+      s.slingTicks[side] = s.tick;
+      const vx=b.vx,vy=b.vy,K=trace?kineticEnergy(b):0;
+      b.vx += side ? -2.4 : 2.4;
+      b.vy -= 2.8;
+      if (trace) emitContact(trace,b,'sling-coil',nx,ny,vx,vy,K,{id:side});
+      award(s,'sling',50,side);
     }
+  } else if (impact > .8 && s.tick-s.railTick >= 4) {
+    s.railTick = s.tick;
+    s.events.push({type:'rail',impact});
   }
+}
+function hardware(s,trace) {
+  const b = s.ball;
   if (s.inShooter && b.x < TABLE.shooter.gate.a[0]-10) {
     s.inShooter = false;
     if (s.armedShot) award(s,'skill',250);
     s.armedShot = false;
   }
-  if (!s.inShooter) railContact(b,TABLE.shooter.gate);
-  for (const p of TABLE.bumpers) postContact(s,p,true);
-  for (const p of TABLE.targets) postContact(s,p,false);
+  for (const p of TABLE.bumpers) postContact(s,p,true,trace);
+  for (const p of TABLE.targets) postContact(s,p,false,trace);
   for (const sensor of TABLE.rollovers) {
     const dx = b.x-sensor.x, dy = b.y-sensor.y;
     const bit = 1 << sensor.id;
@@ -85,46 +92,68 @@ function hardware(s) {
     } else s.sensorMask &= ~bit;
   }
 }
-function moveFlipper(s,i,held) {
-  const f = s.flippers[i];
-  const lift = clamp(f.lift + (held ? .18 : -.085)*DT,0,1);
-  if (lift === f.lift) {
-    if (s.phase === 'playing') capsule(s.ball,f.x,f.y,f.tx,f.ty,f.r,0,0,.69);
-    return;
+function moveFlipper(s,i,held,trace) {
+  const f=s.flippers[i],span=f.active-f.rest;
+  const goal=held ? 1 : 0;
+  let omega=0;
+  if (f.lift !== goal || f.omega !== 0) {
+    if (held && !f.lift && !f.omega) s.events.push({type:'flip',id:i});
+    const target=held ? M.riseSpeed : -M.returnSpeed;
+    const dv=(held ? M.riseAcceleration : M.returnAcceleration)*DT;
+    const rate=f.omega/span;
+    const lift=clamp(f.lift+(rate+clamp(target-rate,-dv,dv))*DT,0,1);
+    omega=span*(lift-f.lift)/DT;
+    f.omega=lift===goal ? 0 : omega;
+    f.lift=lift;
+    f.angle=f.rest+span*lift;
+    f.tx=f.x+f.length*Math.cos(f.angle);
+    f.ty=f.y+f.length*Math.sin(f.angle);
   }
-  if (held && !f.lift) s.events.push({type:'flip',id:i});
-  const oldX = f.tx, oldY = f.ty;
-  f.lift = lift;
-  f.angle = f.rest+(f.active-f.rest)*lift;
-  f.tx = f.x+f.length*Math.cos(f.angle);
-  f.ty = f.y+f.length*Math.sin(f.angle);
-  if (s.phase === 'playing') capsule(s.ball,f.x,f.y,f.tx,f.ty,f.r,(f.tx-oldX)/DT,(f.ty-oldY)/DT,.69);
+  if (s.phase !== 'playing') return;
+  const b=s.ball;
+  const dx=f.tx-f.x,dy=f.ty-f.y;
+  const t=clamp(((b.x-f.x)*dx+(b.y-f.y)*dy)/(f.length*f.length),0,1);
+  const cx=f.x+t*dx,cy=f.y+t*dy,rx=b.x-cx,ry=b.y-cy;
+  const d2=rx*rx+ry*ry,R=b.r+f.r;
+  if (d2>=R*R) return;
+  const distance=Math.sqrt(d2);
+  const nx=distance?rx/distance:0,ny=distance?ry/distance:-1;
+  b.x=cx+nx*R;b.y=cy+ny*R;
+  const qx=t*dx+nx*f.r,qy=t*dy+ny*f.r;
+  const vx=b.vx,vy=b.vy,energy=trace?kineticEnergy(b):0;
+  const impact=contactImpulse(b,nx,ny,M.batRestitution,M.batFriction,-omega*qy,omega*qx);
+  if (!impact) return;
+  if (trace) emitContact(trace,b,'flipper',nx,ny,vx,vy,energy,
+    {id:i,fraction:t,angle:f.angle,omega,penetration:R-distance});
+  if (impact>.8 && s.tick-f.hitTick>=5) {
+    f.hitTick=s.tick;
+    s.events.push({type:'bat-contact',id:i,impact});
+  }
 }
-function limitSpeed(b) {
+function limitSpeed(b,trace) {
   const speed2 = b.vx*b.vx+b.vy*b.vy;
   if (speed2 > MAX_SPEED*MAX_SPEED) {
+    const vx=b.vx,vy=b.vy,energy=trace?kineticEnergy(b):0;
     const scale = MAX_SPEED/Math.sqrt(speed2);
     b.vx *= scale;
     b.vy *= scale;
+    if (trace) emitContact(trace,b,'speed-limit',-b.vx/MAX_SPEED,-b.vy/MAX_SPEED,vx,vy,energy);
   }
 }
-export function physicsTick(s,left,right) {
+export function physicsTick(s,left,right,trace) {
   const b = s.ball;
+  const onRail=(rail,impact,nx,ny)=>railImpact(s,rail,impact,nx,ny,trace);
   for (let i=0; i<SUBSTEPS; i++) {
     if (s.phase === 'playing') {
       // Limit displacement BEFORE contacts as well as after bat accelerations.
-      b.vy += .033*DT;
-      const drag = 1 - .00012*DT;
-      b.vx *= drag;
-      b.vy *= drag;
-      limitSpeed(b);
-      b.x += b.vx*DT;
-      b.y += b.vy*DT;
-      hardware(s);
+      rollVelocity(b,DT);
+      limitSpeed(b,trace);
+      advanceRails(b,DT,s.inShooter?TABLE.rails:closedRails,trace,onRail);
+      hardware(s,trace);
     }
-    moveFlipper(s,0,left && !s.tilted);
-    moveFlipper(s,1,right && !s.tilted);
-    limitSpeed(b);
+    moveFlipper(s,0,left && !s.tilted,trace);
+    moveFlipper(s,1,right && !s.tilted,trace);
+    limitSpeed(b,trace);
     if ((!s.inShooter && b.y > TABLE.drainY) || b.y > TABLE.height+b.r) return true;
   }
   return false;

@@ -1,10 +1,11 @@
-# Geometry Machine table definition v1
+# Geometry Machine table definition v2
 
-`game/core/table.js` builds a JSON-compatible definition in table coordinates. The module validates the result and recursively freezes it before export as `TABLE`. Rendering and simulation consume the same positions. Revision 1 describes the Geometry Machine. Only this definition is wired into the cabinet.
+`game/core/table.js` builds a JSON-compatible definition in table coordinates. The module validates the result and recursively freezes it before export as `TABLE`. Rendering and simulation consume the same positions. Revision 2 describes the Mechanical Precision foundation. Only this definition is wired into the cabinet.
 
 | Field | Value or structure |
 | --- | --- |
-| schemaVersion | Integer 1 |
+| schemaVersion | Integer 2 |
+| mechanics | Bounded gravity, rolling drag, restitution, friction, bat actuation rates and spring coefficients |
 | id, revision | Lowercase identifier of 1–64 letters, digits or hyphens, plus positive safe integer revision |
 | width, height, ballRadius | Positive finite playfield dimensions up to 2,048 units and ball radius up to 32 |
 | drainY | Y of the return trough, within the playfield height |
@@ -31,4 +32,4 @@ For example, a segment of lower return guide can be represented by the following
 
 Keep centers and endpoints in the same top-left coordinate system as the artwork. Pipe a new definition through `validateTable`, test reachability, compare it with its painted geometry and add cabinet selection only when playable. The validator checks declared data shape, bounds and hardware counts. It cannot certify a shot path, eliminate dead pockets or evaluate play balance.
 
-Version 1 is deliberately scoped to this hardware configuration. Launch direction, one-way gate behavior, mirrored sling impulses, gravity, charge curve and target bank mapping are implemented in the Geometry Machine physics and rules. Other layouts may need additional mechanics or a new schema. Changing collision geometry or behavior requires a table revision or game version change so replay compatibility remains explicit.
+The released v1 definition is preserved in game/legacy/v010/table.js. Version 2 validates bounded materials and nondegenerate flipper sweeps. Launch direction, one-way gate behavior, mirrored sling impulses, gravity, charge curve and target bank mapping are implemented in the Geometry Machine physics and rules. Other layouts may need additional mechanics or a new schema. Changing collision geometry or behavior requires a table revision or game version change so replay compatibility remains explicit.

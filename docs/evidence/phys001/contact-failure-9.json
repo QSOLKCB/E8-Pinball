@@ -1,0 +1,21 @@
+{
+  "seed": 9,
+  "initial": {
+    "static": {
+      "x": 56.87467133626342,
+      "y": 67.59206360206008,
+      "vx": 79.75166656030342,
+      "vy": 0,
+      "tip": false
+    },
+    "flipper": {
+      "side": 1,
+      "fraction": 0.18073021749034524,
+      "speed": 7.293642144650221,
+      "slip": -0.2975894180126488
+    }
+  },
+  "tick": 70,
+  "inputs": "bat down ticks 0–9, then release",
+  "message": "no moving bat impact"
+}

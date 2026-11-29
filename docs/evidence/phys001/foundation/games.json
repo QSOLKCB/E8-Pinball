@@ -1,0 +1,101 @@
+{
+  "node": "v22.18.0",
+  "platform": "linux",
+  "arch": "x64",
+  "cpu": "AMD Ryzen 9 5950X 16-Core Processor",
+  "games": 1000,
+  "ticks": 3866468,
+  "replayedTicks": 3866468,
+  "longestGameTicks": 8027,
+  "longestLiveBallTicks": 4977,
+  "maxInputChanges": 266,
+  "events": {
+    "launch": 3601,
+    "flip": 56831,
+    "rail": 63181,
+    "rollover": 24393,
+    "nudge": 5175,
+    "target": 14905,
+    "bumper": 25711,
+    "sling": 13592,
+    "symmetry": 1367,
+    "bat-contact": 13478,
+    "orbit": 3984,
+    "tilt": 1761,
+    "bonus": 3000,
+    "drain": 3000,
+    "sequence": 2040,
+    "skill": 1052,
+    "over": 1000,
+    "save": 601,
+    "bank": 257,
+    "jackpot": 121
+  },
+  "targets": [
+    3065,
+    1555,
+    1487,
+    2252,
+    2043,
+    1456,
+    1581,
+    1466
+  ],
+  "layers": {
+    "field": 3866468
+  },
+  "replayMs": 3517.6789999999905,
+  "retainedHeapSamples": [
+    {
+      "games": 100,
+      "bytes": 4877192
+    },
+    {
+      "games": 200,
+      "bytes": 4959816
+    },
+    {
+      "games": 300,
+      "bytes": 4960184
+    },
+    {
+      "games": 400,
+      "bytes": 4910664
+    },
+    {
+      "games": 500,
+      "bytes": 4925232
+    },
+    {
+      "games": 600,
+      "bytes": 4922832
+    },
+    {
+      "games": 700,
+      "bytes": 4974368
+    },
+    {
+      "games": 800,
+      "bytes": 4969720
+    },
+    {
+      "games": 900,
+      "bytes": 4969808
+    },
+    {
+      "games": 1000,
+      "bytes": 4927752
+    }
+  ],
+  "stressElapsedMS": 7480.270020000001,
+  "simulationBenchmark": {
+    "ticksPerTrial": 120000,
+    "elapsedMS": [
+      114.37671399999999,
+      114.42885300000034,
+      113.42870299999959,
+      113.86664299999939,
+      117.22401700000046
+    ]
+  }
+}
