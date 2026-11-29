@@ -1,0 +1,76 @@
+{
+  "node": "v22.18.0",
+  "cpu": "AMD Ryzen 9 5950X 16-Core Processor",
+  "platform": "linux",
+  "arch": "x64",
+  "shotsPerTrial": 8192,
+  "duration": 0.3,
+  "substeps": 3,
+  "speed": 11,
+  "results": {
+    "120": [
+      {
+        "failures": 0,
+        "maxError": 2.9699999999996294,
+        "meanError": 1.4654195783677957,
+        "elapsedMS": 3.3048530000000014
+      },
+      {
+        "failures": 0,
+        "maxError": 2.9699999999996294,
+        "meanError": 1.4654195783677957,
+        "elapsedMS": 3.3313330000000008
+      },
+      {
+        "failures": 0,
+        "maxError": 2.9699999999996294,
+        "meanError": 1.4654195783677957,
+        "elapsedMS": 3.280352999999998
+      },
+      {
+        "failures": 0,
+        "maxError": 2.9699999999996294,
+        "meanError": 1.4654195783677957,
+        "elapsedMS": 3.285472999999996
+      },
+      {
+        "failures": 0,
+        "maxError": 2.9699999999996294,
+        "meanError": 1.4654195783677957,
+        "elapsedMS": 3.307262999999992
+      }
+    ],
+    "240": [
+      {
+        "failures": 0,
+        "maxError": 1.4848997348204591,
+        "meanError": 0.7304767827418669,
+        "elapsedMS": 6.113135
+      },
+      {
+        "failures": 0,
+        "maxError": 1.4848997348204591,
+        "meanError": 0.7304767827418669,
+        "elapsedMS": 6.095765999999998
+      },
+      {
+        "failures": 0,
+        "maxError": 1.4848997348204591,
+        "meanError": 0.7304767827418669,
+        "elapsedMS": 6.092195000000004
+      },
+      {
+        "failures": 0,
+        "maxError": 1.4848997348204591,
+        "meanError": 0.7304767827418669,
+        "elapsedMS": 6.159766000000005
+      },
+      {
+        "failures": 0,
+        "maxError": 1.4848997348204591,
+        "meanError": 0.7304767827418669,
+        "elapsedMS": 6.120446000000001
+      }
+    ]
+  }
+}

@@ -1,0 +1,184 @@
+TAP version 13
+# Subtest: exact E8 vectors have the two families, uniform norm, negation closure and stable enumeration
+ok 1 - exact E8 vectors have the two families, uniform norm, negation closure and stable enumeration
+  ---
+  duration_ms: 3.111893
+  type: 'test'
+  ...
+# Subtest: 120 Hz simulation is frame-partition independent, pauses clear debt
+ok 2 - 120 Hz simulation is frame-partition independent, pauses clear debt
+  ---
+  duration_ms: 14.514643
+  type: 'test'
+  ...
+# Subtest: all 50 powers physically leave the lane and return with neutral bats
+ok 3 - all 50 powers physically leave the lane and return with neutral bats
+  ---
+  duration_ms: 143.35739
+  type: 'test'
+  ...
+# Subtest: pause cancellation disarms the spring; first post-resume press works
+ok 4 - pause cancellation disarms the spring; first post-resume press works
+  ---
+  duration_ms: 0.1484
+  type: 'test'
+  ...
+# Subtest: high speed cannot cross rail face or tip; resting/separating contacts add no restitution
+ok 5 - high speed cannot cross rail face or tip; resting/separating contacts add no restitution
+  ---
+  duration_ms: 0.17673
+  type: 'test'
+  ...
+# Subtest: active bats impart mirrored upward momentum and release independently
+ok 6 - active bats impart mirrored upward momentum and release independently
+  ---
+  duration_ms: 0.265891
+  type: 'test'
+  ...
+# Subtest: a powered bumper scores once over sustained contact and can rearm
+ok 7 - a powered bumper scores once over sustained contact and can rearm
+  ---
+  duration_ms: 0.17123
+  type: 'test'
+  ...
+# Subtest: eight physical posts advance the bank, combos, collection, timer and jackpot
+ok 8 - eight physical posts advance the bank, combos, collection, timer and jackpot
+  ---
+  duration_ms: 0.22981
+  type: 'test'
+  ...
+# Subtest: one early save per game, multiplied bonus once per stock ball, score locked at game over
+ok 9 - one early save per game, multiplied bonus once per stock ball, score locked at game over
+  ---
+  duration_ms: 0.424971
+  type: 'test'
+  ...
+# Subtest: nudge heat disarms flippers, prevents bonus and clears on next ball
+ok 10 - nudge heat disarms flippers, prevents bonus and clears on next ball
+  ---
+  duration_ms: 0.39451
+  type: 'test'
+  ...
+# Subtest: invalid geometry, noncanonical replays and diverging final evidence are rejected
+ok 11 - invalid geometry, noncanonical replays and diverging final evidence are rejected
+  ---
+  duration_ms: 12.031551
+  type: 'test'
+  ...
+# Subtest: outlanes drain past held flippers, inlanes feed a range of timed cross-field shots
+ok 12 - outlanes drain past held flippers, inlanes feed a range of timed cross-field shots
+  ---
+  duration_ms: 19.362348
+  type: 'test'
+  ...
+# Subtest: hour-long held input compresses to a single edge, replay limit preserves live play
+ok 13 - hour-long held input compresses to a single edge, replay limit preserves live play
+  ---
+  duration_ms: 68.731072
+  type: 'test'
+  ...
+# Subtest: root progression visits each indexed vector once and caps bonus multiplier at eight
+ok 14 - root progression visits each indexed vector once and caps bonus multiplier at eight
+  ---
+  duration_ms: 0.18794
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 271.171486
+TAP version 13
+# Subtest: the original tracker has four active voices and split rendering matches full rendering
+ok 1 - the original tracker has four active voices and split rendering matches full rendering
+  ---
+  duration_ms: 48.569154
+  type: 'test'
+  ...
+# Subtest: activation, bounded voice ownership and independent rolling/effect and tracker buses
+ok 2 - activation, bounded voice ownership and independent rolling/effect and tracker buses
+  ---
+  duration_ms: 30.847378
+  type: 'test'
+  ...
+# Subtest: all mechanical one-shots and event fanfares produce bounded original voices
+ok 3 - all mechanical one-shots and event fanfares produce bounded original voices
+  ---
+  duration_ms: 0.50608
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 85.360218
+TAP version 13
+# Subtest: aliases retain independent ownership and taps survive a display frame
+ok 1 - aliases retain independent ownership and taps survive a display frame
+  ---
+  duration_ms: 1.069241
+  type: 'test'
+  ...
+# Subtest: pointer handoff and charge cancellation do not release another owner
+ok 2 - pointer handoff and charge cancellation do not release another owner
+  ---
+  duration_ms: 0.273381
+  type: 'test'
+  ...
+# Subtest: hidden and blurred windows release controls, preserve cancel, and pause through the cabinet
+ok 3 - hidden and blurred windows release controls, preserve cancel, and pause through the cabinet
+  ---
+  duration_ms: 0.34642
+  type: 'test'
+  ...
+# Subtest: standard controller uses shoulder buttons, Start edges and cancels a disconnected charge
+ok 4 - standard controller uses shoulder buttons, Start edges and cancels a disconnected charge
+  ---
+  duration_ms: 0.57265
+  type: 'test'
+  ...
+# Subtest: vendor bytes match immutable engine receipt
+ok 5 - vendor bytes match immutable engine receipt
+  ---
+  duration_ms: 6.057046
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11.50953
+TAP version 13
+# Subtest: scores survive unavailable storage, invalid data and quota failures
+ok 1 - scores survive unavailable storage, invalid data and quota failures
+  ---
+  duration_ms: 1.056451
+  type: 'test'
+  ...
+# Subtest: a stale cabinet preserves scores recorded by a second tab, including ties
+ok 2 - a stale cabinet preserves scores recorded by a second tab, including ties
+  ---
+  duration_ms: 0.17441
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6.691006
