@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 1,
+  "algorithm": "SHA-256 of original file bytes",
+  "sources": [
+    {
+      "repository": "https://github.com/QSOLKCB/VANILLAJS",
+      "commit": "9d95d74b355ec17add32db0b55f0f71130f9c004",
+      "license": "Apache-2.0",
+      "files": [
+        {
+          "path": "modules/time/index.js",
+          "gitBlob": "60c1532aaaac36beceb3e81f1a935c59478976b2",
+          "sha256": "de94c0bc04e6a269504c5742455ce114f824c2c0d9d59a2fd94555df5d9bb4a2",
+          "usage": "verbatim",
+          "local": "vendor/vanillajs/modules/time/index.js"
+        },
+        {
+          "path": "modules/chip-audio/index.js",
+          "gitBlob": "4b7f219deaf273fa7178558a3bb214bb003d8b6d",
+          "sha256": "7602c958dc91953e043cf11dd52c7b6e0274abba8e01841e6a30947be5ed6385",
+          "usage": "verbatim",
+          "local": "vendor/vanillajs/modules/chip-audio/index.js"
+        },
+        {
+          "path": "modules/gamepad/index.js",
+          "gitBlob": "03caf233f6e1e4cffa68fcd1aee20ceda4fe3604",
+          "sha256": "d8c87fbe2e93c8c9bf1ef04c74615f3f3bead4434a327d52d5b6c4d3bba5d784",
+          "usage": "verbatim",
+          "local": "vendor/vanillajs/modules/gamepad/index.js"
+        },
+        {
+          "path": "LICENSE",
+          "gitBlob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+          "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+          "usage": "verbatim",
+          "local": "vendor/vanillajs/LICENSE"
+        },
+        {
+          "path": "NOTICE",
+          "gitBlob": "ced2dc6add646224f2ba4b353963dc24476aa02a",
+          "sha256": "3e00b198d9b7e8cf9aba1b6095caf815dd276bd7cff6c3e517927bf690c2c302",
+          "usage": "verbatim",
+          "local": "vendor/vanillajs/NOTICE"
+        },
+        {
+          "path": "demos/subhunt-lab/LICENSE",
+          "gitBlob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+          "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+          "usage": "verbatim",
+          "local": "vendor/vanillajs/demos/subhunt-lab/LICENSE"
+        },
+        {
+          "path": "docs/SUBHUNT_INTEGRATION.md",
+          "gitBlob": "907685c2a095f69b2fc6231d369f4639282e2b6a",
+          "sha256": "1d3ca83b384781f7b4e1b23d12bebf7a92c36c5525024c977ed3cdedbcfb96d7",
+          "usage": "inspected"
+        },
+        {
+          "path": "demos/subhunt-lab/PROVENANCE.json",
+          "gitBlob": "fb4023df9f371e2f346285058d45762bf153454c",
+          "sha256": "351fa89d7e4eefe54f2bf63cc36d1c1d60695a109fcfae3c0795537c7447c86b",
+          "usage": "inspected"
+        }
+      ],
+      "release": "v3.5.0"
+    },
+    {
+      "repository": "https://github.com/QSOLKCB/Games2",
+      "commit": "d14e1510f932ac481d14dce8ed1e7f0d5be3b41c",
+      "license": "Apache-2.0",
+      "files": [
+        {
+          "path": "pinball/src/world.js",
+          "gitBlob": "76f63c384cf12d6a6d6087d6d0fb5fbb95fffd4e",
+          "sha256": "3d6cd0b786f71c4a1fe9dc103b03b9fa458b8ec263de5e7f72b9f21f3216957f",
+          "usage": "adapted",
+          "local": [
+            "game/core/physics.js",
+            "game/core/game.js",
+            "game/core/table.js"
+          ]
+        },
+        {
+          "path": "pinball/src/app.js",
+          "gitBlob": "d67583a0f2cfcb0bfc086976f4998ddccc99589d",
+          "sha256": "02332b22b55e5f06b3d04c3de2dcf248f78c410d08a05d560dbffff2f032a36c",
+          "usage": "adapted",
+          "local": [
+            "game/input.js"
+          ]
+        },
+        {
+          "path": "pinball/src/synth.js",
+          "gitBlob": "abca1255cd18c378c45eb2e12ec5680245b1450f",
+          "sha256": "9e0ae588bbf408c5fdfc4a30a581a5569aa6c40d2501397d15c2b02414cf61f7",
+          "usage": "adapted",
+          "local": [
+            "game/audio.js"
+          ]
+        },
+        {
+          "path": "pinball/LICENSE",
+          "gitBlob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+          "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+          "usage": "verbatim",
+          "local": "vendor/games2/LICENSE"
+        },
+        {
+          "path": "pinball/NOTICE",
+          "gitBlob": "38427f5543423eb1dee31e88517c67fc6d3a3f77",
+          "sha256": "3393c6d8666dc91ff12b3df702ef2d38ee918a3f0c2f8c8536c5d5dba301e319",
+          "usage": "verbatim",
+          "local": "vendor/games2/NOTICE"
+        },
+        {
+          "path": "pinball/vendor/vanillajs/ENGINE_PIN.json",
+          "gitBlob": "94df53bcc76d04acf9bfcfc29757478cfebcbd62",
+          "sha256": "88da553f5e86f3c32b162f1a4b9811eb395559fc11196c7e836bdd4f448b8187",
+          "usage": "inspected"
+        },
+        {
+          "path": "pinball/src/record.js",
+          "gitBlob": "21c6a21af92941bb50324c27cd5986281c338ab8",
+          "sha256": "172e6b3f67d4a443a35d4f34efea8dce549a1624c9dc06601b74a88036d9ac46",
+          "usage": "inspected"
+        },
+        {
+          "path": "pinball/tests/world.test.mjs",
+          "gitBlob": "d156ec5c96a21848d3822ce72c60fa85bb8fc341",
+          "sha256": "2c7152fef0951264a2a2fa8819165b769918b30a6d8255cd75e0aa400f888e95",
+          "usage": "inspected"
+        },
+        {
+          "path": "pinball/tests/record.test.mjs",
+          "gitBlob": "1130647e4d64b2ef895393eebdd2300a92380ef0",
+          "sha256": "2db38351d7fec5a7c7b5ebd0d3d33802f307ca88991d006e9dd9816e87465195",
+          "usage": "inspected"
+        },
+        {
+          "path": "pinball/tests/audio.test.mjs",
+          "gitBlob": "082c85a8586a2038b62c9326b8d31bf02f39ad73",
+          "sha256": "9cad2e0a5a2056587bce3720fc03d889f2c2d8b64118f9ef30312b0fcb42af84",
+          "usage": "inspected"
+        }
+      ]
+    },
+    {
+      "repository": "https://github.com/QSOLKCB/VANILLAJS",
+      "commit": "d6da91b91374d28bdd7c201d214f5618b247904c",
+      "license": "Apache-2.0",
+      "files": [
+        {
+          "path": "modules/time/index.js",
+          "gitBlob": "60c1532aaaac36beceb3e81f1a935c59478976b2",
+          "sha256": "de94c0bc04e6a269504c5742455ce114f824c2c0d9d59a2fd94555df5d9bb4a2",
+          "usage": "identical to v3.5.0",
+          "local": "vendor/vanillajs/modules/time/index.js"
+        }
+      ],
+      "release": "v3.1.0"
+    }
+  ],
+  "transitiveOrigin": {
+    "repository": "https://github.com/QSOLKCB/SubHunt",
+    "commit": "4c5caa5db105cd1fbd08dd50bb05c1e8302bfee1",
+    "path": "js/controller.js",
+    "usage": "Origin identified by VANILLAJS for modules/gamepad/index.js. See its docs/SUBHUNT_INTEGRATION.md. No direct copy.",
+    "sha256": "00367344e1019c3c07cc7a12222159e013c9b870ede13002a77b36e2aa0c5ec0",
+    "gitBlob": "c5fd306ac22c188909865ba7b0285964c6fc95e3"
+  }
+}
