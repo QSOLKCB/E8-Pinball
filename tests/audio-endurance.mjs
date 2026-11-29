@@ -79,7 +79,7 @@ function mechanical(seed) {
 function lifecycle(seed) {
   const rand=random(seed),fail=seed%17===0,d=audioDevice({fail}),a=createAudio({AudioContext:d.Context});
   active={seed,fail,script:[]};
-  const mode=['classic','lattice','copper','weyl','steel','last'][seed%6];
+  const mode=['classic','adaptive','copper','weyl','steel','last'][seed%6];
   a.setSoundtrack(mode);
   milliseconds(()=>a.activate(),allocationMs);
   const types=['rail','guide-wall','rollover','target','bumper','drain','bank','precision','nudge','bat-contact','launch'];

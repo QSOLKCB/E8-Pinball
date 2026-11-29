@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 const KEY = 'qsol.e8-pinball.listening.v1';
-const defaults = Object.freeze({music:true,effects:true,volume:.5,track:'copper'});
+const defaults = Object.freeze({music:true,effects:true,volume:.5,track:'copper',copper:true});
 
 // Listening preferences live under their own key, outside the score and replay formats.
 export function loadListening(trackIds,storage) {
@@ -9,7 +9,7 @@ export function loadListening(trackIds,storage) {
     const raw = (storage ?? window.localStorage).getItem(KEY);
     if (!raw || raw.length > 512) return settings;
     const data = JSON.parse(raw);
-    for (const name of ['music','effects']) {
+    for (const name of ['music','effects','copper']) {
       if (typeof data?.[name] === 'boolean') settings[name] = data[name];
     }
     if (Number.isFinite(data?.volume) && data.volume >= 0 && data.volume <= 1) settings.volume = data.volume;

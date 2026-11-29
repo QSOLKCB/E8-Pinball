@@ -2,6 +2,8 @@
 import {FixedClock} from '../vendor/vanillajs/modules/time/index.js';
 import {TABLE, HZ, INPUT, createGame, stepGame} from './core/game.js';
 import {createRecorder} from './core/replay.js';
+import {createFoundry} from './foundry.js';
+import {createCopperPanel} from './copper-panel.js';
 import {createLabPanel} from './lab.js';
 import {verifyRecording} from './verify-recording.js';
 import {createRenderer} from './render.js';
@@ -32,15 +34,36 @@ let scores = loadScores();
 let completed = null;
 let previousFrame;
 let cancelNext = false;
-const arrangements = [['classic','Eightfold · Classic'],...TRACKS.map(track => [track.id,track.title])];
+const arrangements = [['adaptive','Adaptive · Geometry Machine'],['classic','Eightfold · Classic'],...TRACKS.map(track => [track.id,track.title])];
 for (const [id,title] of arrangements) $('soundtrack').add(new Option(title,id));
 const listening = loadListening(arrangements.map(([id]) => id));
 $('soundtrack').value = listening.track;
 $('volume').value = String(listening.volume);
 audio.setSoundtrack(listening.track);
 audio.prepare();
+const monitor = createCopperPanel($('copper-display'));
+$('copper-enabled').checked = listening.copper;
+$('copper-enabled').onchange = e => {
+  listening.copper = e.target.checked;
+  saveListening(listening);
+};
+const foundryHost = element('section','');
+const foundry = createFoundry(foundryHost);
+let inFoundry = false;
+$('foundry').onclick = () => {
+  show('Sound Foundry',foundryHost);
+  inFoundry = true;
+  foundry.open();
+};
+dialog.addEventListener('close',() => {
+  if (!dialog.open && inFoundry) { foundry.close(); inFoundry = false; }
+});
+window.addEventListener('blur',() => { foundry.stop(); audio.suspend(); });
+document.addEventListener('visibilitychange',() => { if (document.hidden) audio.suspend(); });
 let lastNotice = '';
 let noticeUntil = 0;
+let awardUntil = 0;
+let personalBest = false;
 const dimLamps = [...document.querySelectorAll('[data-dimension]')];
 const machines = ['The Geometry Machine', 'Critical Mass', 'Circuit Overdrive', 'Orbital Relay',
   'The Difference Engine', 'Copper & Paula', 'The Machine Dreams', 'Beyond the Lattice'];
@@ -77,7 +100,8 @@ function start() {
   if (mode === 'active' || mode === 'paused') { togglePause(); return; }
   audio.reset();
   recorder = createRecorder(1);
-  noticeUntil = 0;
+  noticeUntil = awardUntil = 0;
+  personalBest = false;
   cancelNext = false;
   mode = 'active';
   focusTable();
@@ -117,6 +141,7 @@ const input = createInput({
 });
 function show(title, ...nodes) {
   pause();
+  if (title !== 'Game over') audio.suspend();
   input.release();
   text('dialog-title', title);
   $('dialog-body').replaceChildren(...nodes);
@@ -145,7 +170,13 @@ function summary() {
   const s = recorder.state;
   const save = completed ? element('button', 'Save replay') : element('p', 'Replay limit of one hour reached.');
   if (completed) save.onclick = downloadReplay;
-  show('Game over', element('p',format(s.score) + ' points · ' + s.rootCount + ' roots collected'),
+  const card = element('div','');
+  card.className = 'score-card';
+  card.classList.toggle('victory',personalBest);
+  card.classList.toggle('illuminated',listening.copper && !motion.matches);
+  card.append(element('span',personalBest ? 'New high score' : 'Final score'),
+    element('strong',format(s.score)),element('small',s.rootCount+' roots collected'));
+  show('Game over', card,
     element('p', 'Banks completed: ' + s.banks + ' · Final ball bonus: ' + format(s.bonusPaid)),
     element('p',s.ascents+' ascents · '+s.returns+' returns'),
     element('h3','Local high scores'), scoreList(), save);
@@ -230,8 +261,13 @@ function tick() {
   cancelNext = false;
   recorder.step(mask);
   const s = recorder.state;
-  audio.update(s,{highScore:s.phase === 'over' && s.score > (scores[0] || 0)});
+  if (s.phase === 'over') personalBest = s.score > (scores[0] || 0);
+  audio.update(s,{highScore:personalBest});
   for (const event of s.events) {
+    if (listening.copper && !motion.matches) {
+      monitor.event(event.type);
+      if (event.type === 'jackpot' || event.type === 'precision') awardUntil = s.tick + 90;
+    }
     if (event.type === 'bonus' && event.points) {
       lastNotice = 'Ball bonus +' + format(event.points);
       noticeUntil = s.tick + 2*HZ;
@@ -269,12 +305,25 @@ function frame(now) {
   }
   previousFrame = now;
   if (mode === 'active') sync();
+  const lamps = listening.copper && !motion.matches && !document.hidden &&
+    (mode === 'active' || mode === 'ended');
+  document.body.classList.toggle('award-lamps',lamps && mode === 'active' && recorder.state.tick < awardUntil);
+  monitor.update(now,lamps,() => {
+    const position = audio.transport();
+    text('pattern-position',position.track ? position.track.toUpperCase() + ' / ' + String(position.pattern+1).padStart(2,'0') : 'Relay');
+    return position;
+  });
+  if (!lamps) text('pattern-position',mode === 'paused' ? 'Paused' : 'Standby');
   renderer.draw(animateDemo ? demo : recorder.state,{attract:mode === 'attract',reducedMotion:motion.matches,now});
   requestAnimationFrame(frame);
 }
 window.addEventListener('pagehide',event => {
+  foundry?.stop();
   if (event.persisted) audio.suspend();
   else audio.dispose();
 });
 sync();
 requestAnimationFrame(frame);
+
+// Read-only service readings used by the browser qualification and operator tools.
+export function cabinetAudioStatus() { return audio.transport(); }

@@ -26,6 +26,7 @@
     <nav aria-label="Cabinet menu">
       <button id="machines" type="button"><svg aria-hidden="true"><use href="#grid"/></svg><span>Machines</span></button>
       <button id="lab" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 2h6m-5 0v6L3 16q-.7 2 1.5 2h11q2.2 0 1.5-2L12 8V2M6 12h8" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Physics lab</span></button>
+      <button id="foundry" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10h3l2-6 3 12 3-11 2 5h3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>Sound Foundry</span></button>
       <button id="scores" type="button"><svg aria-hidden="true"><use href="#trophy"/></svg><span>High scores</span></button>
       <button id="help" type="button"><svg aria-hidden="true"><use href="#book"/></svg><span>How to play</span></button>
     </nav>
@@ -62,6 +63,12 @@
         <button id="start" class="primary" type="button"><span class="play-triangle" aria-hidden="true"></span><span id="primary-label">Start game</span></button>
         <button id="pause" type="button">Pause</button>
       </div>
+      <section class="copper-insert" aria-label="Music transport and mechanical activity">
+        <div class="copper-caption"><span>Channel monitor</span><output id="pattern-position">Standby</output></div>
+        <canvas id="copper-display" width="120" height="25" aria-label="Four music channels and contact relay"></canvas>
+        <div class="copper-legend" aria-hidden="true"><span>Bass</span><span>Lead</span><span>Arp</span><span>Kit</span><span>Relay</span></div>
+        <label><input type="checkbox" id="copper-enabled" checked> Reactive lamps</label>
+      </section>
     </aside>
     <section class="table-station" aria-label="Playfield">
       <div class="metal-rim">

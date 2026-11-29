@@ -1,0 +1,25 @@
+{
+  "algorithm": "SHA-256",
+  "builds": 2,
+  "sizeBytes": 416368,
+  "firstSHA256": "78003a1cb3bc33c7d5790084e461fef125708779f74bcc20f82061cdd1464799",
+  "secondSHA256": "78003a1cb3bc33c7d5790084e461fef125708779f74bcc20f82061cdd1464799",
+  "differenceFromAcceptedBytes": 120360,
+  "modules": 40,
+  "encodedModuleURLByteIncreases": {
+    "e8/game/foundry.js": 30192,
+    "e8/game/steel.js": 16812,
+    "e8/game/foundry-format.js": 14508,
+    "e8/game/audio.js": 11068,
+    "e8/game/tracker-bank.js": 8652,
+    "e8/vendor/vanillajs/modules/copper/index.js": 7604,
+    "e8/game/tracker.js": 7216,
+    "e8/game/tracker-scores.js": 6416,
+    "e8/game/cabinet.js": 4216,
+    "e8/game/copper-panel.js": 3096,
+    "e8/game/tracker-values.js": 2596,
+    "e8/game/listening.js": 1488,
+    "e8/game/core/replay.js": 24
+  },
+  "otherHTMLStyleImportMapAndNoticesBytes": 6472
+}

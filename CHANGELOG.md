@@ -1,6 +1,14 @@
 # Changelog
 
-## v0.2.0 candidate · Mechanical Precision
+## v0.3.0 candidate · Copper, Paula & Steel
+
+- Play six original four-channel arrangements, an adaptive selection or classic Eightfold. Separate music and mechanical switches share a master volume.
+- Hear the ball cross from wood to brass and chrome, with bounded layered strikes, rolling textures, flipper end-stops and spring releases.
+- Use Sound Foundry to edit patterns, design instruments, compare materials and audition an E8 root. Export portable projects, receipts and 48 kHz stereo PCM WAV files locally.
+- Read four channel lamps and the mechanical contact relay on a Copper-programmed cabinet insert. A stationary setting and reduced-motion support retain a clear playfield.
+- Record v0.3.0 games with the accepted revision-3 table and verify receipts from all three releases in the offline edition.
+
+## v0.2.0 · Mechanical Precision
 
 - Introduces the mechanical physics laboratory, swept rail solver, contact friction, axial spin, accelerated flipper motion and versioned replay verification.
 - Adds the Weyl Ascent and chrome Gosset Return, physical rollback, independent layer collisions, mechanical audio, Symmetry Circuit and Precision Bonus. The 15 laboratory experiments include both elevated mechanisms.

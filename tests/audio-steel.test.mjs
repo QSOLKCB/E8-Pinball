@@ -76,7 +76,24 @@ test('native clock anchor, late batch discard, priority stealing, duplicate tick
   a.update(playing(28,rain));a.activate();a.update(playing(29));assert.equal(a.transport().voices,0);
   a.setVolume(.32);a.dispose();a.activate();a.update(playing(30,rain));assert.equal(d.live.size,0);assert.equal(d.counts.closed,1);
 });
-
+test('adaptive phrases resolve concurrent events at pattern boundaries and emit mechanical cues immediately',async()=>{
+  const d=audioDevice(),a=createAudio({AudioContext:d.Context});
+  await a.prepare();a.setSoundtrack('adaptive');a.activate();
+  const active=new Set();
+  for(let t=1;t<=510;t++){
+    const events=t===40?[{type:'wire-entry'},{type:'bank'},{type:'precision'}]:[];
+    d.advance(1/120);a.update(playing(t,events));const q=a.transport();
+    if(t===40) {assert.equal(q.track,'copper');assert.equal(q.cueCounts.award,2);assert.equal(q.pendingTrack,'high');}
+    active.add(q.track);assert.ok(q.musicSources<=2);
+  }
+  assert.ok(active.has('high'));assert.equal(a.transport().track,'copper');
+  a.update({...playing(511,[{type:'tilt'}]),tilted:true});assert.equal(a.transport().musicSources,0);
+  a.update({...playing(512),ballNumber:3});assert.equal(a.transport().track,'last');
+  const end={...playing(513),phase:'over'};
+  a.update(end,{highScore:true});assert.equal(a.transport().track,'high');
+  const starts=d.counts.started;a.update(end,{highScore:true});assert.equal(d.counts.started,starts);
+  a.dispose();assert.equal(d.live.size,0);
+});
 test('closed, refused and absent devices leave update, reset and disposal usable',()=>{
   for(const Context of [audioDevice({fail:true}).Context,null]){
     const a=createAudio({AudioContext:Context});a.activate();a.update(playing(22));a.reset();a.dispose();

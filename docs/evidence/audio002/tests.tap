@@ -1,0 +1,502 @@
+TAP version 13
+# Subtest: a delayed cold phrase resumes once without replaying expired music
+ok 1 - a delayed cold phrase resumes once without replaying expired music
+  ---
+  duration_ms: 411.942738
+  type: 'test'
+  ...
+# Subtest: every cabinet impulse has a finite bounded tail, low DC, deterministic transients and panning
+ok 2 - every cabinet impulse has a finite bounded tail, low DC, deterministic transients and panning
+  ---
+  duration_ms: 125.585994
+  type: 'test'
+  ...
+# Subtest: contact strength, material, layer, speed and position drive the shared canonical models
+ok 3 - contact strength, material, layer, speed and position drive the shared canonical models
+  ---
+  duration_ms: 16.903217
+  type: 'test'
+  ...
+# Subtest: preset validation rejects missing fields, oversized durations, accessors and unsafe prototypes before synthesis
+ok 4 - preset validation rejects missing fields, oversized durations, accessors and unsafe prototypes before synthesis
+  ---
+  duration_ms: 0.31178
+  type: 'test'
+  ...
+# Subtest: native clock anchor, late batch discard, priority stealing, duplicate ticks, suspend and disposal
+ok 5 - native clock anchor, late batch discard, priority stealing, duplicate ticks, suspend and disposal
+  ---
+  duration_ms: 72.480562
+  type: 'test'
+  ...
+# Subtest: adaptive phrases resolve concurrent events at pattern boundaries and emit mechanical cues immediately
+ok 6 - adaptive phrases resolve concurrent events at pattern boundaries and emit mechanical cues immediately
+  ---
+  duration_ms: 277.157524
+  type: 'test'
+  ...
+# Subtest: closed, refused and absent devices leave update, reset and disposal usable
+ok 7 - closed, refused and absent devices leave update, reset and disposal usable
+  ---
+  duration_ms: 0.229051
+  type: 'test'
+  ...
+# Subtest: canonical one-shot bounce rejects duplicate timestamps and preserves sample-indexed onset order
+ok 8 - canonical one-shot bounce rejects duplicate timestamps and preserves sample-indexed onset order
+  ---
+  duration_ms: 43.725613
+  type: 'test'
+  ...
+# Subtest: two adjacent native buffers meet at the same device sample despite delivery jitter
+ok 9 - two adjacent native buffers meet at the same device sample despite delivery jitter
+  ---
+  duration_ms: 2.138822
+  type: 'test'
+  ...
+# Subtest: master transfer preserves quiet transients and bounds simultaneous full-scale workload
+ok 10 - master transfer preserves quiet transients and bounds simultaneous full-scale workload
+  ---
+  duration_ms: 0.905001
+  type: 'test'
+  ...
+# Subtest: rolling partials stay within signed PCM range at maximum noise and minimum damping
+ok 11 - rolling partials stay within signed PCM range at maximum noise and minimum damping
+  ---
+  duration_ms: 4.290145
+  type: 'test'
+  ...
+# Subtest: Foundry authoring before a game and Copper reacting to live ticks preserve the complete accepted receipt
+ok 12 - Foundry authoring before a game and Copper reacting to live ticks preserve the complete accepted receipt
+  ---
+  duration_ms: 30.30769
+  type: 'test'
+  ...
+# Subtest: exact E8 vectors have the two families, uniform norm, negation closure and stable enumeration
+ok 13 - exact E8 vectors have the two families, uniform norm, negation closure and stable enumeration
+  ---
+  duration_ms: 1.117661
+  type: 'test'
+  ...
+# Subtest: 120 Hz simulation is frame-partition independent, pauses clear debt
+ok 14 - 120 Hz simulation is frame-partition independent, pauses clear debt
+  ---
+  duration_ms: 4.456084
+  type: 'test'
+  ...
+# Subtest: all 50 powers physically leave the lane and return with neutral bats
+ok 15 - all 50 powers physically leave the lane and return with neutral bats
+  ---
+  duration_ms: 74.611854
+  type: 'test'
+  ...
+# Subtest: pause cancellation disarms the spring; first post-resume press works
+ok 16 - pause cancellation disarms the spring; first post-resume press works
+  ---
+  duration_ms: 0.14978
+  type: 'test'
+  ...
+# Subtest: high speed cannot cross rail face or tip; resting/separating contacts add no restitution
+ok 17 - high speed cannot cross rail face or tip; resting/separating contacts add no restitution
+  ---
+  duration_ms: 0.217301
+  type: 'test'
+  ...
+# Subtest: active bats impart mirrored upward momentum and release independently
+ok 18 - active bats impart mirrored upward momentum and release independently
+  ---
+  duration_ms: 0.26185
+  type: 'test'
+  ...
+# Subtest: a powered bumper scores once over sustained contact and can rearm
+ok 19 - a powered bumper scores once over sustained contact and can rearm
+  ---
+  duration_ms: 0.18705
+  type: 'test'
+  ...
+# Subtest: eight physical posts advance the bank, combos, collection, timer and jackpot
+ok 20 - eight physical posts advance the bank, combos, collection, timer and jackpot
+  ---
+  duration_ms: 0.21863
+  type: 'test'
+  ...
+# Subtest: one early save per game, multiplied bonus once per stock ball, score locked at game over
+ok 21 - one early save per game, multiplied bonus once per stock ball, score locked at game over
+  ---
+  duration_ms: 0.344841
+  type: 'test'
+  ...
+# Subtest: nudge heat disarms flippers, prevents bonus and clears on next ball
+ok 22 - nudge heat disarms flippers, prevents bonus and clears on next ball
+  ---
+  duration_ms: 0.20894
+  type: 'test'
+  ...
+# Subtest: invalid geometry, noncanonical replays and diverging final evidence are rejected
+ok 23 - invalid geometry, noncanonical replays and diverging final evidence are rejected
+  ---
+  duration_ms: 10.18278
+  type: 'test'
+  ...
+# Subtest: outlanes drain past held flippers, inlanes feed a range of timed cross-field shots
+ok 24 - outlanes drain past held flippers, inlanes feed a range of timed cross-field shots
+  ---
+  duration_ms: 6.903377
+  type: 'test'
+  ...
+# Subtest: hour-long held input compresses to a single edge, replay limit preserves live play
+ok 25 - hour-long held input compresses to a single edge, replay limit preserves live play
+  ---
+  duration_ms: 98.043867
+  type: 'test'
+  ...
+# Subtest: root progression visits each indexed vector once and caps bonus multiplier at eight
+ok 26 - root progression visits each indexed vector once and caps bonus multiplier at eight
+  ---
+  duration_ms: 0.22895
+  type: 'test'
+  ...
+# Subtest: all portable content kinds validate, round trip independently and survive key reordering
+ok 27 - all portable content kinds validate, round trip independently and survive key reordering
+  ---
+  duration_ms: 3.267403
+  type: 'test'
+  ...
+# Subtest: portable audio rejects oversized, malformed, accessor-backed, sparse and unsupported definitions
+ok 28 - portable audio rejects oversized, malformed, accessor-backed, sparse and unsupported definitions
+  ---
+  duration_ms: 1.169031
+  type: 'test'
+  ...
+# Subtest: sample probe accepts actual compiled events including early gate release
+ok 29 - sample probe accepts actual compiled events including early gate release
+  ---
+  duration_ms: 0.832841
+  type: 'test'
+  ...
+# Subtest: all 240 root studies implement the stated reflection and zero-rest mapping
+ok 30 - all 240 root studies implement the stated reflection and zero-rest mapping
+  ---
+  duration_ms: 6.105707
+  type: 'test'
+  ...
+# Subtest: WAV excursions, interleaving, byte order and RMS use canonical signed-16 samples
+ok 31 - WAV excursions, interleaving, byte order and RMS use canonical signed-16 samples
+  ---
+  duration_ms: 0.3257
+  type: 'test'
+  ...
+# Subtest: receipts verify independent renders of all four sources and reject tampered configuration, digest and measurements
+ok 32 - receipts verify independent renders of all four sources and reject tampered configuration, digest and measurements
+  ---
+  duration_ms: 133.715232
+  type: 'test'
+  ...
+# Subtest: archived root-120 Foundry receipt verifies against the shipping renderer
+ok 33 - archived root-120 Foundry receipt verifies against the shipping renderer
+  ---
+  duration_ms: 8.002288
+  type: 'test'
+  ...
+# Subtest: the original tracker has four active voices and split rendering matches full rendering
+ok 34 - the original tracker has four active voices and split rendering matches full rendering
+  ---
+  duration_ms: 74.351924
+  type: 'test'
+  ...
+# Subtest: activation, bounded voice ownership and independent rolling/effect and tracker buses
+ok 35 - activation, bounded voice ownership and independent rolling/effect and tracker buses
+  ---
+  duration_ms: 1.362551
+  type: 'test'
+  ...
+# Subtest: all mechanical one-shots and event fanfares produce bounded original voices
+ok 36 - all mechanical one-shots and event fanfares produce bounded original voices
+  ---
+  duration_ms: 0.931981
+  type: 'test'
+  ...
+# Subtest: aliases retain independent ownership and taps survive a display frame
+ok 37 - aliases retain independent ownership and taps survive a display frame
+  ---
+  duration_ms: 0.608541
+  type: 'test'
+  ...
+# Subtest: pointer handoff and charge cancellation do not release another owner
+ok 38 - pointer handoff and charge cancellation do not release another owner
+  ---
+  duration_ms: 0.17741
+  type: 'test'
+  ...
+# Subtest: hidden and blurred windows release controls, preserve cancel, and pause through the cabinet
+ok 39 - hidden and blurred windows release controls, preserve cancel, and pause through the cabinet
+  ---
+  duration_ms: 0.29944
+  type: 'test'
+  ...
+# Subtest: standard controller uses shoulder buttons, Start edges and cancels a disconnected charge
+ok 40 - standard controller uses shoulder buttons, Start edges and cancels a disconnected charge
+  ---
+  duration_ms: 0.527661
+  type: 'test'
+  ...
+# Subtest: vendor bytes match immutable engine receipt
+ok 41 - vendor bytes match immutable engine receipt
+  ---
+  duration_ms: 3.024673
+  type: 'test'
+  ...
+# Subtest: Weyl Ascent lab distinguishes a rollback and a completed elevated route in reproducible receipts
+ok 42 - Weyl Ascent lab distinguishes a rollback and a completed elevated route in reproducible receipts
+  ---
+  duration_ms: 3.649543
+  type: 'test'
+  ...
+# Subtest: wire specimen uses a physically acquired crest state for both speed limits
+ok 43 - wire specimen uses a physically acquired crest state for both speed limits
+  ---
+  duration_ms: 1.322502
+  type: 'test'
+  ...
+# Subtest: every selectable rig resets exactly and exports bounded, deterministic observations
+ok 44 - every selectable rig resets exactly and exports bounded, deterministic observations
+  ---
+  duration_ms: 31.17126
+  type: 'test'
+  ...
+# Subtest: forecasts exercise production ticks without advancing a specimen or mutating receipts
+ok 45 - forecasts exercise production ticks without advancing a specimen or mutating receipts
+  ---
+  duration_ms: 1.409802
+  type: 'test'
+  ...
+# Subtest: controlled hardware fixtures exercise the named component
+ok 46 - controlled hardware fixtures exercise the named component
+  ---
+  duration_ms: 1.635992
+  type: 'test'
+  ...
+# Subtest: slow playback changes wall duration and preserves solver results at equal ticks
+ok 47 - slow playback changes wall duration and preserves solver results at equal ticks
+  ---
+  duration_ms: 2.063142
+  type: 'test'
+  ...
+# Subtest: bounded laboratory rates reproduce the analytic rail endpoint at equal physical times
+ok 48 - bounded laboratory rates reproduce the analytic rail endpoint at equal physical times
+  ---
+  duration_ms: 1.907012
+  type: 'test'
+  ...
+# Subtest: listening switches round-trip under a separate key and reject invalid preferences
+ok 49 - listening switches round-trip under a separate key and reject invalid preferences
+  ---
+  duration_ms: 0.19203
+  type: 'test'
+  ...
+# Subtest: one accepted three-ball input stream verifies through silence, live buses, device loss and repeated pauses
+ok 50 - one accepted three-ball input stream verifies through silence, live buses, device loss and repeated pauses
+  ---
+  duration_ms: 134.258603
+  type: 'test'
+  ...
+# Subtest: a true bat shot reaches the mouth from each inlane across nine consecutive right timings
+ok 51 - a true bat shot reaches the mouth from each inlane across nine consecutive right timings
+  ---
+  duration_ms: 11.362821
+  type: 'test'
+  ...
+# Subtest: swept face and cap preserve remaining flight time even beyond a capsule diameter
+ok 52 - swept face and cap preserve remaining flight time even beyond a capsule diameter
+  ---
+  duration_ms: 0.24216
+  type: 'test'
+  ...
+# Subtest: equal-time corner resolves in stable table order within budget
+ok 53 - equal-time corner resolves in stable table order within budget
+  ---
+  duration_ms: 0.13253
+  type: 'test'
+  ...
+# Subtest: resting overlap moves clear once without repeated scoring or impulse
+ok 54 - resting overlap moves clear once without repeated scoring or impulse
+  ---
+  duration_ms: 0.330361
+  type: 'test'
+  ...
+# Subtest: Coulomb slip transfers spin and dissipates total energy
+ok 55 - Coulomb slip transfers spin and dissipates total energy
+  ---
+  duration_ms: 0.10052
+  type: 'test'
+  ...
+# Subtest: flat rolling drag dissipates energy while preload maps all fifty strengths monotonically
+ok 56 - flat rolling drag dissipates energy while preload maps all fifty strengths monotonically
+  ---
+  duration_ms: 0.14703
+  type: 'test'
+  ...
+# Subtest: mechanical data rejects invalid parameters and physical state identifies failing tick
+ok 57 - mechanical data rejects invalid parameters and physical state identifies failing tick
+  ---
+  duration_ms: 2.578372
+  type: 'test'
+  ...
+# Subtest: both raised flippers trap an incoming slow feed and release it toward the tip
+ok 58 - both raised flippers trap an incoming slow feed and release it toward the tip
+  ---
+  duration_ms: 9.08175
+  type: 'test'
+  ...
+# Subtest: seed 9 heel feed first strikes the inlane guide covering that part of the bat
+ok 59 - seed 9 heel feed first strikes the inlane guide covering that part of the bat
+  ---
+  duration_ms: 0.11283
+  type: 'test'
+  ...
+# Subtest: scores survive unavailable storage, invalid data and quota failures
+ok 60 - scores survive unavailable storage, invalid data and quota failures
+  ---
+  duration_ms: 0.28747
+  type: 'test'
+  ...
+# Subtest: a stale cabinet preserves scores recorded by a second tab, including ties
+ok 61 - a stale cabinet preserves scores recorded by a second tab, including ties
+  ---
+  duration_ms: 0.08895
+  type: 'test'
+  ...
+# Subtest: tagged 0.1.0 physics verifies its completed-game fixture
+ok 62 - tagged 0.1.0 physics verifies its completed-game fixture
+  ---
+  duration_ms: 21.490521
+  type: 'test'
+  ...
+# Subtest: schema dispatch rejects mixed versions, forged outcomes and unknown solver configurations
+ok 63 - schema dispatch rejects mixed versions, forged outcomes and unknown solver configurations
+  ---
+  duration_ms: 10.0335
+  type: 'test'
+  ...
+# Subtest: Weyl Ascent admits forward shots, carries one ball above the playfield and feeds the left inlane
+ok 64 - Weyl Ascent admits forward shots, carries one ball above the playfield and feeds the left inlane
+  ---
+  duration_ms: 1.220682
+  type: 'test'
+  ...
+# Subtest: low-energy shots roll back without scoring; side impact, reverse approach and underpass retain the ground layer
+ok 65 - low-energy shots roll back without scoring; side impact, reverse approach and underpass retain the ground layer
+  ---
+  duration_ms: 0.3618
+  type: 'test'
+  ...
+# Subtest: elevated rail contact contains lateral motion; a reversed crest cannot pay twice
+ok 66 - elevated rail contact contains lateral motion; a reversed crest cannot pay twice
+  ---
+  duration_ms: 0.3946
+  type: 'test'
+  ...
+# Subtest: momentum caps at four and circuit/precision pay once within bounded windows
+ok 67 - momentum caps at four and circuit/precision pay once within bounded windows
+  ---
+  duration_ms: 2.324083
+  type: 'test'
+  ...
+# Subtest: bad elevated state, non-finite route geometry and ambiguous transitions are rejected
+ok 68 - bad elevated state, non-finite route geometry and ambiguous transitions are rejected
+  ---
+  duration_ms: 1.403131
+  type: 'test'
+  ...
+# Subtest: published-input fixtures reconstruct ordinary play, a powered ramp shot, return and rollback
+ok 69 - published-input fixtures reconstruct ordinary play, a powered ramp shot, return and rollback
+  ---
+  duration_ms: 19.134189
+  type: 'test'
+  ...
+# Subtest: seed 653 enters the narrowing mouth within the local center clearance
+ok 70 - seed 653 enters the narrowing mouth within the local center clearance
+  ---
+  duration_ms: 4.607595
+  type: 'test'
+  ...
+# Subtest: guided nudge reports axial spin and full path speed on the inclined surface
+ok 71 - guided nudge reports axial spin and full path speed on the inclined surface
+  ---
+  duration_ms: 0.22068
+  type: 'test'
+  ...
+# Subtest: precision and circuit objectives survive simultaneous bank and jackpot awards
+ok 72 - precision and circuit objectives survive simultaneous bank and jackpot awards
+  ---
+  duration_ms: 0.16754
+  type: 'test'
+  ...
+# Subtest: the shortest admitted route has valid painted supports and rail positions
+ok 73 - the shortest admitted route has valid painted supports and rail positions
+  ---
+  duration_ms: 1.587082
+  type: 'test'
+  ...
+# Subtest: the eighteen original tables are bounded, centered, deterministic and wrap at their shallowest slope
+ok 74 - the eighteen original tables are bounded, centered, deterministic and wrap at their shallowest slope
+  ---
+  duration_ms: 6.773046
+  type: 'test'
+  ...
+# Subtest: period quantisation, requested stereo lane and velocity reach the pinned engine
+ok 75 - period quantisation, requested stereo lane and velocity reach the pinned engine
+  ---
+  duration_ms: 8.153398
+  type: 'test'
+  ...
+# Subtest: inspection of every ADSR stage matches PCM from an independently held constant sample
+ok 76 - inspection of every ADSR stage matches PCM from an independently held constant sample
+  ---
+  duration_ms: 2.861813
+  type: 'test'
+  ...
+# Subtest: row span, retrigger, cut and three-note arpeggio compile at absolute sample frames
+ok 77 - row span, retrigger, cut and three-note arpeggio compile at absolute sample frames
+  ---
+  duration_ms: 0.351901
+  type: 'test'
+  ...
+# Subtest: repeated orders and tempo edits preserve exact phrase boundaries and concatenated ranges
+ok 78 - repeated orders and tempo edits preserve exact phrase boundaries and concatenated ranges
+  ---
+  duration_ms: 7.903367
+  type: 'test'
+  ...
+# Subtest: long user release retains an audible gate when the next row interrupts its release
+ok 79 - long user release retains an audible gate when the next row interrupts its release
+  ---
+  duration_ms: 0.436311
+  type: 'test'
+  ...
+# Subtest: all original arrangements exercise four voices, disjoint event ownership and bounded score data
+ok 80 - all original arrangements exercise four voices, disjoint event ownership and bounded score data
+  ---
+  duration_ms: 11.950222
+  type: 'test'
+  ...
+# Subtest: authoring boundaries reject accessors without invoking them, sparse rows and unbounded orders
+ok 81 - authoring boundaries reject accessors without invoking them, sparse rows and unbounded orders
+  ---
+  duration_ms: 1.172641
+  type: 'test'
+  ...
+# Subtest: all shipped orders reproduce their archived PCM16LE reference
+ok 82 - all shipped orders reproduce their archived PCM16LE reference
+  ---
+  duration_ms: 417.534193
+  type: 'test'
+  ...
+1..82
+# tests 82
+# suites 0
+# pass 82
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2184.914903

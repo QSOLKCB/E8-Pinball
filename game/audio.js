@@ -104,7 +104,7 @@ function warm() {
 export function createAudio({AudioContext:Context=globalThis.AudioContext||globalThis.webkitAudioContext}={}) {
   let context,master,mix,knee,roll,current,next,anchorTick,anchorTime,skipUntil=-1,lastTick=-1;
   let selected='copper', music=true,effects=true,volume=.65,paused=false,disposed=false,ended=false;
-  let decision, maxVoices=0,maxQueue=0,dropped=0,stolen=0,late=0,suspendedDevice=false;
+  let pending,decision, maxVoices=0,maxQueue=0,dropped=0,stolen=0,late=0,suspendedDevice=false;
   const lifts=[0,0];
   let previousMask=0,previousHeat=0;
   const buffers=new Map(), voices=new Set(), musicSources=new Set();
@@ -120,7 +120,7 @@ export function createAudio({AudioContext:Context=globalThis.AudioContext||globa
   }
   function quietRoll() {drop(roll);roll=null;}
   function quietEffects() {for(const voice of voices) drop(voice);quietRoll();}
-  function quietMusic() {for(const v of musicSources)drop(v);current=next=decision=null;}
+  function quietMusic() {for(const v of musicSources)drop(v);current=next=pending=decision=null;}
   function reanchor() {anchorTick=undefined;skipUntil=-1;}
   function silence(){quietEffects();quietMusic();reanchor();}
   function suspend(){paused=true;silence();}
@@ -143,7 +143,7 @@ export function createAudio({AudioContext:Context=globalThis.AudioContext||globa
       // Trusted interactions can arrive before the idle warm-up finished.
       // No procedural PCM rendering takes place in update().
       if(effects) for(const key of steelKeys) asset(key);
-      if(music) {asset(firstKey(selected));asset('high/finale');asset('s/over');}
+      if(music) {asset(firstKey(selected==='adaptive'?'copper':selected));asset('high/finale');asset('s/over');}
       if(!preparation) void warm().catch(()=>{});
       if(!context || context.state==='closed') {
         if(context) detach();
@@ -240,18 +240,32 @@ export function createAudio({AudioContext:Context=globalThis.AudioContext||globa
   function musicTick(state,at) {
     const frame=state.tick*FRAMES_PER_TICK;
     if(state.tilted) {quietMusic();return;}
-    const normal=selected;
+    const normal=selected==='adaptive'?(state.ballNumber===3?'last':'copper'):selected;
+    if(selected==='adaptive') {
+      const choose=(id,priority)=>{if(!pending || priority>pending.priority)pending={id,priority};};
+      for(let i=0;i<Math.min(state.events.length,AUDIO_LIMITS.ledger);i++) {
+        const event=state.events[i];
+        switch(event.type) {
+          case 'precision': case 'jackpot':choose('high',5);break;
+          case 'symmetry-circuit':choose('lattice',4);break;
+          case 'wire-entry':case 'wire-exit':choose('steel',3);break;
+          case 'ascent':case 'ramp-entry':choose('weyl',2);break;
+          case 'bank':choose('lattice',1);break;
+        }
+      }
+    }
     if(!current) {
       if(state.phase==='playing') current=playPhrase(normal,0,at,frame);
       return;
     }
     if(next && frame>=next.frame) {current=next;next=null;}
-    // Schedule the next order entry up to eight gameplay ticks ahead.
+    // Commit the next pattern eight ticks before its first sample. Events
+    // arriving after this decision roll forward to the following boundary.
     if(!next && frame+8*FRAMES_PER_TICK>=current.end) {
       if(!decision) {
-        const id=normal;
+        const id=pending?.id??normal;
         const order=id==='classic'||id!==current.id?0:(current.order+1)%tracks.get(id).order.length;
-        decision={id,order};
+        decision={id,order};pending=null;
       }
       const now=context.currentTime;
       const start=Math.max(now,current.deviceEnd);
@@ -290,7 +304,7 @@ export function createAudio({AudioContext:Context=globalThis.AudioContext||globa
     for(const v of voices) if(v.at>now) queue++;
     for(const v of musicSources) if(v.at>now)queue++;
     return {track:voice?.id??'',pattern,row,
-      channels,voices:voices.size,rolling:roll?1:0,musicSources:musicSources.size,lastCue,cueCounts:{...cueCounts},maxRolling,maxMusicSources,
+      channels,voices:voices.size,rolling:roll?1:0,musicSources:musicSources.size,pendingTrack:pending?.id??'',lastCue,cueCounts:{...cueCounts},maxRolling,maxMusicSources,
       queue,maxVoices,maxQueue,dropped,stolen,late,buffers:buffers.size,device:context?.state??'inactive'};
   }
   function observeHardware(state,play) {
@@ -363,10 +377,10 @@ export function createAudio({AudioContext:Context=globalThis.AudioContext||globa
     setEffects(value){effects=Boolean(value);if(!effects)quietEffects();},
     setVolume(value){if(Number.isFinite(value))volume=Math.max(0,Math.min(1,value));if(master)master.gain.value=volume;},
     setSoundtrack(id){
-      if(id!=='classic' && !tracks.has(id)) throw RangeError('Unknown soundtrack');
+      if(id!=='classic' && id!=='adaptive' && !tracks.has(id)) throw RangeError('Unknown soundtrack');
       if(id===selected) return;
       selected=id;quietMusic();
-      if(!disposed && music)asset(firstKey(id));
+      if(!disposed && music)asset(firstKey(id==='adaptive'?'copper':id));
     },
     dispose(){disposed=true;detach();}
   };
