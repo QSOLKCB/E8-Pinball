@@ -1,0 +1,346 @@
+TAP version 13
+# Subtest: 48kHz fixed integer PCM and partition invariant rendering
+ok 1 - 48kHz fixed integer PCM and partition invariant rendering
+  ---
+  duration_ms: 5.510786
+  type: 'test'
+  ...
+# Subtest: WAV always exports explicit signed PCM16 little-endian bytes
+ok 2 - WAV always exports explicit signed PCM16 little-endian bytes
+  ---
+  duration_ms: 1.092651
+  type: 'test'
+  ...
+# Subtest: event ordering, owned summaries, waveform and seed identity
+ok 3 - event ordering, owned summaries, waveform and seed identity
+  ---
+  duration_ms: 2.801213
+  type: 'test'
+  ...
+# Subtest: fixed channel concurrency, invalid positions, overflow and NaN refuse
+ok 4 - fixed channel concurrency, invalid positions, overflow and NaN refuse
+  ---
+  duration_ms: 0.611261
+  type: 'test'
+  ...
+# Subtest: silent no-event song and independent renderer state
+ok 5 - silent no-event song and independent renderer state
+  ---
+  duration_ms: 0.30261
+  type: 'test'
+  ...
+# Subtest: physical bit packing, copied words, palette RGBA and exact declared limits
+ok 6 - physical bit packing, copied words, palette RGBA and exact declared limits
+  ---
+  duration_ms: 0.581031
+  type: 'test'
+  ...
+# Subtest: bounds and malformed admission do not modify published words
+ok 7 - bounds and malformed admission do not modify published words
+  ---
+  duration_ms: 1.169881
+  type: 'test'
+  ...
+# Subtest: all 256 three-input Boolean minterms match independent pixel oracle
+ok 8 - all 256 three-input Boolean minterms match independent pixel oracle
+  ---
+  duration_ms: 23.542414
+  type: 'test'
+  ...
+# Subtest: 0xCA cookie-cut mask crosses 16-bit word boundaries without opaque pixels
+ok 9 - 0xCA cookie-cut mask crosses 16-bit word boundaries without opaque pixels
+  ---
+  duration_ms: 0.37437
+  type: 'test'
+  ...
+# Subtest: self-overlap, aligned/unaligned shifts and clipping preserve an independent snapshot
+ok 10 - self-overlap, aligned/unaligned shifts and clipping preserve an independent snapshot
+  ---
+  duration_ms: 1.897602
+  type: 'test'
+  ...
+# Subtest: fill/line/clear endpoints and no unintentional neighbouring damage
+ok 11 - fill/line/clear endpoints and no unintentional neighbouring damage
+  ---
+  duration_ms: 0.20746
+  type: 'test'
+  ...
+# Subtest: seeded overlapping geometry, palette conversion and memory outputs reproduce
+ok 12 - seeded overlapping geometry, palette conversion and memory outputs reproduce
+  ---
+  duration_ms: 4.391945
+  type: 'test'
+  ...
+# Subtest: four Paula channels are hard-panned 0/3 left and 1/2 right
+ok 13 - four Paula channels are hard-panned 0/3 left and 1/2 right
+  ---
+  duration_ms: 9.596529
+  type: 'test'
+  ...
+# Subtest: six-bit volume 0..64 is linear and voices own copied 8-bit PCM
+ok 14 - six-bit volume 0..64 is linear and voices own copied 8-bit PCM
+  ---
+  duration_ms: 0.32022
+  type: 'test'
+  ...
+# Subtest: ADSR actually gates and releases from attained level, before or after full attack
+ok 15 - ADSR actually gates and releases from attained level, before or after full attack
+  ---
+  duration_ms: 1.478391
+  type: 'test'
+  ...
+# Subtest: source sample period and non-looping playback enforce bounded alias and silence
+ok 16 - source sample period and non-looping playback enforce bounded alias and silence
+  ---
+  duration_ms: 0.13481
+  type: 'test'
+  ...
+# Subtest: split versus full ranges give exact PCM under both filter and stereo profile
+ok 17 - split versus full ranges give exact PCM under both filter and stereo profile
+  ---
+  duration_ms: 3.398154
+  type: 'test'
+  ...
+# Subtest: int8 waveforms and noise are repeatable but distinct across seeds
+ok 18 - int8 waveforms and noise are repeatable but distinct across seeds
+  ---
+  duration_ms: 0.20001
+  type: 'test'
+  ...
+# Subtest: WAV is exactly 48 kHz 2-channel 16-bit PCM with verified data layout
+ok 19 - WAV is exactly 48 kHz 2-channel 16-bit PCM with verified data layout
+  ---
+  duration_ms: 0.39094
+  type: 'test'
+  ...
+# Subtest: event admission fails closed for overlap, invalid PCM, type confusion and bounds
+ok 20 - event admission fails closed for overlap, invalid PCM, type confusion and bounds
+  ---
+  duration_ms: 0.573211
+  type: 'test'
+  ...
+# Subtest: score metadata is safe and does not expose private mutable PCM
+ok 21 - score metadata is safe and does not expose private mutable PCM
+  ---
+  duration_ms: 0.2108
+  type: 'test'
+  ...
+# Subtest: bounds, owner handle, and retained RGBA
+ok 22 - bounds, owner handle, and retained RGBA
+  ---
+  duration_ms: 0.676051
+  type: 'test'
+  ...
+# Subtest: scanline commands: repeated palette writes, persistence and scroll agree with independent reference
+ok 23 - scanline commands: repeated palette writes, persistence and scroll agree with independent reference
+  ---
+  duration_ms: 0.6476
+  type: 'test'
+  ...
+# Subtest: negative, positive, wrapped, and extreme scroll offsets agree with oracle
+ok 24 - negative, positive, wrapped, and extreme scroll offsets agree with oracle
+  ---
+  duration_ms: 1.324892
+  type: 'test'
+  ...
+# Subtest: malformed programs, indices and foreign handles fail before display mutation
+ok 25 - malformed programs, indices and foreign handles fail before display mutation
+  ---
+  duration_ms: 0.817321
+  type: 'test'
+  ...
+# Subtest: accepted program copies source palette and commands, preventing external mutation
+ok 26 - accepted program copies source palette and commands, preventing external mutation
+  ---
+  duration_ms: 0.32083
+  type: 'test'
+  ...
+# Subtest: real BLIT-001 bitplane index output feeds COPPER without source or gameplay mutation
+ok 27 - real BLIT-001 bitplane index output feeds COPPER without source or gameplay mutation
+  ---
+  duration_ms: 0.855971
+  type: 'test'
+  ...
+# Subtest: maximum command budget, alpha channel and transparent palette entry
+ok 28 - maximum command budget, alpha channel and transparent palette entry
+  ---
+  duration_ms: 3.082503
+  type: 'test'
+  ...
+# Subtest: strict native scene, SENSE occlusion and tactical adapter are real engine authorities
+ok 29 - strict native scene, SENSE occlusion and tactical adapter are real engine authorities
+  ---
+  duration_ms: 4.524335
+  type: 'test'
+  ...
+# Subtest: optional tactical sidecar remains optional at the creator boundary
+ok 30 - optional tactical sidecar remains optional at the creator boundary
+  ---
+  duration_ms: 0.71633
+  type: 'test'
+  ...
+# Subtest: reproducible offline SHA256 package and exact import round trip
+ok 31 - reproducible offline SHA256 package and exact import round trip
+  ---
+  duration_ms: 10.912891
+  type: 'test'
+  ...
+# Subtest: bad asset hashes, version, malformed package and executable data reject atomically
+ok 32 - bad asset hashes, version, malformed package and executable data reject atomically
+  ---
+  duration_ms: 1.668332
+  type: 'test'
+  ...
+# Subtest: duplicate IDs and invalid tactical occupancy cannot cross authoring boundary
+ok 33 - duplicate IDs and invalid tactical occupancy cannot cross authoring boundary
+  ---
+  duration_ms: 0.40675
+  type: 'test'
+  ...
+# Subtest: real CAD-003 tower geometry becomes a distinct portable indexed asset
+ok 34 - real CAD-003 tower geometry becomes a distinct portable indexed asset
+  ---
+  duration_ms: 1.923382
+  type: 'test'
+  ...
+# Subtest: exact 256 KiB serialized package boundary never appends unbudgeted bytes
+ok 35 - exact 256 KiB serialized package boundary never appends unbudgeted bytes
+  ---
+  duration_ms: 1.982582
+  type: 'test'
+  ...
+# Subtest: tests/soundtrack-sequence.test.js
+not ok 36 - tests/soundtrack-sequence.test.js
+  ---
+  duration_ms: 0.03512
+  type: 'test'
+  url: 'file:///tmp/e8-vanilla-audit/api/audio/index.js'
+  error: "Cannot find module '/tmp/e8-vanilla-audit/api/audio/index.js' imported from /tmp/e8-vanilla-audit/demos/subhunt-lab/js/music.js"
+  code: 'ERR_MODULE_NOT_FOUND'
+  stack: |-
+    finalizeResolution (node:internal/modules/esm/resolve:274:11)
+    moduleResolve (node:internal/modules/esm/resolve:859:10)
+    defaultResolve (node:internal/modules/esm/resolve:983:11)
+    ModuleLoader.defaultResolve (node:internal/modules/esm/loader:783:12)
+    #cachedDefaultResolve (node:internal/modules/esm/loader:707:25)
+    ModuleLoader.resolve (node:internal/modules/esm/loader:690:38)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:307:38)
+    ModuleJob._link (node:internal/modules/esm/module_job:183:49)
+  ...
+# Subtest: tests/soundtrack.test.js
+not ok 37 - tests/soundtrack.test.js
+  ---
+  duration_ms: 0.03412
+  type: 'test'
+  url: 'file:///tmp/e8-vanilla-audit/experiments/e8-geometry/index.js'
+  error: "Cannot find module '/tmp/e8-vanilla-audit/experiments/e8-geometry/index.js' imported from /tmp/e8-vanilla-audit/demos/soundtrack-lab/score.js"
+  code: 'ERR_MODULE_NOT_FOUND'
+  stack: |-
+    finalizeResolution (node:internal/modules/esm/resolve:274:11)
+    moduleResolve (node:internal/modules/esm/resolve:859:10)
+    defaultResolve (node:internal/modules/esm/resolve:983:11)
+    ModuleLoader.defaultResolve (node:internal/modules/esm/loader:783:12)
+    #cachedDefaultResolve (node:internal/modules/esm/loader:707:25)
+    ModuleLoader.resolve (node:internal/modules/esm/loader:690:38)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:307:38)
+    ModuleJob._link (node:internal/modules/esm/module_job:183:49)
+  ...
+# Subtest: 30, 60, 144 Hz presentation produces the same physics ticks and state
+ok 38 - 30, 60, 144 Hz presentation produces the same physics ticks and state
+  ---
+  duration_ms: 10.03693
+  type: 'test'
+  ...
+# Subtest: quarter-speed runs exactly a quarter of the simulation ticks
+ok 39 - quarter-speed runs exactly a quarter of the simulation ticks
+  ---
+  duration_ms: 0.124531
+  type: 'test'
+  ...
+# Subtest: pause discards accumulator, does not step and does not catch up
+ok 40 - pause discards accumulator, does not step and does not catch up
+  ---
+  duration_ms: 0.11506
+  type: 'test'
+  ...
+# Subtest: zero scale freezes and hitch budget bounds work with reported dropped time
+ok 41 - zero scale freezes and hitch budget bounds work with reported dropped time
+  ---
+  duration_ms: 0.08421
+  type: 'test'
+  ...
+# Subtest: pausing inside an update stops the current catch-up batch
+ok 42 - pausing inside an update stops the current catch-up batch
+  ---
+  duration_ms: 0.07122
+  type: 'test'
+  ...
+# Subtest: opt-in frame snap repays drift at 30/59/60/61/75/120/144 Hz
+ok 43 - opt-in frame snap repays drift at 30/59/60/61/75/120/144 Hz
+  ---
+  duration_ms: 7.334897
+  type: 'test'
+  ...
+# Subtest: snapping is optional and pause, reset and scaled time repay/clear drift
+ok 44 - snapping is optional and pause, reset and scaled time repay/clear drift
+  ---
+  duration_ms: 0.18147
+  type: 'test'
+  ...
+# Subtest: short and zero-duration frames never erase unpaid negative snap drift
+ok 45 - short and zero-duration frames never erase unpaid negative snap drift
+  ---
+  duration_ms: 2.691853
+  type: 'test'
+  ...
+# Subtest: invalid times and limits are rejected
+ok 46 - invalid times and limits are rejected
+  ---
+  duration_ms: 0.1506
+  type: 'test'
+  ...
+# Subtest: vehicle sound is strict bounded owned versioned data, rejecting accessors without invocation
+ok 47 - vehicle sound is strict bounded owned versioned data, rejecting accessors without invocation
+  ---
+  duration_ms: 0.716761
+  type: 'test'
+  ...
+# Subtest: fixed profile and held inputs give identical PCM independent of chunk boundaries
+ok 48 - fixed profile and held inputs give identical PCM independent of chunk boundaries
+  ---
+  duration_ms: 19.72707
+  type: 'test'
+  ...
+# Subtest: seeded source PCM has a pinned same-runtime regression identity, never a cross-device audio claim
+ok 49 - seeded source PCM has a pinned same-runtime regression identity, never a cross-device audio claim
+  ---
+  duration_ms: 11.607931
+  type: 'test'
+  ...
+# Subtest: RPM controls actual fundamental pitch; throttle/load, exhaust tone and tyre slip change audio
+ok 50 - RPM controls actual fundamental pitch; throttle/load, exhaust tone and tyre slip change audio
+  ---
+  duration_ms: 55.640466
+  type: 'test'
+  ...
+# Subtest: shift feedback occurs once per gear edge and decays through split buffers
+ok 51 - shift feedback occurs once per gear edge and decays through split buffers
+  ---
+  duration_ms: 2.598173
+  type: 'test'
+  ...
+# Subtest: PCM, buffers, sample rate and input validation are bounded; rejected requests preserve stream state
+ok 52 - PCM, buffers, sample rate and input validation are bounded; rejected requests preserve stream state
+  ---
+  duration_ms: 39.254769
+  type: 'test'
+  ...
+1..52
+# tests 52
+# suites 0
+# pass 50
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 268.590318

@@ -1,0 +1,853 @@
+{
+  "workload": "tracker-qualification-v1",
+  "runtime": "v22.18.0",
+  "platform": "linux",
+  "cpu": "AMD Ryzen 9 5950X 16-Core Processor",
+  "pcmFormat": "48 kHz stereo interleaved signed 16-bit little endian",
+  "references": [
+    {
+      "schemaVersion": 1,
+      "gameVersion": "0.3.0",
+      "audioRenderer": "e8-tracker-1",
+      "engineRevision": "9d95d74b355ec17add32db0b55f0f71130f9c004",
+      "id": "instrument/copper",
+      "bankSha256": "1a23d885b59a5758e6073e3cc1c70ab8114cf14e10a0dcb947fba2f1c19c39da",
+      "sourceSeed": "per-definition uint32, included in bank hash",
+      "config": {
+        "note": 60,
+        "volume": 32,
+        "channel": 1,
+        "seed": 240,
+        "filter": "off",
+        "clock": "pal"
+      },
+      "rate": 48000,
+      "outputChannels": 2,
+      "frames": 15552,
+      "pcmSha256": "b2df7580e5fa9542a181962aa07fde6b692a42c116c0df07f3d7aadf5ff66d2b",
+      "independentSha256": "b2df7580e5fa9542a181962aa07fde6b692a42c116c0df07f3d7aadf5ff66d2b",
+      "partitionedSha256": "b2df7580e5fa9542a181962aa07fde6b692a42c116c0df07f3d7aadf5ff66d2b",
+      "cuts": [
+        0,
+        1,
+        4245,
+        12286,
+        15551,
+        15552
+      ],
+      "firstStereo": [
+        0,
+        0
+      ],
+      "lastStereo": [
+        0,
+        0
+      ],
+      "measure": {
+        "peak": 0.224761962890625,
+        "rms": 0.0482770536056621,
+        "dc": -0.000004836070684739101,
+        "clip": 0,
+        "maxAdjacentPCM16": 2096,
+        "approximateBandRms": [
+          0.03013669130328077,
+          0.031883274567286846,
+          0.007422381816585247,
+          0.0024833372472311873
+        ]
+      },
+      "transitions": []
+    },
+    {
+      "schemaVersion": 1,
+      "gameVersion": "0.3.0",
+      "audioRenderer": "e8-tracker-1",
+      "engineRevision": "9d95d74b355ec17add32db0b55f0f71130f9c004",
+      "id": "instrument/snare",
+      "bankSha256": "1a23d885b59a5758e6073e3cc1c70ab8114cf14e10a0dcb947fba2f1c19c39da",
+      "sourceSeed": "per-definition uint32, included in bank hash",
+      "config": {
+        "note": 60,
+        "volume": 32,
+        "channel": 1,
+        "seed": 253,
+        "filter": "off",
+        "clock": "pal"
+      },
+      "rate": 48000,
+      "outputChannels": 2,
+      "frames": 14688,
+      "pcmSha256": "01a0841f0a75a2c1f5f6096f3dac1312bd3ad3c6ec858f3a9b1ff871894594ff",
+      "independentSha256": "01a0841f0a75a2c1f5f6096f3dac1312bd3ad3c6ec858f3a9b1ff871894594ff",
+      "partitionedSha256": "01a0841f0a75a2c1f5f6096f3dac1312bd3ad3c6ec858f3a9b1ff871894594ff",
+      "cuts": [
+        0,
+        1,
+        4009,
+        11603,
+        14687,
+        14688
+      ],
+      "firstStereo": [
+        0,
+        0
+      ],
+      "lastStereo": [
+        0,
+        0
+      ],
+      "measure": {
+        "peak": 0.1658935546875,
+        "rms": 0.01252047142781187,
+        "dc": -0.000038198915701805895,
+        "clip": 0,
+        "maxAdjacentPCM16": 8095,
+        "approximateBandRms": [
+          0.004484873323777134,
+          0.006435208131058901,
+          0.00582653753262187,
+          0.0029113204392672933
+        ]
+      },
+      "transitions": []
+    },
+    {
+      "schemaVersion": 1,
+      "gameVersion": "0.3.0",
+      "audioRenderer": "e8-tracker-1",
+      "engineRevision": "9d95d74b355ec17add32db0b55f0f71130f9c004",
+      "id": "instrument/choir",
+      "bankSha256": "1a23d885b59a5758e6073e3cc1c70ab8114cf14e10a0dcb947fba2f1c19c39da",
+      "sourceSeed": "per-definition uint32, included in bank hash",
+      "config": {
+        "note": 60,
+        "volume": 32,
+        "channel": 1,
+        "seed": 247,
+        "filter": "off",
+        "clock": "pal"
+      },
+      "rate": 48000,
+      "outputChannels": 2,
+      "frames": 16704,
+      "pcmSha256": "3e692b583762a23691765ae1c13b50ef32d7277cc4aed5ca100b7910a54b9ef7",
+      "independentSha256": "3e692b583762a23691765ae1c13b50ef32d7277cc4aed5ca100b7910a54b9ef7",
+      "partitionedSha256": "3e692b583762a23691765ae1c13b50ef32d7277cc4aed5ca100b7910a54b9ef7",
+      "cuts": [
+        0,
+        1,
+        4560,
+        13196,
+        16703,
+        16704
+      ],
+      "firstStereo": [
+        0,
+        0
+      ],
+      "lastStereo": [
+        0,
+        0
+      ],
+      "measure": {
+        "peak": 0.22564697265625,
+        "rms": 0.060020148649427,
+        "dc": -0.000004983953132483237,
+        "clip": 0,
+        "maxAdjacentPCM16": 5354,
+        "approximateBandRms": [
+          0.03543016560758151,
+          0.039554609226414586,
+          0.012627964248622099,
+          0.004381341159733438
+        ]
+      },
+      "transitions": []
+    },
+    {
+      "schemaVersion": 1,
+      "gameVersion": "0.3.0",
+      "audioRenderer": "e8-tracker-1",
+      "engineRevision": "9d95d74b355ec17add32db0b55f0f71130f9c004",
+      "id": "phrase/copper-0",
+      "bankSha256": "1a23d885b59a5758e6073e3cc1c70ab8114cf14e10a0dcb947fba2f1c19c39da",
+      "sourceSeed": "per-definition uint32, included in bank hash",
+      "config": {
+        "pattern": 0,
+        "filter": "led-approx",
+        "clock": "pal"
+      },
+      "rate": 48000,
+      "outputChannels": 2,
+      "frames": 92160,
+      "pcmSha256": "622186da8a1137a829b6fe7e0e709fd4104f40e290d2da616c079042eb480e19",
+      "independentSha256": "622186da8a1137a829b6fe7e0e709fd4104f40e290d2da616c079042eb480e19",
+      "partitionedSha256": "622186da8a1137a829b6fe7e0e709fd4104f40e290d2da616c079042eb480e19",
+      "cuts": [
+        0,
+        1,
+        25159,
+        72806,
+        92159,
+        92160
+      ],
+      "firstStereo": [
+        0,
+        0
+      ],
+      "lastStereo": [
+        0,
+        0
+      ],
+      "measure": {
+        "peak": 0.342987060546875,
+        "rms": 0.08824884326458463,
+        "dc": 0.00015852898359298707,
+        "clip": 0,
+        "maxAdjacentPCM16": 1675,
+        "approximateBandRms": [
+          0.07154427218259649,
+          0.04411347952478903,
+          0.009307303041018709,
+          0.002111863297830602
+        ]
+      },
+      "transitions": []
+    },
+    {
+      "schemaVersion": 1,
+      "gameVersion": "0.3.0",
+      "audioRenderer": "e8-tracker-1",
+      "engineRevision": "9d95d74b355ec17add32db0b55f0f71130f9c004",
+      "id": "order/copper",
+      "bankSha256": "1a23d885b59a5758e6073e3cc1c70ab8114cf14e10a0dcb947fba2f1c19c39da",
+      "sourceSeed": "per-definition uint32, included in bank hash",
+      "config": {
+        "trackSha256": "e6d2909ba98566da7af458e6230ce1b8efee0540fdceba714955ed4d08640a3b",
+        "order": [
+          0,
+          1,
+          0,
+          2,
+          0,
+          1,
+          3,
+          2
+        ],
+        "tempo": 125,
+        "speed": 6,
+        "filter": "led-approx",
+        "clock": "pal"
+      },
+      "rate": 48000,
+      "outputChannels": 2,
+      "frames": 737280,
+      "pcmSha256": "9168be63cb5472517a07ff73b90820caa385e7159b640302c19690798d8c3917",
+      "independentSha256": "9168be63cb5472517a07ff73b90820caa385e7159b640302c19690798d8c3917",
+      "partitionedSha256": "9168be63cb5472517a07ff73b90820caa385e7159b640302c19690798d8c3917",
+      "cuts": [
+        0,
+        1,
+        201277,
+        582451,
+        737279,
+        737280
+      ],
+      "firstStereo": [
+        0,
+        0
+      ],
+      "lastStereo": [
+        0,
+        0
+      ],
+      "measure": {
+        "peak": 0.351226806640625,
+        "rms": 0.08785298690612513,
+        "dc": 0.00017074036101500195,
+        "clip": 0,
+        "maxAdjacentPCM16": 1675,
+        "approximateBandRms": [
+          0.07199551842994246,
+          0.04298980584014982,
+          0.009059285034310579,
+          0.002067963777634499
+        ]
+      },
+      "transitions": [
+        {
+          "frame": 92160,
+          "deltaL": 0,
+          "deltaR": 0
+        },
+        {
+          "frame": 184320,
+          "deltaL": 0,
+          "deltaR": 0
+        },
+        {
+          "frame": 276480,
+          "deltaL": 0,
+          "deltaR": 0
+        },
+        {
+          "frame": 368640,
+          "deltaL": 0,
+          "deltaR": 0
+        },
+        {
+          "frame": 460800,
+          "deltaL": 0,
+          "deltaR": 0
+        },
+        {
+          "frame": 552960,
+          "deltaL": 0,
+          "deltaR": 0
+        },
+        {
+          "frame": 645120,
+          "deltaL": 0,
+          "deltaR": 0
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "gameVersion": "0.3.0",
+      "audioRenderer": "e8-tracker-1",
+      "engineRevision": "9d95d74b355ec17add32db0b55f0f71130f9c004",
+      "id": "order/weyl",
+      "bankSha256": "1a23d885b59a5758e6073e3cc1c70ab8114cf14e10a0dcb947fba2f1c19c39da",
+      "sourceSeed": "per-definition uint32, included in bank hash",
+      "config": {
+        "trackSha256": "7b292575ec756b92d0044bd787da651752c9e9ea7ca220f8942747862971967c",
+        "order": [
+          0,
+          1,
+          0,
+          2,
+          1,
+          3
+        ],
+        "tempo": 142,
+        "speed": 6,
+        "filter": "led-approx",
+        "clock": "pal"
+      },
+      "rate": 48000,
+      "outputChannels": 2,
+      "frames": 486762,
+      "pcmSha256": "a30fb3d0958cc2fdfe4b6115c37900753f9da7e2a5cf76d27dc3a55e5b6f315e",
+      "independentSha256": "a30fb3d0958cc2fdfe4b6115c37900753f9da7e2a5cf76d27dc3a55e5b6f315e",
+      "partitionedSha256": "a30fb3d0958cc2fdfe4b6115c37900753f9da7e2a5cf76d27dc3a55e5b6f315e",
+      "cuts": [
+        0,
+        1,
+        132886,
+        384541,
+        486761,
+        486762
+      ],
+      "firstStereo": [
+        0,
+        0
+      ],
+      "lastStereo": [
+        0,
+        -1
+      ],
+      "measure": {
+        "peak": 0.400787353515625,
+        "rms": 0.09046014304922154,
+        "dc": -0.00002039752785771717,
+        "clip": 0,
+        "maxAdjacentPCM16": 2227,
+        "approximateBandRms": [
+          0.06342451376087097,
+          0.05425121542217432,
+          0.014003232751701573,
+          0.0031932860607931345
+        ]
+      },
+      "transitions": [
+        {
+          "frame": 81127,
+          "deltaL": 0,
+          "deltaR": 0
+        },
+        {
+          "frame": 162254,
+          "deltaL": 0,
+          "deltaR": 0
+        },
+        {
+          "frame": 243381,
+          "deltaL": 0,
+          "deltaR": 0
+        },
+        {
+          "frame": 324508,
+          "deltaL": 0,
+          "deltaR": 0
+        },
+        {
+          "frame": 405635,
+          "deltaL": 0,
+          "deltaR": 0
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "gameVersion": "0.3.0",
+      "audioRenderer": "e8-tracker-1",
+      "engineRevision": "9d95d74b355ec17add32db0b55f0f71130f9c004",
+      "id": "order/steel",
+      "bankSha256": "1a23d885b59a5758e6073e3cc1c70ab8114cf14e10a0dcb947fba2f1c19c39da",
+      "sourceSeed": "per-definition uint32, included in bank hash",
+      "config": {
+        "trackSha256": "24308f1637a03df50a5c89c46f777b0753a82154b18154dd552caacceb2a957e",
+        "order": [
+          0,
+          0,
+          1,
+          0,
+          2,
+          1,
+          3,
+          2
+        ],
+        "tempo": 109,
+        "speed": 6,
+        "filter": "led-approx",
+        "clock": "pal"
+      },
+      "rate": 48000,
+      "outputChannels": 2,
+      "frames": 845504,
+      "pcmSha256": "19d972a5d34c99aa62ca053f9a61f7388962927ecacb9da53c4222bf08232752",
+      "independentSha256": "19d972a5d34c99aa62ca053f9a61f7388962927ecacb9da53c4222bf08232752",
+      "partitionedSha256": "19d972a5d34c99aa62ca053f9a61f7388962927ecacb9da53c4222bf08232752",
+      "cuts": [
+        0,
+        1,
+        230822,
+        667948,
+        845503,
+        845504
+      ],
+      "firstStereo": [
+        15,
+        0
+      ],
+      "lastStereo": [
+        0,
+        0
+      ],
+      "measure": {
+        "peak": 0.437286376953125,
+        "rms": 0.05023802013280343,
+        "dc": -0.00012872378079538025,
+        "clip": 0,
+        "maxAdjacentPCM16": 2071,
+        "approximateBandRms": [
+          0.04239657565265216,
+          0.02247128503707468,
+          0.006321319876565379,
+          0.0015193009949468809
+        ]
+      },
+      "transitions": [
+        {
+          "frame": 105688,
+          "deltaL": 15,
+          "deltaR": 0
+        },
+        {
+          "frame": 211376,
+          "deltaL": 15,
+          "deltaR": 0
+        },
+        {
+          "frame": 317064,
+          "deltaL": 15,
+          "deltaR": 0
+        },
+        {
+          "frame": 422752,
+          "deltaL": 15,
+          "deltaR": 0
+        },
+        {
+          "frame": 528440,
+          "deltaL": 15,
+          "deltaR": 0
+        },
+        {
+          "frame": 634128,
+          "deltaL": 15,
+          "deltaR": 0
+        },
+        {
+          "frame": 739816,
+          "deltaL": 15,
+          "deltaR": 0
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "gameVersion": "0.3.0",
+      "audioRenderer": "e8-tracker-1",
+      "engineRevision": "9d95d74b355ec17add32db0b55f0f71130f9c004",
+      "id": "order/lattice",
+      "bankSha256": "1a23d885b59a5758e6073e3cc1c70ab8114cf14e10a0dcb947fba2f1c19c39da",
+      "sourceSeed": "per-definition uint32, included in bank hash",
+      "config": {
+        "trackSha256": "8a352fb6995a395426ab90b56ccc107f0589a068af3cf0a1ed1ae003ba80f44c",
+        "order": [
+          0,
+          1,
+          2,
+          3,
+          1,
+          2,
+          0,
+          3
+        ],
+        "tempo": 104,
+        "speed": 6,
+        "filter": "led-approx",
+        "clock": "pal"
+      },
+      "rate": 48000,
+      "outputChannels": 2,
+      "frames": 886152,
+      "pcmSha256": "069e6e3c2cf30b8627c834fdecddf75d56d55d5a55fcd05f4f5c8096a9a138a6",
+      "independentSha256": "069e6e3c2cf30b8627c834fdecddf75d56d55d5a55fcd05f4f5c8096a9a138a6",
+      "partitionedSha256": "069e6e3c2cf30b8627c834fdecddf75d56d55d5a55fcd05f4f5c8096a9a138a6",
+      "cuts": [
+        0,
+        1,
+        241919,
+        700060,
+        886151,
+        886152
+      ],
+      "firstStereo": [
+        0,
+        0
+      ],
+      "lastStereo": [
+        0,
+        0
+      ],
+      "measure": {
+        "peak": 0.405609130859375,
+        "rms": 0.09785490987686896,
+        "dc": 0.000043097893115049673,
+        "clip": 0,
+        "maxAdjacentPCM16": 2086,
+        "approximateBandRms": [
+          0.0799407412149646,
+          0.04724518069040322,
+          0.012766132740316781,
+          0.003080144616955266
+        ]
+      },
+      "transitions": [
+        {
+          "frame": 110769,
+          "deltaL": 0,
+          "deltaR": 0
+        },
+        {
+          "frame": 221538,
+          "deltaL": 0,
+          "deltaR": 0
+        },
+        {
+          "frame": 332307,
+          "deltaL": 0,
+          "deltaR": 0
+        },
+        {
+          "frame": 443076,
+          "deltaL": 0,
+          "deltaR": 0
+        },
+        {
+          "frame": 553845,
+          "deltaL": 0,
+          "deltaR": 0
+        },
+        {
+          "frame": 664614,
+          "deltaL": 0,
+          "deltaR": 0
+        },
+        {
+          "frame": 775383,
+          "deltaL": 0,
+          "deltaR": 0
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "gameVersion": "0.3.0",
+      "audioRenderer": "e8-tracker-1",
+      "engineRevision": "9d95d74b355ec17add32db0b55f0f71130f9c004",
+      "id": "order/last",
+      "bankSha256": "1a23d885b59a5758e6073e3cc1c70ab8114cf14e10a0dcb947fba2f1c19c39da",
+      "sourceSeed": "per-definition uint32, included in bank hash",
+      "config": {
+        "trackSha256": "19e8c0bc1ecf8b4de190ee75ec64ec51bf1bb53255f24b1ae6d347948945f20a",
+        "order": [
+          0,
+          0,
+          1,
+          2,
+          0,
+          3
+        ],
+        "tempo": 137,
+        "speed": 5,
+        "filter": "led-approx",
+        "clock": "pal"
+      },
+      "rate": 48000,
+      "outputChannels": 2,
+      "frames": 420438,
+      "pcmSha256": "044eeec3f05abcab7972fc591c00c66d43818167a528cd2c7db69869c8cb21fe",
+      "independentSha256": "044eeec3f05abcab7972fc591c00c66d43818167a528cd2c7db69869c8cb21fe",
+      "partitionedSha256": "044eeec3f05abcab7972fc591c00c66d43818167a528cd2c7db69869c8cb21fe",
+      "cuts": [
+        0,
+        1,
+        114779,
+        332146,
+        420437,
+        420438
+      ],
+      "firstStereo": [
+        0,
+        15
+      ],
+      "lastStereo": [
+        0,
+        0
+      ],
+      "measure": {
+        "peak": 0.373992919921875,
+        "rms": 0.07693108319471684,
+        "dc": -0.000028166833698577436,
+        "clip": 0,
+        "maxAdjacentPCM16": 1675,
+        "approximateBandRms": [
+          0.06620574995512625,
+          0.033816135432150334,
+          0.0057558027657059274,
+          0.001336548822877875
+        ]
+      },
+      "transitions": [
+        {
+          "frame": 70073,
+          "deltaL": 0,
+          "deltaR": 15
+        },
+        {
+          "frame": 140146,
+          "deltaL": 0,
+          "deltaR": 15
+        },
+        {
+          "frame": 210219,
+          "deltaL": 0,
+          "deltaR": 15
+        },
+        {
+          "frame": 280292,
+          "deltaL": 0,
+          "deltaR": 15
+        },
+        {
+          "frame": 350365,
+          "deltaL": 0,
+          "deltaR": 15
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "gameVersion": "0.3.0",
+      "audioRenderer": "e8-tracker-1",
+      "engineRevision": "9d95d74b355ec17add32db0b55f0f71130f9c004",
+      "id": "order/high",
+      "bankSha256": "1a23d885b59a5758e6073e3cc1c70ab8114cf14e10a0dcb947fba2f1c19c39da",
+      "sourceSeed": "per-definition uint32, included in bank hash",
+      "config": {
+        "trackSha256": "758ca2b7815c5ad607a09d5fed4954ecd0fd1aaf4a179a59e10948925c206799",
+        "order": [
+          0,
+          1,
+          2
+        ],
+        "tempo": 126,
+        "speed": 6,
+        "filter": "led-approx",
+        "clock": "pal"
+      },
+      "rate": 48000,
+      "outputChannels": 2,
+      "frames": 274287,
+      "pcmSha256": "d9759b14dd1186c9b627ad2bf7c1e4931f30d34c9dc3a6008e40c7fd888da2af",
+      "independentSha256": "d9759b14dd1186c9b627ad2bf7c1e4931f30d34c9dc3a6008e40c7fd888da2af",
+      "partitionedSha256": "d9759b14dd1186c9b627ad2bf7c1e4931f30d34c9dc3a6008e40c7fd888da2af",
+      "cuts": [
+        0,
+        1,
+        74880,
+        216686,
+        274286,
+        274287
+      ],
+      "firstStereo": [
+        15,
+        5
+      ],
+      "lastStereo": [
+        0,
+        0
+      ],
+      "measure": {
+        "peak": 0.427398681640625,
+        "rms": 0.0802735437768533,
+        "dc": -0.00010398008561174063,
+        "clip": 0,
+        "maxAdjacentPCM16": 2338,
+        "approximateBandRms": [
+          0.051879754877685175,
+          0.05109377862830041,
+          0.014377158647726478,
+          0.003287038317660362
+        ]
+      },
+      "transitions": [
+        {
+          "frame": 91429,
+          "deltaL": 15,
+          "deltaR": 5
+        },
+        {
+          "frame": 182858,
+          "deltaL": 15,
+          "deltaR": 5
+        }
+      ]
+    }
+  ],
+  "endurance": {
+    "distinctSeeds": 1000,
+    "independentRoundTrips": 1000,
+    "checkedFrames": 45159646,
+    "longest": 144000,
+    "maxEventsPerOrder": 81,
+    "maxSimultaneous": 4,
+    "samplePeak": 26978,
+    "acceptedSampleLimit": 29696,
+    "coverage": {
+      "cut": 5004,
+      "retrigger": 4953,
+      "arpeggio": 4964,
+      "none": 4974
+    },
+    "combinedPcmHash": "15b08aef504a070dc225550d4c28e623ab6e175b359c2003f97601b772ed8522",
+    "retainedHeap": [
+      {
+        "seed": 100,
+        "heapUsed": 5328408
+      },
+      {
+        "seed": 200,
+        "heapUsed": 5419984
+      },
+      {
+        "seed": 300,
+        "heapUsed": 5437784
+      },
+      {
+        "seed": 400,
+        "heapUsed": 5419232
+      },
+      {
+        "seed": 500,
+        "heapUsed": 5422896
+      },
+      {
+        "seed": 600,
+        "heapUsed": 5422016
+      },
+      {
+        "seed": 700,
+        "heapUsed": 5443360
+      },
+      {
+        "seed": 800,
+        "heapUsed": 5442176
+      },
+      {
+        "seed": 900,
+        "heapUsed": 5439952
+      },
+      {
+        "seed": 1000,
+        "heapUsed": 5435864
+      }
+    ],
+    "elapsedMs": 13568.526742
+  },
+  "benchmarks": {
+    "makeInstrument": {
+      "iterations": 180,
+      "trialsMsPerOperation": [
+        0.07997546666666595,
+        0.06067083888888697,
+        0.06055089444444093,
+        0.05973478333333131,
+        0.05975777777777896,
+        0.05978872777777724,
+        0.05954656111110428
+      ],
+      "medianMs": 0.05978872777777724
+    },
+    "compileCopperPhrase": {
+      "iterations": 30,
+      "trialsMsPerOperation": [
+        0.7252710333332895,
+        0.7240447333332971,
+        0.6760280333333261,
+        0.6695846666666815,
+        0.6708880000000136,
+        0.6714519999999539,
+        0.6737700000000283
+      ],
+      "medianMs": 0.6737700000000283
+    },
+    "renderCopperPhrase": {
+      "iterations": 5,
+      "trialsMsPerOperation": [
+        9.13653919999997,
+        9.11530300000013,
+        9.139677200000005,
+        9.172879200000171,
+        9.075106999999843,
+        9.068527199999881,
+        9.136029000000054
+      ],
+      "medianMs": 9.136029000000054
+    }
+  }
+}

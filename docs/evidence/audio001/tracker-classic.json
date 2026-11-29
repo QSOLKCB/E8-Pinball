@@ -1,0 +1,17 @@
+{
+  "runtime": "Node v22.18.0",
+  "composition": "Eightfold",
+  "format": "48 kHz stereo interleaved signed 16-bit little endian, header excluded",
+  "reference": {
+    "commit": "667ed9b9f6d8d5bf35a8593c8867c68154c33041",
+    "source": "game/audio.js",
+    "kernel": "vendor/vanillajs/modules/chip-audio/index.js",
+    "frames": 368640,
+    "pcmSha256": "8e353f44e602c98db5f5bc994dea3247e8d0cf55bc0e969d354a0fea1657b04b"
+  },
+  "candidate": {
+    "entry": "game/audio.js composeTheme().renderAll()",
+    "frames": 368640,
+    "pcmSha256": "8e353f44e602c98db5f5bc994dea3247e8d0cf55bc0e969d354a0fea1657b04b"
+  }
+}

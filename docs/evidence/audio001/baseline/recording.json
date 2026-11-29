@@ -1,0 +1,78 @@
+{
+  "node": "v22.18.0",
+  "cpu": "AMD Ryzen 9 5950X 16-Core Processor",
+  "trials": [
+    {
+      "simulationMs": 10.420869999999994,
+      "recordAndSimulateMs": 10.396750999999995,
+      "verifyMs": 9.89622,
+      "ticks": 8596,
+      "digest": "571435ae",
+      "inputChanges": 457
+    },
+    {
+      "simulationMs": 9.758819000000017,
+      "recordAndSimulateMs": 9.908320000000003,
+      "verifyMs": 9.997528999999986,
+      "ticks": 8596,
+      "digest": "571435ae",
+      "inputChanges": 457
+    },
+    {
+      "simulationMs": 9.715929999999986,
+      "recordAndSimulateMs": 9.87030999999999,
+      "verifyMs": 10.008259999999979,
+      "ticks": 8596,
+      "digest": "571435ae",
+      "inputChanges": 457
+    },
+    {
+      "simulationMs": 9.695210000000003,
+      "recordAndSimulateMs": 9.905759999999987,
+      "verifyMs": 9.940640000000002,
+      "ticks": 8596,
+      "digest": "571435ae",
+      "inputChanges": 457
+    },
+    {
+      "simulationMs": 9.629308999999978,
+      "recordAndSimulateMs": 9.80228999999997,
+      "verifyMs": 9.94372999999996,
+      "ticks": 8596,
+      "digest": "571435ae",
+      "inputChanges": 457
+    },
+    {
+      "simulationMs": 9.923289999999952,
+      "recordAndSimulateMs": 9.77398999999997,
+      "verifyMs": 9.88644000000005,
+      "ticks": 8596,
+      "digest": "571435ae",
+      "inputChanges": 457
+    },
+    {
+      "simulationMs": 9.678248999999994,
+      "recordAndSimulateMs": 9.89671999999996,
+      "verifyMs": 9.892179999999996,
+      "ticks": 8596,
+      "digest": "571435ae",
+      "inputChanges": 457
+    },
+    {
+      "simulationMs": 9.648109999999974,
+      "recordAndSimulateMs": 9.778489999999977,
+      "verifyMs": 9.820929999999976,
+      "ticks": 8596,
+      "digest": "571435ae",
+      "inputChanges": 457
+    },
+    {
+      "simulationMs": 9.600288999999975,
+      "recordAndSimulateMs": 9.836189999999988,
+      "verifyMs": 9.959339999999997,
+      "ticks": 8596,
+      "digest": "571435ae",
+      "inputChanges": 457
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+[
+  {
+    "case": "audition past an interrupted long release",
+    "seed": 240,
+    "configuration": {"voice":"pulse","attack":4,"release":15,"tempo":125,"speed":6,"gate":72,"span":1},
+    "inputSequence": [{"row":0,"channel":0,"note":60,"volume":32}],
+    "firstAffectedFrame": 1,
+    "initial": "For a tail longer than its row, the compiler reserved the entire slot for release and clamped the gate to one frame. The envelope had not risen to the first nonzero level before gate-off.",
+    "expected": "The held note has an audible attack before the next interval takes ownership.",
+    "correction": "If a full release cannot fit, retain the requested gate and truncate the release at the interval boundary. The shipped arrangements use short release indices.",
+    "regression": "tests/tracker.test.mjs, long user release"
+  },
+  {
+    "case": "audition inspector sustain-stage assertion",
+    "seed": 240,
+    "configuration": {"voice":"pulse","attack":1,"decay":2,"gateFrame":3000},
+    "firstFailingFrame": 2000,
+    "initialTestExpected": "sustain",
+    "actual": "decay",
+    "correction": "Corrected the test expectation. At 48 kHz this patch has 384 attack frames and 2304 decay frames. It enters sustain at frame 2688.",
+    "regression": "tests/tracker.test.mjs checks both sides of the edge"
+  }
+]

@@ -1,0 +1,112 @@
+{
+  "node": "v22.18.0",
+  "platform": "linux",
+  "arch": "x64",
+  "cpu": "AMD Ryzen 9 5950X 16-Core Processor",
+  "games": 1000,
+  "ticks": 3850616,
+  "replayedTicks": 3850616,
+  "longestGameTicks": 9915,
+  "longestLiveBallTicks": 5612,
+  "maxInputChanges": 260,
+  "events": {
+    "launch": 3567,
+    "flip": 56950,
+    "rail": 63034,
+    "rollover": 22442,
+    "nudge": 5210,
+    "target": 12038,
+    "bumper": 20778,
+    "sling": 11363,
+    "symmetry": 909,
+    "bat-contact": 14566,
+    "orbit": 3907,
+    "tilt": 1742,
+    "bonus": 3000,
+    "drain": 3000,
+    "skill": 1048,
+    "over": 1000,
+    "ramp-entry": 1468,
+    "guide-wall": 3531,
+    "ascent": 803,
+    "wire-entry": 818,
+    "wire-exit": 815,
+    "sequence": 1646,
+    "save": 567,
+    "ramp-rollback": 653,
+    "symmetry-circuit": 302,
+    "precision": 76,
+    "bank": 158,
+    "jackpot": 80,
+    "wire-reverse": 3
+  },
+  "targets": [
+    2850,
+    1283,
+    1319,
+    1715,
+    1101,
+    1079,
+    1369,
+    1322
+  ],
+  "layers": {
+    "field": 3690359,
+    "ramp": 88641,
+    "wire": 71616
+  },
+  "replayMs": 3869.364059999997,
+  "retainedHeapSamples": [
+    {
+      "games": 100,
+      "bytes": 5181112
+    },
+    {
+      "games": 200,
+      "bytes": 5227176
+    },
+    {
+      "games": 300,
+      "bytes": 5222856
+    },
+    {
+      "games": 400,
+      "bytes": 5228984
+    },
+    {
+      "games": 500,
+      "bytes": 5248952
+    },
+    {
+      "games": 600,
+      "bytes": 5246824
+    },
+    {
+      "games": 700,
+      "bytes": 5307032
+    },
+    {
+      "games": 800,
+      "bytes": 5306840
+    },
+    {
+      "games": 900,
+      "bytes": 5310504
+    },
+    {
+      "games": 1000,
+      "bytes": 5248592
+    }
+  ],
+  "stressElapsedMS": 8489.04061,
+  "simulationBenchmark": {
+    "ticksPerTrial": 120000,
+    "elapsedMS": [
+      123.01031300000068,
+      122.03776199999993,
+      122.17733299999963,
+      122.48290199999974,
+      123.56538399999954
+    ]
+  }
+}
