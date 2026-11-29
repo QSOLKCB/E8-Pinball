@@ -2,6 +2,8 @@
 // Deterministic full games using only public input. Independently replay every game.
 import assert from 'node:assert/strict';
 import os from 'node:os';
+import {mkdtempSync,writeFileSync} from 'node:fs';
+import {join} from 'node:path';
 import {performance} from 'node:perf_hooks';
 import {createRecorder,playReplay,stateDigest} from '../game/core/replay.js';
 import {createGame,stepGame} from '../game/core/game.js';
@@ -15,9 +17,20 @@ assert.ok(Number.isInteger(count) && count > 0);
 const events = {}, targets = Array(8).fill(0);
 let ticks = 0, longest = 0, maxRun = 0, maxInputChanges = 0;
 const retainedHeapSamples = [];
+let activeRecorder, attemptedMask, attemptedTick, replayMs=0;
+const layers = {};
+process.on('uncaughtExceptionMonitor',error=>{
+  if (!activeRecorder) return;
+  const dir=mkdtempSync(join(process.env.E8_FAILURE_DIR || os.tmpdir(),'e8-failure-'));
+  const path=join(dir,'game.json');
+  writeFileSync(path,JSON.stringify({workload:'seeded three-ball game',error:error.message,
+    attemptedTick,attemptedMask,state:activeRecorder.state,receipt:activeRecorder.finish()},null,2));
+  console.error('Saved first-failure state and input prefix',path);
+});
 const start = performance.now();
 for (let seed=1; seed<=count; seed++) {
   const rec = createRecorder(seed), s = rec.state, rng = random(seed);
+  activeRecorder=rec;
   let held = 0, nextFlip = 0, launchTicks = 1 + rng()%50, run = 0, idle = 0;
   let lastX = 0, lastY = 0, lastBall = 1, drains = 0, saves = 0;
   const lastHit = new Map();
@@ -36,7 +49,10 @@ for (let seed=1; seed<=count; seed++) {
       mask = run < 1800 ? held : 0;
       if ((rng() >>> 16)%257 === 0 && run < 1800) mask |= (rng() & 1) ? 8 : 16;
     }
+    attemptedMask=mask;attemptedTick=s.tick+1;
     rec.step(mask);
+    const layer=s.ball.layer ?? 'playfield';
+    layers[layer]=(layers[layer] || 0)+1;
     const b = s.ball;
     if (![b.x,b.y,b.vx,b.vy,s.score].every(Number.isFinite)) throw new Error('Nonfinite state at seed '+seed);
     assert.ok(s.ballNumber >= lastBall && s.ballNumber <= 3);
@@ -65,7 +81,9 @@ for (let seed=1; seed<=count; seed++) {
   assert.equal(drains,3);
   assert.ok(saves <= 1);
   const receipt = rec.finish();
+  const replayStart=performance.now();
   assert.equal(stateDigest(playReplay(JSON.parse(JSON.stringify(receipt)))),receipt.finalDigest);
+  replayMs+=performance.now()-replayStart;
   maxInputChanges = Math.max(maxInputChanges,receipt.inputs.length);
   longest = Math.max(longest,s.tick);
   ticks += s.tick;
@@ -74,6 +92,7 @@ for (let seed=1; seed<=count; seed++) {
     retainedHeapSamples.push({games:seed,bytes:process.memoryUsage().heapUsed});
   }
 }
+activeRecorder=null;
 const stressElapsedMS = performance.now()-start;
 // Simulation-only measurement excludes replay, assertions, RNG, and JSON.
 // The same scripted stream drives each repetition. Re-serve on game over.
@@ -95,4 +114,4 @@ simulationBenchmark(20000);
 const times = Array.from({length:5},()=>simulationBenchmark(120000));
 console.log(JSON.stringify({node:process.version,platform:process.platform,arch:process.arch,cpu:os.cpus()[0].model,
   games:count,ticks,replayedTicks:ticks,longestGameTicks:longest,longestLiveBallTicks:maxRun,
-  maxInputChanges,events,targets,retainedHeapSamples,stressElapsedMS,simulationBenchmark:{ticksPerTrial:120000,elapsedMS:times}},null,2));
+  maxInputChanges,events,targets,layers,replayMs,retainedHeapSamples,stressElapsedMS,simulationBenchmark:{ticksPerTrial:120000,elapsedMS:times}},null,2));

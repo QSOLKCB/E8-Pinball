@@ -1,6 +1,11 @@
 # Changelog
 
-## v0.1.0 candidate · The Geometry Machine
+## v0.2.0 candidate · Mechanical Precision
+
+- Introduces the mechanical physics laboratory, swept rail solver, contact friction, axial spin, accelerated flipper motion and versioned replay verification.
+- Preserves v0.1.0 replay verification in the cabinet and the command line.
+
+## v0.1.0 · The Geometry Machine
 
 ### E8-PIN-001 foundation
 

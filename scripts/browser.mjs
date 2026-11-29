@@ -53,7 +53,7 @@ chrome.on('exit',code=>{
 function rpc(method,params={},sessionId) {
   const id=++serial;
   return new Promise((resolve,reject)=>{
-    const timer=setTimeout(()=>{pending.delete(id);reject(Error('Timeout '+method+' '+stderr));},60000);
+    const timer=setTimeout(()=>{pending.delete(id);reject(Error('Timeout '+method+' '+stderr));},method==='Runtime.evaluate' && process.env.E8_LONG_RUN ? 180000 : 60000);
     pending.set(id,{resolve,reject,timer});
     chrome.stdio[3].write(JSON.stringify({id,method,params,sessionId})+'\0');
   });
@@ -99,13 +99,61 @@ const harness = `
 
   const raf = requestAnimationFrame.bind(window);
   window.nativeFrame = raf;
-  let queued = [], stamp=0;
-  window.requestAnimationFrame = cb => queued.push(cb);
+  let queued=new Map(),stamp=0,frameId=0;
+  window.requestAnimationFrame=cb=>{queued.set(++frameId,cb);return frameId;};
+  window.cancelAnimationFrame=id=>queued.delete(id);
   window.drive = frames => {for(let n=0;n<frames;n++) {
-    const work=queued; queued=[]; stamp+=1000/60; work.forEach(cb=>cb(stamp));
+    const work=queued; queued=new Map(); stamp+=1000/60; work.forEach(cb=>cb(stamp));
   }};
   window.tapKey = (code,down) => window.dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{code,bubbles:true,cancelable:true}));
 `;
+
+async function downloadJson(filename) {
+  const path=join(temp,filename);
+  for(let i=0;i<100;i++) {
+    try {
+      const receipt=JSON.parse(await readFile(path,'utf8'));
+      await rm(path);
+      return receipt;
+    } catch(error) {
+      if (error.code && error.code!=='ENOENT') throw error;
+      await new Promise(r=>setTimeout(r,25));
+    }
+  }
+  throw Error('Missing download '+filename);
+}
+async function exerciseLab(offline) {
+  await evaluate('document.getElementById("lab").click();drive(1)');
+  const tick=()=>evaluate('Number(document.getElementById("lab-tick").textContent)');
+  assert.equal(await tick(),0);
+  await evaluate('document.getElementById("lab-step").click()');
+  assert.equal(await tick(),1);
+  await evaluate('document.getElementById("lab-reset").click()');
+  assert.equal(await tick(),0);
+  await evaluate('document.getElementById("lab-run").click();drive(10);document.getElementById("lab-run").click()');
+  const paused=await tick();
+  assert(paused>1);
+  await evaluate('drive(5)');
+  assert.equal(await tick(),paused);
+  assert.equal(await evaluate('document.getElementById("score").textContent'),'0000000');
+  await evaluate('document.getElementById("lab-export").click()');
+  const receipt=await downloadJson('e8-physics-experiment.json');
+  assert.equal(receipt.ticks,paused);
+  await evaluate('document.getElementById("lab-reset").click()');
+  await evaluate('document.getElementById("lab-speed").value="0.25";document.getElementById("lab-run").click();drive(37);document.getElementById("lab-run").click()');
+  assert.equal(await tick(),paused,'slow motion preserves step count for equivalent elapsed simulation time');
+  await evaluate('document.getElementById("lab-export").click()');
+  assert.deepEqual(await downloadJson('e8-physics-experiment.json'),receipt);
+  const choices=await evaluate('Array.from(document.querySelector("#lab-experiment").options).map(o=>o.value)');
+  if (process.env.LAB_SCREENSHOT && !offline) {
+    await evaluate('const menu=document.getElementById("lab-experiment");menu.value="timing";menu.dispatchEvent(new Event("change"));');
+    const png=await call('Page.captureScreenshot',{format:'png'});
+    await writeFile(process.env.LAB_SCREENSHOT,Buffer.from(png.data,'base64'));
+  }
+  await evaluate('document.getElementById("dialog-close").click();document.activeElement.blur()');
+  return {choices,ticks:paused};
+}
+
 async function run(url,offline) {
   const {targetId}=await rpc('Target.createTarget',{url:'about:blank'});
   session=(await rpc('Target.attachToTarget',{targetId,flatten:true})).sessionId;
@@ -128,6 +176,7 @@ async function run(url,offline) {
   await evaluate('document.getElementById("machines").click()');
   assert.equal(await evaluate('document.querySelectorAll("#dialog-body li").length'),8);
   await evaluate('document.getElementById("dialog-close").click();document.activeElement.blur()');
+  const lab=await exerciseLab(offline);
   // A trusted first gameplay gesture starts and charges, then pausing cancels it.
   await key('Space','keyDown');await evaluate('drive(12)');
   assert.equal(await evaluate('document.body.dataset.mode'),'active');
@@ -167,17 +216,12 @@ async function run(url,offline) {
   assert.deepEqual(result.balls,['1','2','3']);
   assert.equal(result.mode,'ended');assert.equal(result.summary,'Game over');assert(result.score>0);
   await evaluate('document.querySelector("#dialog-body button").click()');
-  const replayFile=join(temp,'e8-geometry-replay.json');
-  let receipt;
-  for(let i=0;i<100 && !receipt;i++) {
-    try {receipt=JSON.parse(await readFile(replayFile,'utf8'));} catch {await new Promise(r=>setTimeout(r,25));}
-  }
-  assert(receipt,'Replay download missing');
+  const receipt=await downloadJson('e8-geometry-replay.json');
   const replayModule=offline?'e8/game/core/replay.js':'./game/core/replay.js';
   const replayScore=await evaluate(`(async()=>{const {playReplay}=await import(${JSON.stringify(replayModule)});return playReplay(${JSON.stringify(receipt)}).score})()`);
   assert.equal(replayScore,result.score);
   result.digest=receipt.finalDigest;
-  await rm(replayFile);
+
   await evaluate('document.getElementById("dialog-close").click();document.getElementById("start").click();drive(1)');
   assert.equal(await evaluate('document.body.dataset.phase'),'shooter');
   const reads=requests.filter(s=>!s.startsWith('data:'));
@@ -204,9 +248,36 @@ async function run(url,offline) {
   }
   err();
   await rpc('Target.closeTarget',{targetId});
-  return {...result,resourceCount:reads.length,sampleRate:liveAudio.sampleRate,liveRms:liveAudio.rms,mutedRms:0};
+  return {...result,lab,resourceCount:reads.length,sampleRate:liveAudio.sampleRate,liveRms:liveAudio.rms,mutedRms:0};
 }
-async function liveBenchmark() {
+
+// Measure diagnostic draw submission on one production-state trace. Exclude prediction,
+// model advancement and DOM controls from this number.
+async function overlayBenchmark() {
+  const {targetId}=await rpc('Target.createTarget',{url:hosted});
+  session=(await rpc('Target.attachToTarget',{targetId,flatten:true})).sessionId;
+  const result=await evaluate(`(async()=>{
+    const {createExperiment,stepExperiment,predictExperiment}=await import('./game/lab-model.js');
+    const {drawExperiment}=await import('./game/lab-draw.js');
+    const exp=createExperiment('flipper');
+    for(let i=0;i<12;i++)stepExperiment(exp);
+    const prediction=predictExperiment(exp);
+    const canvas=document.createElement('canvas');
+    canvas.width=600;canvas.height=540;document.body.replaceChildren(canvas);
+    const times=[];
+    for(let i=0;i<165;i++){
+      await new Promise(r=>requestAnimationFrame(r));
+      const start=performance.now();drawExperiment(canvas,exp,prediction,[]);
+      if(i>=15)times.push(performance.now()-start);
+    }
+    times.sort((a,b)=>a-b);
+    return {frames:times.length,canvas:[canvas.width,canvas.height],drawMedianMs:times[75],drawP95Ms:times[142]};
+  })()`);
+  await rpc('Target.closeTarget',{targetId});
+  return result;
+}
+
+async function liveBenchmark(durationMs=15000) {
   const {targetId}=await rpc('Target.createTarget',{url:'about:blank'});
   session=(await rpc('Target.attachToTarget',{targetId,flatten:true})).sessionId;
   await call('Page.enable');
@@ -220,11 +291,15 @@ async function liveBenchmark() {
   await key('Space','keyUp');
   const sample=await evaluate(`(async()=>{
     const intervals=[];let last=await new Promise(r=>requestAnimationFrame(r));
-    const start=last;let chargeFrames=0,liveFrames=0;
+    const start=last;let chargeFrames=0,liveFrames=0,completedGames=0,previousScore=0;
     const send=(code,pressed)=>window.dispatchEvent(new KeyboardEvent(pressed?'keydown':'keyup',{code,bubbles:true,cancelable:true}));
-    while(last-start<15000) {
+    while(last-start<${durationMs}) {
       const now=await new Promise(r=>requestAnimationFrame(r));
       intervals.push(now-last);last=now;
+      if(document.body.dataset.mode==='ended'){
+        completedGames++;previousScore+=Number(document.querySelector('#score').textContent);
+        document.querySelector('#dialog-close').click();document.querySelector('#start').click();
+      }
       if(document.body.dataset.phase==='shooter'){
         if(chargeFrames===0)send('Space',true);
         if(++chargeFrames>12){send('Space',false);chargeFrames=0;}
@@ -236,11 +311,14 @@ async function liveBenchmark() {
         if(liveFrames%46===5)send('KeyD',false);
       }
     }
-    return {elapsedMs:last-start,frames:intervals.length,liveFrames,meanFps:intervals.length*1000/(last-start),
-      rafP95Ms:intervals.sort((a,b)=>a-b)[Math.floor(.95*intervals.length)],maxIntervalMs:intervals.at(-1),
+    intervals.sort((a,b)=>a-b);
+    const percentile=p=>intervals[Math.floor(p*intervals.length)];
+    return {elapsedMs:last-start,frames:intervals.length,liveFrames,completedGames,previousScore,
+      rafP50Ms:percentile(.5),rafP99Ms:percentile(.99),meanFps:intervals.length*1000/(last-start),
+      rafP95Ms:percentile(.95),maxIntervalMs:intervals.at(-1),
       finalPhase:document.body.dataset.phase,score:Number(document.querySelector('#score').textContent)};
   })()`);
-  assert(sample.score>0 && sample.liveFrames>0 && sample.finalPhase!=='over');
+  assert(sample.score+sample.previousScore>0 && sample.liveFrames>0);
   await rpc('Target.closeTarget',{targetId});
   return sample;
 }
@@ -287,9 +365,13 @@ try {
   assert.equal(web.digest,file.digest);
   const render=await benchmark();
   console.log('Rendering',render);
+  const overlay=await overlayBenchmark();
+  console.log('Diagnostic overlay',overlay);
   const liveGame=await liveBenchmark();
   console.log('Live cabinet',liveGame);
-  if(process.env.E8_EVIDENCE) await writeFile(process.env.E8_EVIDENCE,JSON.stringify({browser,mode,renderer:gpu.auxAttributes?.glRenderer,compositing:gpu.featureStatus?.gpu_compositing,hosted:web,offline:file,render,liveGame},null,2)+'\n');
+  const sustained=process.env.E8_LONG_RUN ? await liveBenchmark(120000) : undefined;
+  if(sustained) console.log('Sustained cabinet',sustained);
+  if(process.env.E8_EVIDENCE) await writeFile(process.env.E8_EVIDENCE,JSON.stringify({browser,mode,renderer:gpu.auxAttributes?.glRenderer,compositing:gpu.featureStatus?.gpu_compositing,hosted:web,offline:file,render,overlay,liveGame,sustained},null,2)+'\n');
   assert.deepEqual(errors,[]);
 } finally {
   chrome.kill();

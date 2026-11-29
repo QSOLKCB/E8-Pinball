@@ -26,3 +26,9 @@ GitHub's latest published release returned v3.5.0, with both draft and prereleas
 | render-packing | `BoxVertexStream` packs bounded box vertex data for 3D rendering. The static cabinet uses 2D geometry. |
 
 The Git references above identify inspected sources. The game imports only the local leaf modules named in the receipt. Full upstream notices and licences accompany the sources. [VANILLAJS SubHunt integration](https://github.com/QSOLKCB/VANILLAJS/blob/9d95d74b355ec17add32db0b55f0f71130f9c004/docs/SUBHUNT_INTEGRATION.md)
+
+## Mechanical Precision inspection
+
+The published E8-Pinball v0.1.0 tag and the starting main ref both resolved to d27d88ff054b9ae8f2a7465236887e125cfdd2da. Games2 main still pointed to the inspected d14e1510f932ac481d14dce8ed1e7f0d5be3b41c cartridge. VANILLAJS v3.5.0 at 9d95d74b355ec17add32db0b55f0f71130f9c004 remained the latest published release. Its `sweepAABB` and `castSegment` operate on box colliders; its `stepTrajectory` uses an independent trajectory world. Geometry Machine shares its own finite capsule and bat contacts between the cabinet and diagnostics. `BitplaneSurface` and `CopperDisplay` were inspected for rendering. The existing cached canvas lets the table draw continuous slopes, ball shadows and mechanical geometry with its original artwork.
+
+OPT was inspected at 2e521bba0f10f84046a59dfd5c3daee31b37d697. Its OPT-PARETO-001 and OPT-HYBRID-001 descriptions motivate rejecting failed configurations before comparing measured alternatives, using separate analytical oracles, and retaining the workloads that exposed defects. The investigation uses these techniques directly. No OPT source or additional runtime engine modules were imported. [Pinned OPT method](https://github.com/QSOLKCB/OPT/blob/2e521bba0f10f84046a59dfd5c3daee31b37d697/optimizations/OPT-PARETO-001-bounded-pareto-frontier.md)

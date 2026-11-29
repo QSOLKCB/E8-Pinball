@@ -1,0 +1,78 @@
+{
+  "node": "v22.18.0",
+  "cpu": "AMD Ryzen 9 5950X 16-Core Processor",
+  "trials": [
+    {
+      "simulationMs": 5.894364999999993,
+      "recordAndSimulateMs": 6.690396000000007,
+      "verifyMs": 6.521076000000008,
+      "ticks": 5161,
+      "digest": "e0d0a9e5",
+      "inputChanges": 275
+    },
+    {
+      "simulationMs": 5.357974999999996,
+      "recordAndSimulateMs": 5.5379350000000045,
+      "verifyMs": 5.527045000000001,
+      "ticks": 5161,
+      "digest": "e0d0a9e5",
+      "inputChanges": 275
+    },
+    {
+      "simulationMs": 5.461955000000003,
+      "recordAndSimulateMs": 5.509194999999991,
+      "verifyMs": 5.538815,
+      "ticks": 5161,
+      "digest": "e0d0a9e5",
+      "inputChanges": 275
+    },
+    {
+      "simulationMs": 5.31511500000002,
+      "recordAndSimulateMs": 5.376215000000002,
+      "verifyMs": 5.357755000000026,
+      "ticks": 5161,
+      "digest": "e0d0a9e5",
+      "inputChanges": 275
+    },
+    {
+      "simulationMs": 5.323814999999996,
+      "recordAndSimulateMs": 5.346544999999992,
+      "verifyMs": 5.415313999999995,
+      "ticks": 5161,
+      "digest": "e0d0a9e5",
+      "inputChanges": 275
+    },
+    {
+      "simulationMs": 5.358545000000021,
+      "recordAndSimulateMs": 5.35403500000001,
+      "verifyMs": 5.480525,
+      "ticks": 5161,
+      "digest": "e0d0a9e5",
+      "inputChanges": 275
+    },
+    {
+      "simulationMs": 5.35385500000001,
+      "recordAndSimulateMs": 5.420194999999978,
+      "verifyMs": 5.3088550000000225,
+      "ticks": 5161,
+      "digest": "e0d0a9e5",
+      "inputChanges": 275
+    },
+    {
+      "simulationMs": 5.259185000000002,
+      "recordAndSimulateMs": 5.316633999999993,
+      "verifyMs": 5.378035000000011,
+      "ticks": 5161,
+      "digest": "e0d0a9e5",
+      "inputChanges": 275
+    },
+    {
+      "simulationMs": 5.34036500000002,
+      "recordAndSimulateMs": 5.461754999999982,
+      "verifyMs": 5.424164999999988,
+      "ticks": 5161,
+      "digest": "e0d0a9e5",
+      "inputChanges": 275
+    }
+  ]
+}

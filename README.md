@@ -27,6 +27,10 @@ For local development, run `uv run --no-project python -m http.server 3000 --bin
 
 Touch controls sit below the table on small screens. Standard gamepads use the shoulder buttons for flippers and A for the plunger. See [controls](docs/CONTROLS.md).
 
+## Mechanical Precision candidate
+
+Open **Physics lab** in the cabinet menu to run repeatable bench experiments against the production solver, step one tick, inspect contacts and export measurements. High scores includes a local replay verifier for both the accepted v0.1.0 cabinet and the new physics configuration. [Laboratory guide](docs/PHYSICS_LAB.md) · [Replay compatibility](docs/REPLAY_COMPATIBILITY.md)
+
 ## Inside the machine
 
 - One three-ball table with a spring plunger, moving flippers, three powered bumpers, two slings, side targets, return lanes, rollovers and an upper orbit.
@@ -51,6 +55,6 @@ Read the [verification record](docs/VERIFICATION.md) for workloads, measured res
 
 ## Deployment and licence
 
-The [prepared Pages workflow](.github/pages.yml) runs tests, builds the single-file edition and stages only the public cabinet. To activate it, a maintainer with GitHub workflow-write permission can move it to `.github/workflows/pages.yml` and select GitHub Actions as the Pages source. GitHub rejected the active workflow path under the implementation credential. On an accepted push to main, the intended mount is `https://qsolkcb.github.io/E8-Pinball/`; its standalone edition is at `dist/e8-pinball.html` beneath that mount. Relative paths also support hosting elsewhere.
+GitHub Pages currently publishes the repository root on the main branch. Accepted changes use relative paths at [the public cabinet](https://qsolkcb.github.io/E8-Pinball/). After publication, the [single-file edition](https://qsolkcb.github.io/E8-Pinball/dist/e8-pinball.html) can be saved for disconnected play. The optional Actions template remains in .github/pages.yml.
 
 Apache-2.0. See [LICENSE](LICENSE), [NOTICE](NOTICE), [architecture](docs/ARCHITECTURE.md), [physics](docs/PHYSICS.md), [table format](docs/TABLE_FORMAT.md), [E8 mathematics](docs/E8_MATHEMATICS.md) and the [release roadmap](ROADMAP.md).

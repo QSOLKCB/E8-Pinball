@@ -25,6 +25,7 @@
     <span class="collection-name">The Lost Arcade Collection</span>
     <nav aria-label="Cabinet menu">
       <button id="machines" type="button"><svg aria-hidden="true"><use href="#grid"/></svg><span>Machines</span></button>
+      <button id="lab" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 2h6m-5 0v6L3 16q-.7 2 1.5 2h11q2.2 0 1.5-2L12 8V2M6 12h8" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Physics lab</span></button>
       <button id="scores" type="button"><svg aria-hidden="true"><use href="#trophy"/></svg><span>High scores</span></button>
       <button id="help" type="button"><svg aria-hidden="true"><use href="#book"/></svg><span>How to play</span></button>
     </nav>
@@ -97,7 +98,7 @@
       <div class="sound-panel"><div class="sound-switches"><button type="button" id="sound" aria-pressed="false">Sound</button><button type="button" id="music" aria-pressed="false">Music</button></div><label class="volume-control">Volume<input id="volume" aria-label="Volume" type="range" min="0" max="1" step=".05" value=".5"></label></div>
     </aside>
   </main>
-  <footer><span>QSOL–IMC</span><span class="footer-trace" aria-hidden="true"></span><span>THE LOST ARCADE COLLECTION <b> / </b> V0.1.0</span></footer>
+  <footer><span>QSOL–IMC</span><span class="footer-trace" aria-hidden="true"></span><span>THE LOST ARCADE COLLECTION <b> / </b> V0.2.0</span></footer>
   <dialog id="overlay" aria-labelledby="dialog-title"><div class="dialog-head"><h2 id="dialog-title">Cabinet</h2><button id="dialog-close" aria-label="Close dialog" type="button">×</button></div><div id="dialog-body"></div></dialog>
   <script type="module" src="./game/cabinet.js"></script>
 </body></html>

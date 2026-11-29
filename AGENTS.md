@@ -5,3 +5,5 @@ Run commands at the repository root with Node 22 or newer. Serve index.html from
 Keep simulation at 120 ticks per second. Route device inputs through the recorded bit mask. Keep clocks, browser storage, randomness, sound and rendering out of the simulation. Review table collider and visible hardware changes together. Increment the table revision when changing a shipped table's semantics and keep replay compatibility explicit.
 
 Use relative paths. Ship local assets and native ES modules. Preserve the upstream notices, source paths and hashes when adapting code. Update vendor/ENGINE_PIN.json when changing a pin. Avoid introducing runtime packages. Keep artwork, audio and rules original. Owner approval is required to merge, tag or publish a release.
+
+For Mechanical Precision, keep the tagged legacy verifier byte-identical and validate new receipts against their complete physics configuration. Drive experiments through production kernels. Preserve failing seeds and input prefixes before tuning. Keep experiment state and high scores independent. Run the separate seeded game, contact and route workloads described in docs/VERIFICATION.md.

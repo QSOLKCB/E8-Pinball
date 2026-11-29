@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 import {TABLE,HZ,createGame,stepGame} from './game.js';
-import {SUBSTEPS} from './physics.js';
+import {SUBSTEPS,MAX_IMPACTS,PHYSICS_VERSION} from './physics.js';
 
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
+const RAIL_SOLVER = 'swept-capsule-v1';
 const MAX_TICKS = HZ*60*60; // one hour of evidence per recording
 
 // FNV-1a over the UTF-16 code units of canonical, construction-ordered state.
@@ -28,15 +29,17 @@ export function createRecorder(seed=1) {
     },
     finish() {
       if (state.tick > MAX_TICKS) throw new Error('Replay exceeds one hour');
-      return {schemaVersion:1,gameVersion:VERSION,tableId:TABLE.id,tableRevision:TABLE.revision,
-        simulation:{hz:HZ,substeps:SUBSTEPS},seed,inputs:inputs.map(p=>p.slice()),ticks:state.tick,
+      return {schemaVersion:2,gameVersion:VERSION,tableId:TABLE.id,tableRevision:TABLE.revision,
+        simulation:{physicsVersion:PHYSICS_VERSION,hz:HZ,substeps:SUBSTEPS,maxImpacts:MAX_IMPACTS,railSolver:RAIL_SOLVER},seed,inputs:inputs.map(p=>p.slice()),ticks:state.tick,
         finalScore:state.score,finalDigest:stateDigest(state)};
     },
   };
 }
 export function validateReplay(r) {
-  if (!r || r.schemaVersion !== 1 || r.gameVersion !== VERSION || r.tableId !== TABLE.id
+  if (r?.schemaVersion !== 2 || r.gameVersion !== VERSION) throw new Error('Unsupported game or replay schema version');
+  if (r.tableId !== TABLE.id
       || r.tableRevision !== TABLE.revision || r.simulation?.hz !== HZ || r.simulation?.substeps !== SUBSTEPS
+      || r.simulation.physicsVersion !== PHYSICS_VERSION || r.simulation.maxImpacts !== MAX_IMPACTS || r.simulation.railSolver !== RAIL_SOLVER
       || !Number.isInteger(r.seed) || r.seed < 0 || r.seed > 0xffffffff
       || !Number.isSafeInteger(r.ticks) || r.ticks < 0 || r.ticks > MAX_TICKS
       || !Number.isSafeInteger(r.finalScore) || r.finalScore < 0

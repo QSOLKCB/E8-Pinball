@@ -150,3 +150,36 @@ body[data-mode=active] #pause{width:100%}
 .machine-list li:first-child{background:#303024;border-color:#a48c61;color:#ffe1ad}
 .machine-list li:first-child small,.machine-list li:first-child:before{color:#ebbc80}
 @media(max-width:450px){.machine-list li{grid-template-columns:21px 1fr;gap:3px 8px}.machine-list small{grid-column:2;text-align:left}.machine-list li:before{grid-row:span 2}}
+
+/* The cabinet service scope uses the table's native drawing coordinates. */
+dialog:has(.physics-lab){width:min(840px,96vw);max-height:94svh;padding:18px 22px;color:#d1d4b8;background:#151e1c}
+.physics-lab{--trace:#bde4d4;--signal:#ffc47e;font:13px/1.35 var(--mono);color:var(--trace)}
+.lab-header,.lab-parameters,.lab-transport,.lab-legend{display:flex;align-items:end;gap:12px;flex-wrap:wrap}
+.lab-header{padding:12px 0;align-items:center}
+#dialog-body .lab-description{flex:1;min-width:180px;margin:0;color:#b6c5b6;font-size:12px}
+.physics-lab label,.lab-readings dt{display:grid;gap:4px;color:#91a79b;font:600 10px/1.25 var(--mono);letter-spacing:.05em;text-transform:uppercase}
+.physics-lab select{appearance:auto;min-width:66px;border:1px solid #53675d;padding:6px;background:#1e2e28;color:#e6e6ca;font:13px var(--mono)}
+.lab-bench{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,.48fr);gap:12px}
+.lab-scope{background:#0c1817;border:1px solid #51675c;box-shadow:inset 0 0 15px #0005}
+#lab-canvas{display:block;width:100%;height:auto;max-height:55svh;object-fit:contain}
+.lab-legend{padding:5px 8px;gap:9px;border-top:1px solid #405548;font-size:10px}
+.lab-legend span:nth-child(2){color:#74c4cf}.lab-legend span:nth-child(3){color:var(--signal)}.lab-legend span:nth-child(4){color:#ea9e78}
+.lab-readings{display:grid;align-content:start;gap:4px;margin:0}
+.lab-readings div{border-bottom:1px solid #30423a;padding-bottom:4px}
+.lab-readings dd{color:#f3ce92;margin:2px 0 0;font:12px/1.25 var(--mono);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.lab-parameters{margin-top:12px;align-items:center}
+.lab-parameters label:first-child{flex:1;min-width:135px}
+.lab-parameters input{width:100%}
+.lab-transport{margin-top:12px;gap:6px;align-items:center}
+#dialog-body .lab-transport button{margin:0;font:600 12px var(--mono)}
+#lab-run{background:#cda06c;color:#1a1f1a;border-color:#e3ba86}
+.lab-status{display:block;font-size:10px;color:#a9bda8;margin-top:6px}
+@media(max-width:570px){
+  dialog:has(.physics-lab){padding:12px;width:96vw}
+  .lab-bench{grid-template-columns:1fr;gap:6px}
+  #lab-canvas{max-height:36svh}
+  .lab-readings{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+  .lab-readings dt,.lab-readings dd{font-size:9px}
+  .lab-header,.lab-parameters,.lab-transport{gap:6px}
+  #dialog-body .lab-description{font-size:10px}
+}
