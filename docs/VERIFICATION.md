@@ -70,3 +70,28 @@ HEADED=1 E8_EVIDENCE=/tmp/e8-display.json node scripts/browser.mjs
 ```
 
 [Hardware browser results](evidence/chrome-display.json) · [Software browser results](evidence/chrome-headless.json) · [Integrated cabinet screenshot](evidence/cabinet.png)
+
+## Mechanical Precision qualification
+
+The historical results above describe v0.1.0. A fresh run from the resolved release tag reproduced 24 passing project tests, 1,000 complete games, 3,764,921 ticks per pass and standalone SHA-256 `5bf3cd7e8050a23650168e392e267e37bb8145370f3b2f193dc381ed7811296b`. Both Chrome modes completed hosted and disconnected games at 32,075 points and digest 8967c11f. [Rerun evidence](evidence/phys001/baseline)
+
+Reproduce the candidate checks from the repository root with Node 22+ and local Chrome.
+
+```sh
+node --test tests/*.test.mjs
+node --expose-gc tests/core-stress.mjs 1000
+node tests/mechanics-stress.mjs
+node tests/lab-rates.mjs
+node tests/recording-benchmark.mjs
+node scripts/offline.mjs
+node scripts/browser.mjs
+HEADED=1 E8_LONG_RUN=1 node scripts/browser.mjs
+```
+
+Programmed rigs provide reproducible mechanical measurements. The full-game endurance run uses only normal inputs from the shooter. It retains the first failed state, input prefix and attempted mask in a new temporary directory; set E8_FAILURE_DIR to an existing directory to choose the parent. All final score checks reconstruct state independently from the recorded inputs. Human shot preference and physical display latency require separate observation.
+
+### Foundation PR
+
+The Mechanical Precision foundation completed 1,000 public-input games and replayed 3,866,468 ticks. The contact workload repeated 1,000 high-speed rail flights and 1,000 moving-bat flights. A diagnostic exposed a feed into a heel obstructed by an inlane guide. The failure and an explicit regression are retained. Exact rail endpoint error stayed below 2.01 × 10⁻⁹ units in those trajectories. The 32-row configuration ledger qualified 120 Hz with three substeps and swept rails. [Foundation games](evidence/phys001/foundation/games.json) · [Contact workload](evidence/phys001/high-speed-contacts.json) · [Rate study](PHYSICS_LAB.md) · [Flipper characterization](FLIPPER_CHARACTERISATION.md)
+
+The foundation browser test completed the game from the project path and the disconnected standalone file, replaying both to 59,850 points and digest c1b82675. Normal and quarter-speed diagnostic receipts agreed at the same tick. [Browser results](evidence/phys001/foundation/chrome-headless.json) · [Interactive timing shot map](evidence/phys001/foundation/lab-shot-map.png)

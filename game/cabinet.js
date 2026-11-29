@@ -2,6 +2,8 @@
 import {FixedClock} from '../vendor/vanillajs/modules/time/index.js';
 import {TABLE, HZ, INPUT, createGame, stepGame} from './core/game.js';
 import {createRecorder} from './core/replay.js';
+import {createLabPanel} from './lab.js';
+import {verifyRecording} from './verify-recording.js';
 import {createRenderer} from './render.js';
 import {createInput} from './input.js';
 import {createAudio} from './audio.js';
@@ -157,7 +159,28 @@ $('machines').onclick = () => {
   play.onclick = () => { dialog.close(); audio.activate(); start(); };
   show('The lost arcade collection',list,play);
 };
-$('scores').onclick = () => show('Local high scores',scoreList());
+$('lab').onclick = () => show('Mechanical physics laboratory',createLabPanel());
+$('scores').onclick = () => {
+  const label = element('label','Verify a saved replay ');
+  const file = element('input','');
+  file.type = 'file';
+  file.accept = '.json,application/json';
+  label.append(file);
+  const result = element('p','');
+  result.setAttribute('role','status');
+  file.onchange = async () => {
+    const recording = file.files[0];
+    if (!recording) return;
+    try {
+      if (recording.size > 8*1024*1024) throw Error('File exceeds replay size limit');
+      const receipt = verifyRecording(JSON.parse(await recording.text()));
+      result.textContent = 'Verified · ' + format(receipt.score) + ' points · ' + receipt.digest;
+    } catch (error) {
+      result.textContent = 'Verification failed · ' + error.message;
+    }
+  };
+  show('Local high scores',scoreList(),label,result);
+};
 $('sound').onclick = () => { effects = !effects; audio.setEffects(effects); audio.activate(); sync(); };
 $('music').onclick = () => { music = !music; audio.setMusic(music); audio.activate(); sync(); };
 for (const button of [$('sound'),$('music')]) {
