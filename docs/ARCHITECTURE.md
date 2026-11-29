@@ -1,0 +1,25 @@
+# Cabinet architecture
+
+The static entry is index.html. Each platform adapter consumes the same tick state. All authoritative writes to score, ball count and physics pass through game/core. The table definition is versioned independently from the replay schema.
+
+| Component | Responsibility |
+| --- | --- |
+| game/cabinet.js | Attract, active, paused and ended modes, dialog focus, scorecard, input sampling and frame scheduling |
+| game/core/table.js | Validated, frozen Geometry Machine hardware in playfield coordinates |
+| game/core/physics.js | Substep integration, contact resolution, physical sensors and contact-edge events |
+| game/core/game.js | Serve, stock balls, ball save, tilt, flipper input and per-tick transitions |
+| game/core/rules.js and e8.js | Score, bank, orbit, bonus settlement and the exact root list |
+| game/core/replay.js | Input changes, same-runtime playback and verification |
+| game/input.js | Keyboard, independent touch pointers and standard pad mapping |
+| game/render.js | Canvas display of table and current state |
+| game/audio.js | Gesture-activated Web Audio, consuming per-tick events |
+| game/persistence.js | Checked local scores and in-memory fallback |
+| vendor/ | Pinned modules, notices and source receipt |
+
+A requestAnimationFrame callback measures elapsed time and advances the vendored FixedClock. The cabinet bounds catch-up to 100 ms or 12 ticks per frame. A stalled tab can lose wall time. Pause clears clock debt and records a charge cancellation on the first resumed tick. Each tick stores an input change if needed, applies the solver, then presents events to audio before another tick can replace them. Rendering reads the most recent state. Device state, browser clocks and audio timing never enter the state digest.
+
+A schema-1 receipt contains the game version, table ID and revision, Hz, contact substeps, seed, ordered zero-based tick/mask changes, total ticks, final score and an eight-hex-digit FNV-1a digest of the JSON state. Playback validates the envelope and reconstructs the game from the beginning. The digest detects divergence and provides no authentication. Recordings support one hour of simulated time. Longer games can still finish and record scores.
+
+The offline packager walks the static local imports and emits a native import map, base64 module data, CSS and notices into one HTML file. Import maps keep a single shared instance of each module. The hosted edition serves the source modules directly. Neither version requires a build service.
+
+Scores merge the session ranking with the current stored ranking before each write. Simultaneous completions in separate browser processes depend on the storage backend’s update ordering.

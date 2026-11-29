@@ -1,2 +1,53 @@
-# E8-Pinball
-Old School Pinball Game In Your Browser
+# E8 PINBALL — The Lost Arcade Collection
+
+*Eight dimensions. One steel ball. Infinite possibilities.*
+
+A lost 1996 arcade cabinet, imagined by QSOL-IMC. **The Geometry Machine** is the first of eight proposed original machines. Shoot the side targets to light the dimension bank, collect roots and open the upper orbit for a Gosset jackpot. One early ball save gives you a second chance. The other seven cabinets appear in the collection menu as future machines.
+
+## Play
+
+Use a current desktop or touchscreen browser. Open the standalone game directly from disk, or serve the source checkout at any static path.
+
+```sh
+node scripts/offline.mjs
+# Open dist/e8-pinball.html in your browser, including while disconnected.
+```
+
+For local development, run `uv run --no-project python -m http.server 3000 --bind 127.0.0.1` from the checkout, then open `http://127.0.0.1:3000/`. A locally installed Python 3 can serve the same files. No install step, runtime packages, remote assets or account are required.
+
+| Action | Keyboard |
+| --- | --- |
+| Start | Enter, or press a play control in attract mode |
+| Flip left / right | Left / Right Shift, A / D, or left / right arrow |
+| Plunge | Hold Space, release to launch. The skill band runs from 42% through 62%. |
+| Nudge | Z left, X or N right |
+| Pause / resume | P or Escape |
+
+Touch controls sit beside the table on small screens. Standard gamepads use the shoulder buttons for flippers and A for the plunger. See [controls](docs/CONTROLS.md).
+
+## Inside the machine
+
+- One three-ball table with a spring plunger, moving flippers, three powered bumpers, two slings, side targets, return lanes, rollovers and an upper orbit.
+- Integer enumeration of all 240 scaled E8 roots. Gameplay assigns them as collectibles. Each newly lit dimension builds a ball-end bonus. Mirrored and ascending shots award extra points.
+- Bounded 120 Hz simulation, tick-indexed input recording, a game-over scorecard and a downloadable replay receipt. High scores persist in the local browser when storage is available.
+- The simulation and input build on Games2's Orbital Pinball. The vendored VANILLAJS clock is byte-identical to its predecessor in that cabinet. The receipt includes the exact revisions, original paths, hashes and licences. [Upstream inspection](docs/UPSTREAM.md) · [Engine receipt](vendor/ENGINE_PIN.json)
+
+## Verify
+
+Use Node 22 or later. The browser harness drives a temporary local Chrome profile through DevTools pipes. Set `CHROME` to a compatible Chromium executable if needed.
+
+```sh
+node --test tests/*.test.mjs
+node tests/core-stress.mjs 1000
+node scripts/offline.mjs
+node scripts/browser.mjs
+node scripts/replay.mjs path/to/e8-geometry-replay.json
+```
+
+Read the [verification record](docs/VERIFICATION.md) for workloads, measured results and outstanding hardware checks. The simulation uses JavaScript floating point. Replay verification covers the tested runtime.
+
+## Deployment and licence
+
+The [prepared Pages workflow](.github/pages.yml) runs tests, builds the single-file edition and stages only the public cabinet. To activate it, a maintainer with GitHub workflow-write permission can move it to `.github/workflows/pages.yml` and select GitHub Actions as the Pages source. GitHub rejected the active workflow path under the implementation credential. On an accepted push to main, the intended mount is `https://qsolkcb.github.io/E8-Pinball/`; its standalone edition is at `dist/e8-pinball.html` beneath that mount. Relative paths also support hosting elsewhere.
+
+Apache-2.0. See [LICENSE](LICENSE), [NOTICE](NOTICE), [architecture](docs/ARCHITECTURE.md), [physics](docs/PHYSICS.md), [table format](docs/TABLE_FORMAT.md), [E8 mathematics](docs/E8_MATHEMATICS.md) and the [release roadmap](ROADMAP.md).

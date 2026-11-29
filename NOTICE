@@ -1,0 +1,12 @@
+E8 PINBALL — The Lost Arcade Collection
+Copyright 2026 QSOL-IMC and contributors
+
+E8 PINBALL incorporates Apache-2.0 software from QSOLKCB/Games2 (Orbital
+Pinball) and QSOLKCB/VANILLAJS. Its simulation, input handling and audio
+include modified work derived from Games2. The VANILLAJS gamepad module
+acknowledges QSOLKCB/SubHunt. The Geometry Machine table, rules, artwork
+and score are original to this collection.
+
+The original licence and notices are preserved in vendor/games2 and
+vendor/vanillajs. Immutable source identities and file hashes appear in
+vendor/ENGINE_PIN.json. The project licence is in LICENSE.

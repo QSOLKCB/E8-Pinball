@@ -1,0 +1,16 @@
+# Operator card
+
+| Cabinet switch | Keyboard | Standard gamepad | Touch |
+| --- | --- | --- | --- |
+| Start / resume | Enter | Start | Start game / Resume |
+| Left bat | Left Shift, A, left arrow | Left shoulder | Left flipper |
+| Right bat | Right Shift, D, right arrow | Right shoulder | Right flipper |
+| Spring plunger | Hold and release Space | Hold and release A | Hold and release Launch |
+| Left / right nudge | Z / X (also N for right) | X / B | Nudge arrows |
+| Pause / resume | P or Escape | Start | Pause / Resume |
+
+The first flipper or plunger press from attract mode also starts the game. To make a skill shot, hold the spring for 21–31 simulation ticks, roughly 175–258 ms, then release. A successful exit from the shooter lane pays 250 points.
+
+A pair of ascending targets or a mirrored pair scored within six seconds earns a combo. Finish all eight, then sweep one outside rollover, the middle rollover and the opposite outside rollover within three seconds to collect Gosset. A fast series of nudges can tilt the ball, cut flipper power and forfeit its bonus.
+
+Opening a cabinet menu while playing pauses the machine. Close the menu and resume explicitly. Losing keyboard focus or hiding the tab releases the controls and pauses time. Changing audio settings requires a user gesture before the browser can play sound. The cabinet follows the browser's reduced-motion preference. Scores belong to this browser and origin. A storage failure leaves the session playable.

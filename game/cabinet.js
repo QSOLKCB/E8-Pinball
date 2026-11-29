@@ -1,0 +1,194 @@
+// SPDX-License-Identifier: Apache-2.0
+import {FixedClock} from '../vendor/vanillajs/modules/time/index.js';
+import {TABLE, HZ, INPUT} from './core/game.js';
+import {createRecorder} from './core/replay.js';
+import {createRenderer} from './render.js';
+import {createInput} from './input.js';
+import {createAudio} from './audio.js';
+import {loadScores, addScore} from './persistence.js';
+
+const $ = id => document.getElementById(id);
+const text = (id, value) => {
+  const node = $(id);
+  const str = String(value);
+  if (node.textContent !== str) node.textContent = str;
+};
+const format = n => n.toLocaleString('en-US');
+$('playfield').tabIndex = -1;
+const focusTable = () => $('playfield').focus({preventScroll:true});
+const renderer = createRenderer($('playfield'), TABLE);
+const clock = new FixedClock({step:1 / HZ, maxFrame:0.1, maxSteps:12});
+const audio = createAudio();
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const dialog = $('overlay');
+let mode = 'attract';
+let recorder = createRecorder(1);
+let scores = loadScores();
+let completed = null;
+let previousFrame;
+let cancelNext = false;
+let music = true;
+let effects = true;
+let lastNotice = '';
+let noticeUntil = 0;
+const dimLamps = [...document.querySelectorAll('[data-dimension]')];
+const machines = ['The Geometry Machine', 'Critical Mass', 'Circuit Overdrive', 'Orbital Relay',
+  'The Difference Engine', 'Copper & Paula', 'The Machine Dreams', 'Beyond the Lattice'];
+
+function sync() {
+  const s = recorder.state;
+  const live = mode === 'active';
+  document.body.dataset.mode = mode;
+  document.body.dataset.phase = s.phase;
+  text('score', String(s.score).padStart(7,'0'));
+  text('best', format(scores[0] || 0));
+  text('ball', s.ballNumber);
+  text('multiplier', s.multiplier + '×');
+  text('roots', s.rootCount);
+  text('objective', mode === 'attract' ? 'Light all eight dimensions' :
+    mode === 'paused' ? 'Press P to resume' : mode === 'ended' ? 'Three balls complete' :
+    s.tick < noticeUntil ? lastNotice : s.phase === 'shooter' ? 'Hold Space, then release to launch' : s.objective);
+  text('status', live ? (s.phase === 'shooter' ? 'Ball in shooter' : 'Ball in play') :
+    ({attract:'Attract mode', paused:'Paused', ended:'Game over'})[mode]);
+  text('primary-label', live ? 'Game in progress' : mode === 'paused' ? 'Resume game' : 'Start game');
+  $('start').disabled = live;
+  $('pause').disabled = mode === 'attract' || mode === 'ended';
+  text('pause', mode === 'paused' ? 'Resume' : 'Pause');
+  $('pause').setAttribute('aria-label', mode === 'paused' ? 'Resume game' : 'Pause game');
+  $('sound').setAttribute('aria-pressed', String(effects));
+  $('music').setAttribute('aria-pressed', String(music));
+  for (const lamp of dimLamps) lamp.classList.toggle('lit', Boolean(s.litMask & (1 << Number(lamp.dataset.dimension))));
+}
+
+function start() {
+  if (dialog.open) return;
+  if (mode === 'active' || mode === 'paused') { togglePause(); return; }
+  recorder = createRecorder(1);
+  noticeUntil = 0;
+  cancelNext = false;
+  mode = 'active';
+  focusTable();
+  previousFrame = undefined;
+  clock.reset();
+  clock.setPaused(false);
+  sync();
+}
+function pause() {
+  if (mode !== 'active') return;
+  mode = 'paused';
+  input.release();
+  cancelNext = true;
+  clock.setPaused(true);
+  audio.suspend();
+  sync();
+}
+function togglePause() {
+  if (dialog.open) return;
+  if (mode === 'active') pause();
+  else if (mode === 'paused') {
+    input.release();
+    mode = 'active';
+    focusTable();
+    previousFrame = undefined;
+    clock.setPaused(false);
+    audio.activate();
+    sync();
+  }
+}
+const input = createInput({
+  window, document, onActivate(action) {
+    if (dialog.open) return;
+    audio.activate();
+    if (action && mode === 'attract') start();
+  }, onStart:start, onPause:togglePause, onBlur:pause
+});
+function show(title, ...nodes) {
+  pause();
+  input.release();
+  text('dialog-title', title);
+  $('dialog-body').replaceChildren(...nodes);
+  if (!dialog.open) dialog.showModal();
+}
+function element(tag, content) {
+  const node = document.createElement(tag);
+  node.textContent = content;
+  return node;
+}
+function downloadReplay() {
+  const link = element('a','Save replay');
+  const url = URL.createObjectURL(new Blob([JSON.stringify(completed)], {type:'application/json'}));
+  link.href = url;
+  link.download = 'e8-geometry-replay.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function scoreList() {
+  if (!scores.length) return element('p', 'Finish a three-ball game to set the first score.');
+  const list = element('ol','');
+  for (const score of scores) list.append(element('li',format(score)));
+  return list;
+}
+function summary() {
+  const s = recorder.state;
+  const save = completed ? element('button', 'Save replay') : element('p', 'Replay limit of one hour reached.');
+  if (completed) save.onclick = downloadReplay;
+  show('Game over', element('p',format(s.score) + ' points · ' + s.rootCount + ' roots collected'),
+    element('h3','Local high scores'), scoreList(), save);
+}
+$('start').onclick = () => { audio.activate(); start(); };
+$('pause').onclick = togglePause;
+$('dialog-close').onclick = () => dialog.close();
+$('help').onclick = () => show('How to play',
+  element('p','Hold Space to compress the spring. Release at 42–62% for a skill shot.'),
+  element('p','Flip with left/right Shift, A/D or the arrow keys. Tap Z or X to nudge. Repeated nudges can tilt the machine. P or Escape pauses.'),
+  element('p','Hit the eight numbered targets. Neighbouring dimensions earn sequence bonuses. Complete a bank to raise your bonus multiplier and open the Gosset jackpot.'),
+  element('p','On a standard gamepad use the shoulders to flip, A to launch, X/B to nudge and Start to start or pause.'));
+$('machines').onclick = () => {
+  const list = element('ol','');
+  for (const [i,name] of machines.entries()) list.append(element('li',name + (i ? ' · Future machine' : ' · Selected')));
+  show('The lost arcade collection',list);
+};
+$('scores').onclick = () => show('Local high scores',scoreList());
+$('sound').onclick = () => { effects = !effects; audio.setEffects(effects); audio.activate(); sync(); };
+$('music').onclick = () => { music = !music; audio.setMusic(music); audio.activate(); sync(); };
+for (const button of [$('sound'),$('music')]) {
+  button.addEventListener('click',e => { if (e.detail && mode === 'active') focusTable(); });
+}
+if ($('volume')) $('volume').onpointerup = () => { if (mode === 'active') focusTable(); };
+if ($('volume')) $('volume').oninput = e => audio.setVolume(Number(e.target.value));
+audio.setEffects(effects);
+audio.setMusic(music);
+if ($('volume')) audio.setVolume(Number($('volume').value));
+const notices = {skill:'Skill shot!', symmetry:'Symmetry combination', sequence:'Dimension sequence',
+  bank:'Dimension bank complete', jackpot:'Gosset jackpot!', save:'Ball saved · launch again', tilt:'Tilt'};
+function tick() {
+  const mask = input.sample() | (cancelNext ? INPUT.CANCEL : 0);
+  cancelNext = false;
+  recorder.step(mask);
+  const s = recorder.state;
+  audio.update(s);
+  for (const event of s.events) {
+    if (notices[event.type]) {
+      lastNotice = notices[event.type];
+      noticeUntil = s.tick + HZ;
+    }
+  }
+  if (s.phase === 'over') {
+    mode = 'ended';
+    clock.setPaused(true);
+    completed = s.tick <= HZ * 3600 ? recorder.finish() : null;
+    scores = addScore(scores,s.score);
+    sync();
+    summary();
+  }
+}
+function frame(now) {
+  input.poll();
+  if (mode === 'active' && previousFrame !== undefined) clock.advance(Math.max(0,now-previousFrame)/1000,tick);
+  previousFrame = now;
+  if (mode === 'active') sync();
+  renderer.draw(recorder.state,{attract:mode === 'attract',reducedMotion:motion.matches,now});
+  requestAnimationFrame(frame);
+}
+sync();
+requestAnimationFrame(frame);

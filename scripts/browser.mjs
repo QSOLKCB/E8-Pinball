@@ -1,0 +1,226 @@
+// SPDX-License-Identifier: Apache-2.0
+// Chrome DevTools Protocol over inherited pipes. Node 22+, local Chrome, no test dependencies.
+import {spawn} from 'node:child_process';
+import {createServer} from 'node:http';
+import {mkdtemp, readFile, rm, writeFile, copyFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import assert from 'node:assert/strict';
+
+const root = new URL('../',import.meta.url);
+const server = createServer(async (req,res) => {
+  try {
+    const url = new URL(req.url,'http://localhost');
+    if (!url.pathname.startsWith('/E8-Pinball/')) throw Error();
+    const rel = url.pathname.slice(12) || 'index.html';
+    if (!/^(index\.html|cabinet\.css|(?:game|vendor)\/[\w./-]+\.js)$/.test(rel)) throw Error();
+    const data = await readFile(new URL(rel,root));
+    res.setHeader('Content-Type',rel.endsWith('.js')?'text/javascript':rel.endsWith('.css')?'text/css':'text/html');
+    res.end(data);
+  } catch { res.writeHead(404); res.end(); }
+});
+await new Promise((ok,fail) => server.once('error',fail).listen(0,'127.0.0.1',ok));
+const hosted = 'http://127.0.0.1:' + server.address().port + '/E8-Pinball/';
+const temp = await mkdtemp(join(tmpdir(),'e8-browser-'));
+const chrome = spawn(process.env.CHROME || 'google-chrome', [
+  ...(process.env.HEADED ? [] : ['--headless=new']),
+  '--no-first-run','--disable-extensions','--disable-background-networking','--disable-sync',
+  '--remote-debugging-pipe','--user-data-dir='+temp,'about:blank'
+],{stdio:['ignore','ignore','pipe','pipe','pipe']});
+let stderr = '';
+chrome.stderr.on('data',buf => {stderr = (stderr+buf).slice(-4000);});
+let serial=0, pending = new Map(), buf=Buffer.alloc(0);
+const errors=[],requests=[];
+chrome.stdio[4].on('data',chunk => {
+  buf=Buffer.concat([buf,chunk]);
+  for (let end; (end=buf.indexOf(0))!==-1;) {
+    const msg=JSON.parse(buf.subarray(0,end).toString());
+    buf=buf.subarray(end+1);
+    if (msg.method==='Runtime.exceptionThrown') errors.push(msg.params.exceptionDetails.exception?.description ?? msg.params.exceptionDetails.text);
+    if (msg.method==='Network.requestWillBeSent') requests.push(msg.params.request.url);
+    if (msg.id) {
+      const p=pending.get(msg.id);
+      if (p) {pending.delete(msg.id);clearTimeout(p.timer);msg.error?p.reject(Error(msg.error.message)):p.resolve(msg.result);}
+    }
+  }
+});
+chrome.stdio[3].on('error',()=>{});
+chrome.on('exit',code=>{
+  for (const p of pending.values()) { clearTimeout(p.timer); p.reject(Error('Chrome exit '+code+' '+stderr)); }
+  pending.clear();
+});
+function rpc(method,params={},sessionId) {
+  const id=++serial;
+  return new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>{pending.delete(id);reject(Error('Timeout '+method+' '+stderr));},60000);
+    pending.set(id,{resolve,reject,timer});
+    chrome.stdio[3].write(JSON.stringify({id,method,params,sessionId})+'\0');
+  });
+}
+let session;
+const call=(method,params)=>rpc(method,params,session);
+async function evaluate(expression) {
+  const r=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});
+  if(r.exceptionDetails) throw Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
+  return r.result.value;
+}
+async function key(code,type) {
+  const keys={KeyP:'p',Space:' ',ShiftLeft:'Shift',ShiftRight:'Shift',Escape:'Escape',Enter:'Enter'};
+  await call('Input.dispatchKeyEvent',{type,code,key:keys[code] || code});
+}
+async function ready() {
+  for(let i=0;i<200;i++) {
+    if(await evaluate('document.body?.dataset.mode === "attract" && typeof window.drive==="function"')) return;
+    if(errors.length) throw Error(errors.join('\n'));
+    await new Promise(r=>setTimeout(r,20));
+  }
+  throw Error('Cabinet failed to boot '+JSON.stringify(requests.slice(-10)));
+}
+const harness = `
+  const raf = requestAnimationFrame.bind(window);
+  window.nativeFrame = raf;
+  let queued = [], stamp=0;
+  window.requestAnimationFrame = cb => queued.push(cb);
+  window.drive = frames => {for(let n=0;n<frames;n++) {
+    const work=queued; queued=[]; stamp+=1000/60; work.forEach(cb=>cb(stamp));
+  }};
+  window.tapKey = (code,down) => window.dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{code,bubbles:true,cancelable:true}));
+`;
+async function run(url,offline) {
+  const {targetId}=await rpc('Target.createTarget',{url:'about:blank'});
+  session=(await rpc('Target.attachToTarget',{targetId,flatten:true})).sessionId;
+  await rpc('Browser.setDownloadBehavior',{behavior:'allow',downloadPath:temp});
+  await call('Runtime.enable');await call('Page.enable');await call('Network.enable');
+  await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+  if(offline) await call('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
+  await call('Page.addScriptToEvaluateOnNewDocument',{source:harness});
+  requests.length=0;
+  await call('Page.navigate',{url});await ready();
+  const err=()=>assert.deepEqual(errors,[]);
+  await evaluate('drive(2)');
+  if(process.env.SCREENSHOT && !offline) {
+    const png=await call('Page.captureScreenshot',{format:'png'});
+    await writeFile(process.env.SCREENSHOT,Buffer.from(png.data,'base64'));
+  }
+  const bounds=await evaluate('(()=>{const r=playfield.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom]})()');
+  assert(bounds[0]>=0 && bounds[1]>=0 && bounds[2]<=1440 && bounds[3]<=900,'desktop playfield bounds '+bounds);
+  await evaluate('document.getElementById("machines").click()');
+  assert.equal(await evaluate('document.querySelectorAll("#dialog-body li").length'),8);
+  await evaluate('document.getElementById("dialog-close").click();document.activeElement.blur()');
+  // A trusted first gameplay gesture starts and charges, then pausing cancels it.
+  await key('Space','keyDown');await evaluate('drive(12)');
+  assert.equal(await evaluate('document.body.dataset.mode'),'active');
+  await key('KeyP','keyDown');await key('KeyP','keyUp');await key('Space','keyUp');
+  assert.equal(await evaluate('document.body.dataset.mode'),'paused');
+  await key('Space','keyDown');await key('Space','keyUp');
+  await evaluate('drive(100)');
+  await key('KeyP','keyDown');await key('KeyP','keyUp');await evaluate('drive(5)');
+  assert.equal(await evaluate('document.body.dataset.phase'),'shooter');
+  await key('Space','keyDown');await evaluate('drive(13)');await key('Space','keyUp');await evaluate('drive(1)');
+  assert.equal(await evaluate('document.body.dataset.phase'),'playing');
+  await key('ShiftLeft','keyDown');await key('ShiftRight','keyDown');await evaluate('drive(3);window.dispatchEvent(new Event("blur"))');
+  assert.equal(await evaluate('document.body.dataset.mode'),'paused');
+  await evaluate('window.dispatchEvent(new Event("focus"))');
+  await key('ShiftLeft','keyUp');await key('ShiftRight','keyUp');
+  await key('KeyP','keyDown');await key('KeyP','keyUp');
+  const result=await evaluate(`(()=>{
+    const seen=new Set();
+    let frames=0;
+    while(document.body.dataset.mode==='active' && frames<20000) {
+      seen.add(document.getElementById('ball').textContent);
+      if(document.body.dataset.phase==='shooter') {
+        tapKey('Space',true);drive(13);tapKey('Space',false);drive(1);frames+=14;
+      } else {drive(5);frames+=5;}
+    }
+    return {balls:[...seen], frames, mode:document.body.dataset.mode,
+      score:Number(document.getElementById('score').textContent.replaceAll(',','')),summary:document.getElementById('dialog-title').textContent};
+  })()`);
+  assert.deepEqual(result.balls,['1','2','3']);
+  assert.equal(result.mode,'ended');assert.equal(result.summary,'Game over');assert(result.score>0);
+  await evaluate('document.querySelector("#dialog-body button").click()');
+  const replayFile=join(temp,'e8-geometry-replay.json');
+  let receipt;
+  for(let i=0;i<100 && !receipt;i++) {
+    try {receipt=JSON.parse(await readFile(replayFile,'utf8'));} catch {await new Promise(r=>setTimeout(r,25));}
+  }
+  assert(receipt,'Replay download missing');
+  const replayModule=offline?'e8/game/core/replay.js':'./game/core/replay.js';
+  const replayScore=await evaluate(`(async()=>{const {playReplay}=await import(${JSON.stringify(replayModule)});return playReplay(${JSON.stringify(receipt)}).score})()`);
+  assert.equal(replayScore,result.score);
+  result.digest=receipt.finalDigest;
+  await rm(replayFile);
+  await evaluate('document.getElementById("dialog-close").click();document.getElementById("start").click();drive(1)');
+  assert.equal(await evaluate('document.body.dataset.phase'),'shooter');
+  const reads=requests.filter(s=>!s.startsWith('data:'));
+  for(const name of reads) assert(offline ? name === url : name.startsWith(hosted), 'Unexpected request '+name);
+  await call('Page.reload');await ready();
+  assert.equal(await evaluate('Number(document.getElementById("best").textContent.replaceAll(",",""))'),result.score);
+  if(!offline) {
+    await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+    await call('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
+    await call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+    await evaluate('drive(2)');
+    const box=await evaluate(`(()=>{
+      const btn=document.querySelector('[data-action=plunger]');btn.scrollIntoView({block:'center'});
+      const b=btn.getBoundingClientRect();return {x:b.left+b.width/2,y:b.top+b.height/2};
+    })()`);
+    await call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[box]});
+    await evaluate('drive(15)');
+    await call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await evaluate('drive(1)');
+    assert.equal(await evaluate('document.body.dataset.phase'),'playing');
+    assert.equal(await evaluate('matchMedia("(prefers-reduced-motion: reduce)").matches'),true);
+  }
+  err();
+  await rpc('Target.closeTarget',{targetId});
+  return {...result,resourceCount:reads.length};
+}
+async function benchmark() {
+  const {targetId}=await rpc('Target.createTarget',{url:hosted});
+  session=(await rpc('Target.attachToTarget',{targetId,flatten:true})).sessionId;
+  await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+  return await evaluate(`(async()=>{
+    const {createRenderer}=await import('./game/render.js');
+    const {TABLE,createGame,stepGame}=await import('./game/core/game.js');
+    const canvas=document.createElement('canvas');
+    canvas.width=720;canvas.height=988;canvas.style.width='480px';canvas.style.height='659px';
+    document.body.replaceChildren(canvas);
+    const draw=createRenderer(canvas,TABLE);
+    const s=createGame(9);for(let i=0;i<25;i++)stepGame(s,4);stepGame(s,0);
+    const states=[];
+    for(let i=0;i<165;i++){
+      stepGame(s,Math.floor(i/12)%4);stepGame(s,Math.floor(i/12)%4);states.push(structuredClone(s));
+    }
+    const native=requestAnimationFrame.bind(window);window.requestAnimationFrame=()=>0;
+    let frame=t=>new Promise(r=>native(r));await frame();
+    const times=[],cadence=[];let prior=0;
+    for(let i=0;i<165;i++) {
+      const now=await frame();
+      const start=performance.now();draw.draw(states[i],{now,attract:false,reducedMotion:false});
+      if(i>=15){times.push(performance.now()-start);cadence.push(now-prior);} prior=now;
+    }
+    const pct=(v,p)=>v.sort((a,b)=>a-b)[Math.floor(p*v.length)];
+    return {frames:times.length,bitmap:[canvas.width,canvas.height],drawMedianMs:pct(times,.5),
+      drawP95Ms:pct(times,.95),rafP95Ms:pct(cadence,.95), meanFps:1000*cadence.length/cadence.reduce((a,b)=>a+b)};
+  })()`);
+}
+try {
+  console.log('Browser', (await rpc('Browser.getVersion')).product,process.env.HEADED?'headed':'headless');
+  const gpu=(await rpc('SystemInfo.getInfo')).gpu;
+  console.log('Graphics',gpu.auxAttributes?.glRenderer,gpu.featureStatus?.gpu_compositing);
+  const web=await run(hosted,false);
+  console.log('Hosted',web);
+  const standalone=join(temp,'cabinet.html');
+  await copyFile(new URL('dist/e8-pinball.html',root),standalone);
+  const file=await run(pathToFileURL(standalone).href,true);
+  console.log('Offline file',file);
+  assert.equal(web.digest,file.digest);
+  console.log('Rendering',await benchmark());
+  assert.deepEqual(errors,[]);
+} finally {
+  chrome.kill();
+  server.closeAllConnections();server.close();
+  if(chrome.exitCode===null && chrome.signalCode===null) await new Promise(r=>chrome.once('exit',r));
+  await rm(temp,{recursive:true,force:true,maxRetries:4,retryDelay:100});
+}
