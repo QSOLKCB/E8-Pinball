@@ -1,12 +1,103 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#091320"><link rel="icon" href="data:,"><link rel="stylesheet" href="./cabinet.css"><title>E8 Pinball — The Lost Arcade Collection</title></head>
-<body><header><h1>E8 Pinball</h1><p>The Lost Arcade Collection</p></header><main>
-<canvas id="playfield" width="540" height="741" aria-label="Geometry Machine playfield"></canvas>
-<section><h2>The Geometry Machine</h2><div id="status"></div><h3>Score</h3><output id="score"></output><p>Best <b id="best"></b> · Ball <b id="ball"></b>/3 · Bonus <b id="multiplier"></b></p><p>Roots <b id="roots"></b>/240</p><p id="objective"></p>
-<button id="start"><span id="primary-label">Start game</span></button> <button id="pause">Pause / Resume</button>
-<p><button data-action="left">Left flip</button><button data-action="right">Right flip</button><button data-action="plunger">Plunger</button><button data-action="nudgeLeft">Nudge</button></p>
-<p><button id="machines">Machines</button> <button id="scores">Scores</button> <button id="help">How to play</button></p>
-<p><button id="sound">Effects</button> <button id="music">Music</button> <label>Volume <input id="volume" type="range" min="0" max="1" step=".05" value=".6"></label></p>
-<p>Eight dimensions. One steel ball. Infinite possibilities.</p></section></main>
-<dialog id="overlay" aria-labelledby="dialog-title"><h2 id="dialog-title"></h2><div id="dialog-body"></div><button id="dialog-close">Close</button></dialog>
-<script type="module" src="./game/cabinet.js"></script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#111515">
+  <title>E8 Pinball — The Lost Arcade Collection</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./cabinet.css">
+</head>
+<body>
+  <svg class="symbol-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="mark" viewBox="0 0 71 40"><g fill="currentColor" transform="translate(8 0) skewX(-13)">
+        <path d="M0 0H25V8H8V16H22V23H8V32H25V40H0Z"/>
+        <path fill-rule="evenodd" d="M31 0H54L59 5V15L54 20L59 24V35L54 40H31L27 36V25L32 20L27 16V5ZM36 8V15H50V8ZM36 24V32H50V24Z"/>
+      </g></symbol>
+      <symbol id="grid" viewBox="0 0 20 20"><path d="M2 2h6v6H2zm10 0h6v6h-6zM2 12h6v6H2zm10 0h6v6h-6z" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+      <symbol id="trophy" viewBox="0 0 20 20"><path d="M6 3h8v5a4 4 0 0 1-8 0zm0 1H2v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 2v4m-4 1h8" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+      <symbol id="book" viewBox="0 0 20 20"><path d="M10 5Q6 2 2 4v12q4-2 8 1 4-3 8-1V4q-4-2-8 1Zm0 0v12" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+    </defs>
+  </svg>
+  <header class="topbar">
+    <div class="brand"><svg viewBox="0 0 71 40" aria-hidden="true"><use href="#mark"/></svg><span>PINBALL</span></div>
+    <span class="collection-name">The Lost Arcade Collection</span>
+    <nav aria-label="Cabinet menu">
+      <button id="machines" type="button"><svg aria-hidden="true"><use href="#grid"/></svg><span>Machines</span></button>
+      <button id="scores" type="button"><svg aria-hidden="true"><use href="#trophy"/></svg><span>High scores</span></button>
+      <button id="help" type="button"><svg aria-hidden="true"><use href="#book"/></svg><span>How to play</span></button>
+    </nav>
+  </header>
+  <main class="arcade-room">
+    <aside class="marquee">
+      <div class="title-block">
+        <div class="machine-index"><span class="dash"></span>TABLE 01 <span>/ 08</span></div>
+        <h1><small>THE</small>GEOMETRY<br>MACHINE</h1>
+      </div>
+      <div class="art-frame">
+        <svg class="plate-art" viewBox="0 0 264 180" role="img" aria-label="Original screenprint of an amber orbital globe over a wireframe landscape">
+          <defs>
+            <clipPath id="poster-disc"><circle cx="170" cy="56" r="59"/></clipPath>
+            <pattern id="etch" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 5L5 0" stroke="#999d82" stroke-width=".5"/></pattern>
+            <pattern id="print-grain" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".55" fill="#222b27" opacity=".3"/></pattern>
+            <path id="ridge" d="M-22 125 Q2 104 20 108 T57 93 Q71 78 92 99 T133 111 Q145 112 171 126 T215 110 Q242 80 278 98"/>
+          </defs>
+          <rect width="264" height="180" fill="#24332f"/><rect width="264" height="180" fill="url(#etch)" opacity=".42"/>
+          <circle cx="170" cy="56" r="61" fill="#0e1a1b"/><circle cx="170" cy="56" r="59" fill="#f0a260"/>
+          <g clip-path="url(#poster-disc)" fill="none" stroke="#965433" stroke-width=".8" transform="rotate(-16 170 56)">
+            <ellipse cx="170" cy="56" rx="52" ry="59"/><ellipse cx="170" cy="56" rx="40" ry="59"/><ellipse cx="170" cy="56" rx="23" ry="59"/><path d="M170 -5v123"/>
+            <ellipse cx="170" cy="15" rx="60" ry="12"/><ellipse cx="170" cy="34" rx="69" ry="14"/><ellipse cx="170" cy="55" rx="69" ry="14"/><ellipse cx="170" cy="77" rx="69" ry="14"/><ellipse cx="170" cy="97" rx="60" ry="12"/>
+          </g>
+          <g fill="none" stroke="#fbe6bd" transform="rotate(-28 165 64)"><ellipse cx="165" cy="64" rx="93" ry="15"/><ellipse cx="165" cy="65" rx="96" ry="16" stroke-width=".55"/></g>
+          <g fill="none" stroke="#d1b88e" stroke-width="1"><use href="#ridge"/><use href="#ridge" transform="translate(0 5)"/><use href="#ridge" transform="translate(-1 10)"/><use href="#ridge" transform="translate(-2 15)"/><use href="#ridge" transform="translate(-4 20)"/><use href="#ridge" transform="translate(-6 25)"/><use href="#ridge" transform="translate(-8 30)"/><use href="#ridge" transform="translate(-10 35)"/><use href="#ridge" transform="translate(-11 40)"/><use href="#ridge" transform="translate(-12 45)"/><use href="#ridge" transform="translate(-13 50)"/><use href="#ridge" transform="translate(-13 55)"/><use href="#ridge" transform="translate(-13 60)"/></g>
+          <rect width="264" height="180" fill="url(#print-grain)"/>
+          <g fill="#e4ceaa" font-family="monospace" font-size="6.5" letter-spacing="1.2"><text x="13" y="18">GOSSET 4₂₁</text><text x="13" y="166">240 ROOTS</text></g>
+          <g stroke="#decda6" fill="none"><path d="M13 23h21m-11-4v8m209 131h16m-8-8v16"/></g>
+        </svg>
+      </div>
+      <p class="tagline">Eight dimensions. One steel ball.<br>Infinite possibilities.</p>
+      <div class="play-actions">
+        <button id="start" class="primary" type="button"><span class="play-triangle" aria-hidden="true"></span><span id="primary-label">Start game</span></button>
+        <button id="pause" type="button">Pause</button>
+      </div>
+    </aside>
+    <section class="table-station" aria-label="Playfield">
+      <div class="metal-rim">
+        <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
+        <canvas id="playfield" width="720" height="988" role="img" aria-label="Geometry Machine pinball playfield"></canvas>
+      </div>
+      <div class="touch-panel" aria-label="Touch controls">
+        <button data-action="left" data-control="left" type="button">◀ Flip</button>
+        <button data-action="nudgeLeft" type="button" aria-label="Nudge left">↖</button>
+        <button data-action="plunger" data-control="launch" type="button">Launch</button>
+        <button data-action="nudgeRight" type="button" aria-label="Nudge right">↗</button>
+        <button data-action="right" data-control="right" type="button">Flip ▶</button>
+      </div>
+    </section>
+    <aside class="operator">
+      <div class="status-strip"><span class="status-lamp"></span><span id="status">Attract mode</span></div>
+      <section class="counter" aria-label="Scoreboard">
+        <span class="instrument-label">Player score</span><output id="score">0000000</output>
+        <div class="best-line"><span>High score</span><output id="best">0</output></div>
+      </section>
+      <div class="meters">
+        <div><span class="instrument-label">Ball</span><strong><span id="ball">1</span><small> / 3</small></strong></div>
+        <div><span class="instrument-label">Multiplier</span><strong id="multiplier">1×</strong></div>
+      </div>
+      <section class="bank"><div class="bank-title"><h2>Dimension bank</h2><span><b id="roots">0</b> / 240</span></div>
+        <div class="insert-row" aria-label="Dimension lamps"><i data-dimension="0">1</i><i data-dimension="1">2</i><i data-dimension="2">3</i><i data-dimension="3">4</i><i data-dimension="4">5</i><i data-dimension="5">6</i><i data-dimension="6">7</i><i data-dimension="7">8</i></div>
+      </section>
+      <div class="objective"><h2>Current objective</h2><p id="objective" aria-live="polite">Light all eight dimension targets.</p></div>
+      <section class="key-guide"><h2>Cabinet controls</h2><dl>
+        <div><dt>Flippers</dt><dd><kbd>A</kbd><kbd>D</kbd></dd></div>
+        <div><dt>Plunger</dt><dd><kbd>SPACE</kbd></dd></div>
+        <div><dt>Nudge</dt><dd><kbd>Z</kbd><kbd>X</kbd></dd></div>
+      </dl></section>
+      <div class="sound-panel"><div class="sound-switches"><button type="button" id="sound" aria-pressed="false">Sound</button><button type="button" id="music" aria-pressed="false">Music</button></div><label class="volume-control">Volume<input id="volume" aria-label="Volume" type="range" min="0" max="1" step=".05" value=".5"></label></div>
+    </aside>
+  </main>
+  <footer><span>QSOL–IMC</span><span class="footer-trace" aria-hidden="true"></span><span>THE LOST ARCADE COLLECTION <b> / </b> V0.1.0</span></footer>
+  <dialog id="overlay" aria-labelledby="dialog-title"><div class="dialog-head"><h2 id="dialog-title">Cabinet</h2><button id="dialog-close" aria-label="Close dialog" type="button">×</button></div><div id="dialog-body"></div></dialog>
+  <script type="module" src="./game/cabinet.js"></script>
+</body></html>
