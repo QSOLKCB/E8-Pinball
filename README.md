@@ -27,7 +27,11 @@ For local development, run `uv run --no-project python -m http.server 3000 --bin
 
 Touch controls sit below the table on small screens. Standard gamepads use the shoulder buttons for flippers and A for the plunger. See [controls](docs/CONTROLS.md).
 
-## Mechanical Precision candidate
+## Audio foundation candidate
+
+Select a named four-channel arrangement or classic Eightfold in the cabinet soundtrack menu. Effects and music have independent switches. Mechanical cues follow the actual event ledger. The rest of the cabinet uses the accepted Mechanical Precision table. [Tracker and instruments](docs/TRACKER.md) · [Foundation audit](docs/AUDIO_AUDIT.md)
+
+## Mechanical Precision
 
 Aim at the brass **Weyl Ascent** just above the right flipper. A strong shot climbs to the crest, scores 1,000 points and rides the **Gosset Return** to the left inlane. A weak shot rolls back. After a return, shoot the opposite bank or orbit within six seconds for a Symmetry Circuit. The cabinet then names the next target for a Precision Bonus. [Ramp mechanics and awards](docs/RAMP_MECHANICS.md)
 

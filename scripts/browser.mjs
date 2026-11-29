@@ -338,6 +338,9 @@ async function liveBenchmark(durationMs=15000) {
   await evaluate(`new Promise(resolve=>{
     const wait=()=>document.body?.dataset.mode==='attract'?resolve():setTimeout(wait,20); wait();
   })`);
+  await evaluate(`for(const id of ['sound','music']) {
+    const b=document.getElementById(id);if(b.getAttribute('aria-pressed')==='false')b.click();
+  }`);
   await key('Space','keyDown');
   await new Promise(resolve=>setTimeout(resolve,220));
   await key('Space','keyUp');

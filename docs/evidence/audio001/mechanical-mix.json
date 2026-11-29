@@ -1,0 +1,58 @@
+{
+  "runtime": "v22.18.0",
+  "gains": {
+    "music": 0.16,
+    "mechanical": 0.24,
+    "score": 0.1,
+    "cabinet": 0.16,
+    "rolling": 1
+  },
+  "master": 1,
+  "sourceRate": 48000,
+  "domain": "Canonical arithmetic using the live presets and bus gains. Native resampling and speakers excluded.",
+  "levels": {
+    "copperFirstPhrase": {
+      "peak": 0.054877929389476776,
+      "rms": 0.014119814919446243,
+      "peakDbFS": -25.212045668944892,
+      "rmsDbFS": -37.00341991836136,
+      "clipped": 0
+    },
+    "flip": {
+      "peak": 0.025100097060203552,
+      "rms": 0.0030882436472954456,
+      "peakDbFS": -32.0064919826268,
+      "rmsDbFS": -50.205768865549196,
+      "clipped": 0
+    },
+    "rail": {
+      "peak": 0.041081544011831284,
+      "rms": 0.0056230112023354754,
+      "peakDbFS": -27.727064844232746,
+      "rmsDbFS": -45.000621025498816,
+      "clipped": 0
+    },
+    "bumper": {
+      "peak": 0.02036132849752903,
+      "rms": 0.0034908120225707333,
+      "peakDbFS": -33.82387778768446,
+      "rmsDbFS": -49.141470739318095,
+      "clipped": 0
+    },
+    "wire-entry": {
+      "peak": 0.04648681730031967,
+      "rms": 0.006095898520670571,
+      "peakDbFS": -26.6534037316295,
+      "rmsDbFS": -44.299245427462395,
+      "clipped": 0
+    }
+  },
+  "workload": "Copper pattern 0, 24 synchronous full-strength wire entry impacts panned left and continuous chrome rolling at speed 16",
+  "summed": {
+    "peak": 0.9799610376358032,
+    "rms": 0.07126169644160907,
+    "peakDbFS": -0.17582382239811736,
+    "rmsDbFS": -22.94287686269751,
+    "clipped": 0
+  }
+}

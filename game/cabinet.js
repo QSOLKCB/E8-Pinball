@@ -6,6 +6,8 @@ import {createLabPanel} from './lab.js';
 import {verifyRecording} from './verify-recording.js';
 import {createRenderer} from './render.js';
 import {createInput} from './input.js';
+import {loadListening, saveListening} from './listening.js';
+import {TRACKS} from './tracker.js';
 import {createAudio} from './audio.js';
 import {loadScores, addScore} from './persistence.js';
 
@@ -30,8 +32,13 @@ let scores = loadScores();
 let completed = null;
 let previousFrame;
 let cancelNext = false;
-let music = true;
-let effects = true;
+const arrangements = [['classic','Eightfold · Classic'],...TRACKS.map(track => [track.id,track.title])];
+for (const [id,title] of arrangements) $('soundtrack').add(new Option(title,id));
+const listening = loadListening(arrangements.map(([id]) => id));
+$('soundtrack').value = listening.track;
+$('volume').value = String(listening.volume);
+audio.setSoundtrack(listening.track);
+audio.prepare();
 let lastNotice = '';
 let noticeUntil = 0;
 const dimLamps = [...document.querySelectorAll('[data-dimension]')];
@@ -60,14 +67,15 @@ function sync() {
   $('pause').disabled = mode === 'attract' || mode === 'ended';
   text('pause', mode === 'paused' ? 'Resume' : 'Pause');
   $('pause').setAttribute('aria-label', mode === 'paused' ? 'Resume game' : 'Pause game');
-  $('sound').setAttribute('aria-pressed', String(effects));
-  $('music').setAttribute('aria-pressed', String(music));
+  $('sound').setAttribute('aria-pressed', String(listening.effects));
+  $('music').setAttribute('aria-pressed', String(listening.music));
   for (const lamp of dimLamps) lamp.classList.toggle('lit', Boolean(s.litMask & (1 << Number(lamp.dataset.dimension))));
 }
 
 function start() {
   if (dialog.open) return;
   if (mode === 'active' || mode === 'paused') { togglePause(); return; }
+  audio.reset();
   recorder = createRecorder(1);
   noticeUntil = 0;
   cancelNext = false;
@@ -186,16 +194,32 @@ $('scores').onclick = () => {
   };
   show('Local high scores',scoreList(),label,result);
 };
-$('sound').onclick = () => { effects = !effects; audio.setEffects(effects); audio.activate(); sync(); };
-$('music').onclick = () => { music = !music; audio.setMusic(music); audio.activate(); sync(); };
-for (const button of [$('sound'),$('music')]) {
-  button.addEventListener('click',e => { if (e.detail && mode === 'active') focusTable(); });
+for (const [id,setting] of [['sound','effects'],['music','music']]) {
+  $(id).onclick = e => {
+    listening[setting] = !listening[setting];
+    if (setting === 'music') audio.setMusic(listening.music);
+    else audio.setEffects(listening.effects);
+    saveListening(listening);
+    if (mode === 'active') audio.activate();
+    sync();
+    if (e.detail && mode === 'active') focusTable();
+  };
 }
-if ($('volume')) $('volume').onpointerup = () => { if (mode === 'active') focusTable(); };
-if ($('volume')) $('volume').oninput = e => audio.setVolume(Number(e.target.value));
-audio.setEffects(effects);
-audio.setMusic(music);
-if ($('volume')) audio.setVolume(Number($('volume').value));
+$('volume').onpointerup = () => { if (mode === 'active') focusTable(); };
+$('volume').oninput = e => {
+  listening.volume = Number(e.target.value);
+  audio.setVolume(listening.volume);
+  saveListening(listening);
+};
+$('soundtrack').onchange = e => {
+  listening.track = e.target.value;
+  audio.setSoundtrack(listening.track);
+  saveListening(listening);
+  if (mode === 'active') focusTable();
+};
+audio.setEffects(listening.effects);
+audio.setMusic(listening.music);
+audio.setVolume(listening.volume);
 const notices = {skill:'Skill shot!', symmetry:'Symmetry combination', sequence:'Dimension sequence',
   bank:'Dimension bank complete', jackpot:'Gosset jackpot!', save:'Ball saved · launch again', tilt:'Tilt',
   'ramp-entry':'Weyl Ascent',ascent:'Crest reached!','wire-entry':'Gosset Return',
@@ -206,7 +230,7 @@ function tick() {
   cancelNext = false;
   recorder.step(mask);
   const s = recorder.state;
-  audio.update(s);
+  audio.update(s,{highScore:s.phase === 'over' && s.score > (scores[0] || 0)});
   for (const event of s.events) {
     if (event.type === 'bonus' && event.points) {
       lastNotice = 'Ball bonus +' + format(event.points);
@@ -248,5 +272,9 @@ function frame(now) {
   renderer.draw(animateDemo ? demo : recorder.state,{attract:mode === 'attract',reducedMotion:motion.matches,now});
   requestAnimationFrame(frame);
 }
+window.addEventListener('pagehide',event => {
+  if (event.persisted) audio.suspend();
+  else audio.dispose();
+});
 sync();
 requestAnimationFrame(frame);

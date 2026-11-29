@@ -1,0 +1,53 @@
+{
+  "runtime": "v22.18.0",
+  "cpu": "AMD Ryzen 9 5950X 16-Core Processor",
+  "mode": "lifecycle",
+  "trials": 1000,
+  "seedRange": [
+    1,
+    1000
+  ],
+  "failures": 0,
+  "elapsedMs": 1110.918751,
+  "events": 108075,
+  "stolen": 14053,
+  "dropped": 9991,
+  "maxVoices": 24,
+  "heapAfterGCEvery100": [
+    6566664,
+    7397264,
+    7251512,
+    7999792,
+    8781040,
+    9595296,
+    10408352,
+    11183024,
+    12024400,
+    12843648
+  ],
+  "device": "Instrumented Web Audio fixture, 48 kHz sample clock",
+  "maxQueue": 24,
+  "maxMusicSources": 1,
+  "maxRolling": 1,
+  "maxBuffers": 18,
+  "allocations": 291531,
+  "closed": 942,
+  "refused": 58,
+  "late": 314,
+  "maxStarts": 136,
+  "schedulingWithEvents": {
+    "count": 28289,
+    "medianMs": 0.003499999999917236,
+    "p95Ms": 0.024581000000011954
+  },
+  "updateWithoutEvents": {
+    "count": 15711,
+    "medianMs": 0.0011799999999766442,
+    "p95Ms": 0.07827999999994972
+  },
+  "contextActivation": {
+    "count": 1000,
+    "medianMs": 0.01247000000000753,
+    "p95Ms": 0.026449999999954343
+  }
+}
