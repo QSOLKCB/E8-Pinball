@@ -1,0 +1,326 @@
+{
+  "browser": "Chrome/158.0.8127.36",
+  "mode": "headless",
+  "accepted": {
+    "schemaVersion": 2,
+    "gameVersion": "0.2.0",
+    "tableId": "geometry-machine",
+    "tableRevision": 3,
+    "simulation": {
+      "physicsVersion": "mechanical-precision-route-1",
+      "hz": 120,
+      "substeps": 3,
+      "maxImpacts": 3,
+      "railSolver": "swept-capsule-v1"
+    },
+    "seed": 33,
+    "inputs": [
+      [
+        0,
+        4
+      ],
+      [
+        20,
+        0
+      ],
+      [
+        909,
+        4
+      ],
+      [
+        929,
+        0
+      ],
+      [
+        1818,
+        4
+      ],
+      [
+        1838,
+        0
+      ]
+    ],
+    "ticks": 2727,
+    "finalScore": 22450,
+    "finalDigest": "a974c90d"
+  },
+  "liveReference": {
+    "schemaVersion": 2,
+    "gameVersion": "0.3.0",
+    "tableId": "geometry-machine",
+    "tableRevision": 3,
+    "simulation": {
+      "physicsVersion": "mechanical-precision-route-1",
+      "hz": 120,
+      "substeps": 3,
+      "maxImpacts": 3,
+      "railSolver": "swept-capsule-v1"
+    },
+    "seed": 1,
+    "inputs": [
+      [
+        0,
+        4
+      ],
+      [
+        20,
+        0
+      ],
+      [
+        22,
+        32
+      ],
+      [
+        23,
+        0
+      ],
+      [
+        912,
+        4
+      ],
+      [
+        932,
+        0
+      ],
+      [
+        1824,
+        4
+      ],
+      [
+        1844,
+        0
+      ]
+    ],
+    "ticks": 2733,
+    "finalScore": 22450,
+    "finalDigest": "dfa6be53"
+  },
+  "cases": [
+    {
+      "id": "silence",
+      "settings": {
+        "music": false,
+        "effects": false,
+        "track": "copper",
+        "copper": false,
+        "volume": 0.5
+      },
+      "balls": [
+        "1",
+        "2",
+        "3"
+      ],
+      "transitions": 1,
+      "deviceFailures": 0,
+      "starts": 0,
+      "lampDraws": 0,
+      "score": 22450,
+      "summary": "Game over",
+      "reduced": false,
+      "liveDigest": "dfa6be53",
+      "acceptedDigest": "a974c90d",
+      "acceptedInputChanges": 6
+    },
+    {
+      "id": "mechanics",
+      "settings": {
+        "music": false,
+        "effects": true,
+        "track": "copper",
+        "copper": false,
+        "volume": 0.5
+      },
+      "balls": [
+        "1",
+        "2",
+        "3"
+      ],
+      "transitions": 1,
+      "deviceFailures": 0,
+      "starts": 158,
+      "lampDraws": 0,
+      "score": 22450,
+      "summary": "Game over",
+      "reduced": false,
+      "liveDigest": "dfa6be53",
+      "acceptedDigest": "a974c90d",
+      "acceptedInputChanges": 6
+    },
+    {
+      "id": "classic",
+      "settings": {
+        "music": true,
+        "effects": true,
+        "track": "classic",
+        "copper": false,
+        "volume": 0.5
+      },
+      "balls": [
+        "1",
+        "2",
+        "3"
+      ],
+      "transitions": 1,
+      "deviceFailures": 0,
+      "starts": 383,
+      "lampDraws": 0,
+      "score": 22450,
+      "summary": "Game over",
+      "reduced": false,
+      "liveDigest": "dfa6be53",
+      "acceptedDigest": "a974c90d",
+      "acceptedInputChanges": 6
+    },
+    {
+      "id": "expanded",
+      "settings": {
+        "music": true,
+        "effects": true,
+        "track": "steel",
+        "copper": false,
+        "volume": 0.5
+      },
+      "balls": [
+        "1",
+        "2",
+        "3"
+      ],
+      "transitions": 1,
+      "deviceFailures": 0,
+      "starts": 383,
+      "lampDraws": 0,
+      "score": 22450,
+      "summary": "Game over",
+      "reduced": false,
+      "liveDigest": "dfa6be53",
+      "acceptedDigest": "a974c90d",
+      "acceptedInputChanges": 6
+    },
+    {
+      "id": "adaptive",
+      "settings": {
+        "music": true,
+        "effects": true,
+        "track": "adaptive",
+        "copper": false,
+        "volume": 0.5
+      },
+      "balls": [
+        "1",
+        "2",
+        "3"
+      ],
+      "transitions": 1,
+      "deviceFailures": 0,
+      "starts": 308,
+      "lampDraws": 0,
+      "score": 22450,
+      "summary": "Game over",
+      "reduced": false,
+      "liveDigest": "dfa6be53",
+      "acceptedDigest": "a974c90d",
+      "acceptedInputChanges": 6
+    },
+    {
+      "id": "copper",
+      "settings": {
+        "music": true,
+        "effects": true,
+        "track": "copper",
+        "copper": true,
+        "volume": 0.5
+      },
+      "balls": [
+        "1",
+        "2",
+        "3"
+      ],
+      "transitions": 1,
+      "deviceFailures": 0,
+      "starts": 383,
+      "lampDraws": 173,
+      "score": 22450,
+      "summary": "Game over",
+      "reduced": false,
+      "liveDigest": "dfa6be53",
+      "acceptedDigest": "a974c90d",
+      "acceptedInputChanges": 6
+    },
+    {
+      "id": "device-failure",
+      "settings": {
+        "music": true,
+        "effects": true,
+        "track": "copper",
+        "copper": false,
+        "volume": 0.5
+      },
+      "balls": [
+        "1",
+        "2",
+        "3"
+      ],
+      "transitions": 1,
+      "deviceFailures": 6,
+      "starts": 0,
+      "lampDraws": 0,
+      "score": 22450,
+      "summary": "Game over",
+      "reduced": false,
+      "liveDigest": "dfa6be53",
+      "acceptedDigest": "a974c90d",
+      "acceptedInputChanges": 6
+    },
+    {
+      "id": "pause-resume",
+      "settings": {
+        "music": true,
+        "effects": true,
+        "track": "copper",
+        "copper": true,
+        "volume": 0.5
+      },
+      "balls": [
+        "1",
+        "2",
+        "3"
+      ],
+      "transitions": 12,
+      "deviceFailures": 0,
+      "starts": 383,
+      "lampDraws": 0,
+      "score": 22450,
+      "summary": "Game over",
+      "reduced": true,
+      "liveDigest": "dfa6be53",
+      "acceptedDigest": "a974c90d",
+      "acceptedInputChanges": 6
+    },
+    {
+      "id": "foundry-before-play",
+      "settings": {
+        "music": true,
+        "effects": true,
+        "track": "copper",
+        "copper": false,
+        "volume": 0.5
+      },
+      "balls": [
+        "1",
+        "2",
+        "3"
+      ],
+      "transitions": 1,
+      "deviceFailures": 0,
+      "starts": 384,
+      "lampDraws": 0,
+      "score": 22450,
+      "summary": "Game over",
+      "reduced": false,
+      "foundryContextAfterClose": "closed",
+      "liveDigest": "dfa6be53",
+      "acceptedDigest": "a974c90d",
+      "acceptedInputChanges": 6
+    }
+  ]
+}

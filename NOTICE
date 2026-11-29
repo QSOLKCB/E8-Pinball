@@ -16,4 +16,6 @@ game/legacy/v010 at E8-Pinball commit d27d88ff054b9ae8f2a7465236887e125cfdd2da.
 The same Games2 derivation and notices apply to this snapshot.
 
 Copper, Paula & Steel adds original QSOL-IMC compositions, procedural
-instrument definitions and electromechanical synthesis under Apache-2.0.
+instrument definitions, electromechanical synthesis, Sound Foundry and
+scanline artwork, licensed under Apache-2.0. The scanline interpreter
+is the unmodified VANILLAJS modules/copper/index.js from the existing pin.

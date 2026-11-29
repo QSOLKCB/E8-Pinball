@@ -7,6 +7,8 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
+import os from 'node:os';
+import {exerciseFoundry} from './foundry-browser.mjs';
 
 const root = new URL('../',import.meta.url);
 const server = createServer(async (req,res) => {
@@ -14,6 +16,7 @@ const server = createServer(async (req,res) => {
     const url = new URL(req.url,'http://localhost');
     if (!url.pathname.startsWith('/E8-Pinball/')) throw Error();
     const rel = url.pathname.slice(12) || 'index.html';
+    if (rel === 'bench.html') {res.setHeader('Content-Type','text/html');res.end('<!doctype html><body></body>');return;}
     if (!/^(index\.html|cabinet\.css|(?:game|vendor)\/[\w./-]+\.js)$/.test(rel)) throw Error();
     const data = await readFile(new URL(rel,root));
     res.setHeader('Content-Type',rel.endsWith('.js')?'text/javascript':rel.endsWith('.css')?'text/css':'text/html');
@@ -188,6 +191,9 @@ async function run(url,offline) {
   assert.equal(await evaluate('document.querySelectorAll("#dialog-body li").length'),8);
   await evaluate('document.getElementById("dialog-close").click();document.activeElement.blur()');
   const lab=await exerciseLab(offline);
+  const cabinetModule=offline?'e8/game/cabinet.js':'./game/cabinet.js';
+  await evaluate(`import(${JSON.stringify(cabinetModule)}).then(m=>{window.readAudio=m.cabinetAudioStatus})`);
+  assert.equal(await evaluate("document.querySelector('#soundtrack').options.length"),8);
   // A trusted first gameplay gesture starts and charges, then pausing cancels it.
   await key('Space','keyDown');await evaluate('drive(12)');
   assert.equal(await evaluate('document.body.dataset.mode'),'active');
@@ -204,7 +210,10 @@ async function run(url,offline) {
   const liveAudio=await evaluate('audioProof()');
   assert.equal(liveAudio.state,'running');
   assert(liveAudio.rms>0,'No audio signal after launch');
-  await evaluate('document.getElementById("sound").click();document.getElementById("music").click()');
+  await evaluate('document.getElementById("music").click()');
+  assert.equal(await evaluate('readAudio().musicSources'),0);
+  assert.equal(await evaluate('readAudio().rolling'),1);
+  await evaluate('document.getElementById("sound").click()');
   await new Promise(r=>setTimeout(r,300));
   assert.equal(await evaluate('audioProof().rms'),0);
   await key('ShiftLeft','keyDown');await key('ShiftRight','keyDown');await evaluate('drive(3);window.dispatchEvent(new Event("blur"))');
@@ -212,6 +221,8 @@ async function run(url,offline) {
   await evaluate('window.dispatchEvent(new Event("focus"))');
   await key('ShiftLeft','keyUp');await key('ShiftRight','keyUp');
   await key('KeyP','keyDown');await key('KeyP','keyUp');
+  await evaluate(`document.getElementById('sound').click();document.getElementById('music').click();
+    const select=document.getElementById('soundtrack');select.value='adaptive';select.dispatchEvent(new Event('change'));`);
   const result=await evaluate(`(()=>{
     const seen=new Set();
     let frames=0;
@@ -232,6 +243,10 @@ async function run(url,offline) {
   const replayScore=await evaluate(`(async()=>{const {playReplay}=await import(${JSON.stringify(replayModule)});return playReplay(${JSON.stringify(receipt)}).score})()`);
   assert.equal(replayScore,result.score);
   result.digest=receipt.finalDigest;
+  assert.equal(receipt.gameVersion,'0.3.0');
+  const closing=await evaluate('readAudio()');
+  assert.equal(closing.track,'high');
+  result.gameOverTrack=closing.track;
 
   await evaluate('document.getElementById("dialog-close").click();document.getElementById("start").click();drive(1)');
   assert.equal(await evaluate('document.body.dataset.phase'),'shooter');
@@ -252,25 +267,36 @@ async function run(url,offline) {
   })`);
   assert.match(legacyResult,/Verified.*15,625.*70310ac2/);
   await evaluate("document.getElementById('dialog-close').click()");
+  await evaluate(`import(${JSON.stringify(cabinetModule)}).then(m=>{window.readAudio=m.cabinetAudioStatus})`);
+  assert.equal(await evaluate("document.querySelector('#soundtrack').value"),'adaptive');
   // Reconstruct the recorded four-tick launch and right-flipper pulse through cabinet keys.
-  await evaluate(`document.getElementById('start').click();drive(1);
-    tapKey('Space',true); drive(2); tapKey('Space',false); drive(183);
-    tapKey('ShiftRight',true); drive(8)`);
+  await evaluate("document.activeElement.blur()");
+  await key('Enter','keyDown');await key('Enter','keyUp');
+  await evaluate(`(async()=>{
+    for(let i=0;i<120 && readAudio().device!=='running';i++)await new Promise(nativeFrame);
+    if(readAudio().device!=='running') throw Error('Route audition requires running device');
+    window.timedDrive=async n=>{for(let i=0;i<n;i++){await new Promise(nativeFrame);drive(1);}};
+    drive(1);tapKey('Space',true); await timedDrive(2); tapKey('Space',false); await timedDrive(183);
+    tapKey('ShiftRight',true); await timedDrive(8);
+  })()`);
   const layer=()=>evaluate('document.body.dataset.layer');
   assert.equal(await layer(),'ramp');
-  await evaluate("drive(1);tapKey('ShiftRight',false);drive(9)");
+  await evaluate("(async()=>{await timedDrive(1);tapKey('ShiftRight',false);await timedDrive(9)})()");
   assert.equal(await layer(),'wire');
   assert.equal(await evaluate("document.getElementById('route-count').textContent"),'1 / 0');
   if(process.env.ROUTE_SCREENSHOT && !offline) {
     const png=await call('Page.captureScreenshot',{format:'png'});
     await writeFile(process.env.ROUTE_SCREENSHOT,Buffer.from(png.data,'base64'));
   }
-  await evaluate('drive(20)');
+  await evaluate('timedDrive(20)');
   assert.equal(await layer(),'field');
   assert.equal(await evaluate("document.getElementById('route-count').textContent"),'1 / 1');
   const routeScore=await evaluate("Number(document.getElementById('score').textContent)");
   assert.equal(routeScore,1825);
+  const routeAudio=await evaluate('readAudio()');
+  for(const id of ['ramp-entry','wire-entry','wire-exit']) assert(routeAudio.cueCounts[id]>0,'Missing route cue '+id+' '+JSON.stringify(routeAudio));
   await call('Page.reload');await ready();
+  const foundry=await exerciseFoundry({evaluate,call,downloadJson,temp,screenshot:!offline && process.env.FOUNDRY_SCREENSHOT});
   if(!offline) {
     await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
     await call('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
@@ -297,16 +323,17 @@ async function run(url,offline) {
     await call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
     assert.equal(await evaluate("document.querySelectorAll('[data-action].held').length"),0);
     assert.equal(await evaluate('matchMedia("(prefers-reduced-motion: reduce)").matches'),true);
+    assert.equal(await evaluate("document.getElementById('pattern-position').value"),'Standby');
   }
   err();
   await rpc('Target.closeTarget',{targetId});
-  return {...result,lab,routeScore,legacyResult,resourceCount:reads.length,sampleRate:liveAudio.sampleRate,liveRms:liveAudio.rms,mutedRms:0};
+  return {...result,lab,foundry,routeAudio,routeScore,legacyResult,resourceCount:reads.length,sampleRate:liveAudio.sampleRate,liveRms:liveAudio.rms,mutedRms:0};
 }
 
 // Measure diagnostic draw submission on one production-state trace. Exclude prediction,
 // model advancement and DOM controls from this number.
 async function overlayBenchmark() {
-  const {targetId}=await rpc('Target.createTarget',{url:hosted});
+  const {targetId}=await rpc('Target.createTarget',{url:hosted+'bench.html'});
   session=(await rpc('Target.attachToTarget',{targetId,flatten:true})).sessionId;
   const result=await evaluate(`(async()=>{
     const {createExperiment,stepExperiment,predictExperiment}=await import('./game/lab-model.js');
@@ -329,6 +356,27 @@ async function overlayBenchmark() {
   return result;
 }
 
+async function copperBenchmark() {
+  const {targetId}=await rpc('Target.createTarget',{url:hosted+'bench.html'});
+  session=(await rpc('Target.attachToTarget',{targetId,flatten:true})).sessionId;
+  const result=await evaluate(`(async()=>{
+    const {createCopperPanel}=await import('./game/copper-panel.js');
+    const canvas=document.createElement('canvas');canvas.width=120;canvas.height=25;
+    document.body.append(canvas);
+    const panel=createCopperPanel(canvas), times=[];
+    let row=0;
+    const position=()=>({channels:[row%64,52,25,14],pattern:Math.floor(row/16)%4});
+    for(let trial=0;trial<25;trial++){
+      const start=performance.now();
+      for(let i=0;i<100;i++){row++;panel.event('rail');panel.update(row*125,true,position);}
+      if(trial>=5)times.push((performance.now()-start)/100);
+    }
+    times.sort((a,b)=>a-b);
+    return {size:[120,25],draws:2000,batchMedianMs:times[10],batchP95Ms:times[18]};
+  })()`);
+  await rpc('Target.closeTarget',{targetId});
+  return result;
+}
 async function liveBenchmark(durationMs=15000) {
   const {targetId}=await rpc('Target.createTarget',{url:'about:blank'});
   session=(await rpc('Target.attachToTarget',{targetId,flatten:true})).sessionId;
@@ -338,19 +386,25 @@ async function liveBenchmark(durationMs=15000) {
   await evaluate(`new Promise(resolve=>{
     const wait=()=>document.body?.dataset.mode==='attract'?resolve():setTimeout(wait,20); wait();
   })`);
-  await evaluate(`for(const id of ['sound','music']) {
-    const b=document.getElementById(id);if(b.getAttribute('aria-pressed')==='false')b.click();
-  }`);
+  await evaluate(`(()=>{const menu=document.getElementById('soundtrack');menu.value='adaptive';
+    menu.dispatchEvent(new Event('change'));for(const id of ['sound','music']) {
+      const b=document.getElementById(id);if(b.getAttribute('aria-pressed')==='false')b.click();
+    }
+    if(!document.getElementById('copper-enabled').checked)document.getElementById('copper-enabled').click();
+  })()`);
   await key('Space','keyDown');
   await new Promise(resolve=>setTimeout(resolve,220));
   await key('Space','keyUp');
   const sample=await evaluate(`(async()=>{
     const intervals=[];let last=await new Promise(r=>requestAnimationFrame(r));
+    const {cabinetAudioStatus}=await import('./game/cabinet.js');
+    const tracks=new Set();
     const start=last;let chargeFrames=0,liveFrames=0,completedGames=0,previousScore=0;
     const send=(code,pressed)=>window.dispatchEvent(new KeyboardEvent(pressed?'keydown':'keyup',{code,bubbles:true,cancelable:true}));
     while(last-start<${durationMs}) {
       const now=await new Promise(r=>requestAnimationFrame(r));
       intervals.push(now-last);last=now;
+      if(intervals.length%6===0) tracks.add(cabinetAudioStatus().track);
       if(document.body.dataset.mode==='ended'){
         completedGames++;previousScore+=Number(document.querySelector('#score').textContent);
         document.querySelector('#dialog-close').click();document.querySelector('#start').click();
@@ -368,17 +422,19 @@ async function liveBenchmark(durationMs=15000) {
     }
     intervals.sort((a,b)=>a-b);
     const percentile=p=>intervals[Math.floor(p*intervals.length)];
-    return {elapsedMs:last-start,frames:intervals.length,liveFrames,completedGames,previousScore,
+    return {tracks:[...tracks],audio:cabinetAudioStatus(),reactiveLamps:document.getElementById('copper-enabled').checked,elapsedMs:last-start,frames:intervals.length,liveFrames,completedGames,previousScore,
       rafP50Ms:percentile(.5),rafP99Ms:percentile(.99),meanFps:intervals.length*1000/(last-start),
       rafP95Ms:percentile(.95),maxIntervalMs:intervals.at(-1),
       finalPhase:document.body.dataset.phase,score:Number(document.querySelector('#score').textContent)};
   })()`);
   assert(sample.score+sample.previousScore>0 && sample.liveFrames>0);
+  assert(sample.audio.maxVoices>0 && sample.audio.maxVoices<=24 && sample.audio.maxMusicSources<=2);
+  if(durationMs===120000) assert(sample.tracks.filter(Boolean).length>=2,'Expected adaptive progression during sustained game');
   await rpc('Target.closeTarget',{targetId});
   return sample;
 }
 async function benchmark() {
-  const {targetId}=await rpc('Target.createTarget',{url:hosted});
+  const {targetId}=await rpc('Target.createTarget',{url:hosted+'bench.html'});
   session=(await rpc('Target.attachToTarget',{targetId,flatten:true})).sessionId;
   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
   return await evaluate(`(async()=>{
@@ -406,27 +462,50 @@ async function benchmark() {
       drawP95Ms:pct(times,.95),rafP95Ms:pct(cadence,.95), meanFps:1000*cadence.length/cadence.reduce((a,b)=>a+b)};
   })()`);
 }
+async function runMatrix(browser,mode) {
+  const {replayMatrix}=await import('./audio-replay-browser.mjs');
+  async function open(prelude,reduced) {
+    const {targetId}=await rpc('Target.createTarget',{url:'about:blank'});
+    session=(await rpc('Target.attachToTarget',{targetId,flatten:true})).sessionId;
+    await rpc('Browser.setDownloadBehavior',{behavior:'allow',downloadPath:temp});
+    await call('Page.enable');await call('Runtime.enable');
+    await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+    await call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:reduced?'reduce':'no-preference'}]});
+    await call('Page.addScriptToEvaluateOnNewDocument',{source:harness+'\n'+prelude});
+    await call('Page.navigate',{url:hosted});await ready();
+    return targetId;
+  }
+  const result=await replayMatrix({open,close:targetId=>rpc('Target.closeTarget',{targetId}),evaluate,call,downloadJson});
+  await writeFile(process.env.E8_REPLAY_MATRIX,JSON.stringify({browser,mode,...result},null,2)+'\n');
+  console.log('Replay matrix',result.cases.length,'configurations',result.liveReference.finalDigest,result.accepted.finalDigest);
+}
 try {
   const browser=(await rpc('Browser.getVersion')).product, mode=process.env.HEADED?'headed':'headless';
   console.log('Browser',browser,mode);
   const gpu=(await rpc('SystemInfo.getInfo')).gpu;
   console.log('Graphics',gpu.auxAttributes?.glRenderer,gpu.featureStatus?.gpu_compositing);
-  const web=await run(hosted,false);
-  console.log('Hosted',web);
-  const standalone=join(temp,'cabinet.html');
-  await copyFile(new URL('dist/e8-pinball.html',root),standalone);
-  const file=await run(pathToFileURL(standalone).href,true);
-  console.log('Offline file',file);
-  assert.equal(web.digest,file.digest);
-  const render=await benchmark();
-  console.log('Rendering',render);
-  const overlay=await overlayBenchmark();
-  console.log('Diagnostic overlay',overlay);
-  const liveGame=await liveBenchmark();
-  console.log('Live cabinet',liveGame);
-  const sustained=process.env.E8_LONG_RUN ? await liveBenchmark(120000) : undefined;
-  if(sustained) console.log('Sustained cabinet',sustained);
-  if(process.env.E8_EVIDENCE) await writeFile(process.env.E8_EVIDENCE,JSON.stringify({browser,mode,renderer:gpu.auxAttributes?.glRenderer,compositing:gpu.featureStatus?.gpu_compositing,hosted:web,offline:file,render,overlay,liveGame,sustained},null,2)+'\n');
+  const hardware={cpu:os.cpus()[0].model,os:os.version(),kernel:os.release(),node:process.version,
+    viewport:[1440,900],scale:1,devices:gpu.devices};
+  if (process.env.E8_REPLAY_MATRIX) await runMatrix(browser,mode);
+  else {
+    const web=await run(hosted,false);
+    console.log('Hosted',web);
+    const standalone=join(temp,'cabinet.html');
+    await copyFile(new URL('dist/e8-pinball.html',root),standalone);
+    const file=await run(pathToFileURL(standalone).href,true);
+    console.log('Offline file',file);
+    assert.equal(web.digest,file.digest);
+    const render=await benchmark();
+    console.log('Rendering',render);
+    const overlay=await overlayBenchmark();
+    console.log('Diagnostic overlay',overlay);
+    const copper=await copperBenchmark();
+    const liveGame=await liveBenchmark();
+    console.log('Live cabinet',liveGame);
+    const sustained=process.env.E8_LONG_RUN ? await liveBenchmark(120000) : undefined;
+    if(sustained) console.log('Sustained cabinet',sustained);
+    if(process.env.E8_EVIDENCE) await writeFile(process.env.E8_EVIDENCE,JSON.stringify({browser,mode,hardware,renderer:gpu.auxAttributes?.glRenderer,compositing:gpu.featureStatus?.gpu_compositing,hosted:web,offline:file,render,overlay,copper,liveGame,sustained},null,2)+'\n');
+  }
   assert.deepEqual(errors,[]);
 } finally {
   chrome.kill();

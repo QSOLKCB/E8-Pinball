@@ -32,3 +32,7 @@ jobs:
           sha256sum dist/e8-pinball.html > "$RUNNER_TEMP/e8.sha256"
           node scripts/offline.mjs
           sha256sum --check "$RUNNER_TEMP/e8.sha256"
+      - name: Verify hosted and disconnected Chrome, then compare gameplay receipts
+        run: |
+          node scripts/browser.mjs
+          E8_REPLAY_MATRIX="$RUNNER_TEMP/audio-replay-matrix.json" node scripts/browser.mjs

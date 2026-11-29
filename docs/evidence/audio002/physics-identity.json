@@ -1,0 +1,22 @@
+{
+  "legacyTag": "d27d88ff054b9ae8f2a7465236887e125cfdd2da",
+  "mechanicalTag": "667ed9b9f6d8d5bf35a8593c8867c68154c33041",
+  "filesVerifiedByteEqual": {
+    "game/legacy/v010/e8.js": "a9c1d66918ca84f9dd1f898aed252795422966a6d94eac1ab796d9a04289e40d",
+    "game/legacy/v010/game.js": "e708d36e9e1541c6c786c73d55516dc319dfd8009aecbaa997acbe875148dee1",
+    "game/legacy/v010/physics.js": "182046c618ad2f874828db777f538b927a79d7a740222e41ec380dd901a23a0c",
+    "game/legacy/v010/replay.js": "24bd91835bd99f0ced2454335da3c30e1693581ceca507b62162e0d54936908e",
+    "game/legacy/v010/rules.js": "89ceeb8d9c07d8d579b777a8e5c7c87802b91d403c2bb4bca17b5882fd892611",
+    "game/legacy/v010/table.js": "6b05ea08aa874b46e4fdfba2d5ed014d599d7f48abbbdf5036760c30062f9548",
+    "game/core/e8.js": "a9c1d66918ca84f9dd1f898aed252795422966a6d94eac1ab796d9a04289e40d",
+    "game/core/game.js": "a3e17e8f4668f224d4e4fedcf424f8c3251d7589b1d293709b21dfc42230d3e7",
+    "game/core/mechanics-shots.js": "2377fb07c7a74ab4c944d9901c0bc37f0d42058e7cf27568b0588270aa914037",
+    "game/core/mechanics.js": "63f4ffa3462611c86ee21e7595fea19a58119ba4ca9fabe0c635de26adddec87",
+    "game/core/physics.js": "ecac6df57c273a59ce0f36afc2ab336ef5f0eeacf2f060158ed64c0e236ca2d0",
+    "game/core/route-geometry.js": "a996d2506dfc54cccdd1e91c9488a2e82e8de1adac4172fd472110dc9a1bdf98",
+    "game/core/route.js": "bfb6127ad8d6dcf6561272d60fcd1f57bc547aba1ff23e803a1ba11aa230d109",
+    "game/core/rules.js": "b0db9e25e348670c4667e39380d5560bad3e941cb6b7fae60416f9e510175d55",
+    "game/core/table.js": "275257e08a4b2d9e513f2f0116ccfaea9ab2aaa34daa9a2b11e7431036b11e55"
+  },
+  "receiptChange": "The current adapter records 0.3.0 and admits both revision-3 producer versions."
+}

@@ -12,7 +12,7 @@ test('listening switches round-trip under a separate key and reject invalid pref
   const mem=new Map(), storage={getItem:k=>mem.get(k),setItem:(k,v)=>mem.set(k,v)};
   const allowed=['copper','classic'];
   const defaults=loadListening(allowed,storage);
-  const custom={...defaults,track:'classic',music:false,volume:.2};
+  const custom={...defaults,track:'classic',music:false,copper:false,volume:.2};
   saveListening(custom,storage);
   assert.deepEqual(loadListening(allowed,storage),custom);
   mem.set([...mem.keys()][0],JSON.stringify({volume:12,effects:0,track:'future'}));
@@ -22,13 +22,13 @@ test('listening switches round-trip under a separate key and reject invalid pref
 const fixture=JSON.parse(readFileSync(new URL('./fixtures/geometry-v020.json',import.meta.url)));
 test('one accepted three-ball input stream verifies through silence, live buses, device loss and repeated pauses',async()=>{
   assert.equal(verifyRecording(fixture).digest,fixture.finalDigest);
-  for(const mode of ['silent','effects','classic','copper','device failure','pause']) {
+  for(const mode of ['silent','effects','classic','copper','adaptive','device failure','pause']) {
     const device=audioDevice({fail:mode==='device failure'});
     const audio=createAudio({AudioContext:device.Context});
     await audio.prepare();
     audio.setEffects(mode!=='silent');
     audio.setMusic(!['silent','effects'].includes(mode));
-    if (['classic','copper'].includes(mode)) audio.setSoundtrack(mode);
+    if (['classic','copper','adaptive'].includes(mode)) audio.setSoundtrack(mode);
     audio.activate();
     const r=createRecorder(fixture.seed);
     let mask=0,index=0;

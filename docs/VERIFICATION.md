@@ -124,16 +124,50 @@ GitHub Pages uses the repository root on main. The repository has a Pages build 
 
 For owner playtesting, open the reviewed single-file cabinet. Compare a weak and strong entry in **Physics lab → Weyl Ascent**, then try the shot with a flipper from each inlane in a three-ball game. Catch the Gosset Return on the left and try the lit right-bank shot. Check keyboard, physical controller or touchscreen feel, mix balance and ball visibility on the intended display. Preserve a replay from **Game over → Save replay** and verify it in **High scores**. Owner playtesting and explicit release authorization remain open. The measurements cover the tested hardware and same-runtime replay identity.
 
+## Copper, Paula & Steel qualification
 
-## Audio foundation
-
-Run the regression suite, the three mechanical workloads above, then the separate tracker, steel and lifecycle workloads. The strict fixture checks the native source bounds, order progression, same-runtime PCM bytes, event priorities and disposal. The cabinet GUI remains playable from either entry. [Baseline and upstream audit](AUDIO_AUDIT.md) · [Tracker](TRACKER.md) · [Raw results](evidence/audio001)
+The accepted tag and freshly executed baseline are recorded separately from the historical v0.2.0 results. The ordinary suite can report test files instead of individual cases in a restricted Node environment. The second command below produces the per-case report with Node 22.18.0. [Baseline audit](AUDIO_AUDIT.md) · [Audio engine](AUDIO_ENGINE.md) · [Tracker and PCM receipts](TRACKER.md)
 
 ```sh
+node --test tests/*.test.mjs
+node --experimental-test-isolation=none --test tests/*.test.mjs
+node --expose-gc tests/core-stress.mjs 1000
+node tests/mechanics-stress.mjs 1000
+node tests/route-endurance.mjs 1000
 node --expose-gc tests/tracker-qualification.mjs 1000
 node --expose-gc tests/audio-endurance.mjs mechanical 1000
 node --expose-gc tests/audio-endurance.mjs lifecycle 1000
 node tests/audio-mix.mjs
+node scripts/offline.mjs
+sha256sum dist/e8-pinball.html > /tmp/e8-candidate.sha256
+node scripts/offline.mjs
+sha256sum --check /tmp/e8-candidate.sha256
+E8_EVIDENCE=/tmp/e8-headless.json node scripts/browser.mjs
+HEADED=1 E8_LONG_RUN=1 E8_EVIDENCE=/tmp/e8-hardware.json node scripts/browser.mjs
+E8_REPLAY_MATRIX=/tmp/e8-replay-matrix.json node scripts/browser.mjs
 ```
 
-The maintainer-installable workflow is in .github/audio-checks.yml. With workflow-write permission, copy it to .github/workflows/audio-checks.yml and run **Audio qualification / qualify** on the candidate head.
+The browser matrix compares complete receipts, including input changes, across silence, mechanical only, classic, expanded, adaptive, Copper, device failure, repeated pause/resume and Foundry-before-game cases. Each run replays the v0.2.0 seed-33 fixture through the real production consumers and completes a three-ball game using the cabinet's normal controls. Every case reproduced the fixture at 22,450 points and digest `a974c90d`, then produced the same seed-1 v0.3.0 recording at tick 2,733, 22,450 points and digest `dfa6be53`. The repeated-pause variant performs extra transitions before the shared recorded cancellation tick. [Individual cases](evidence/audio002/browser-replay-matrix.json)
+
+An initial browser test passed the time-compressed rail/route game before the audio device was running after reload. It could verify geometry but failed the ramp-cue assertion. The corrected test starts through a trusted key, waits for a running context, then paces the identical launch and flip input against native animation frames. It checks admissions for ramp entry, wire entry and wire exit, the return award and the analyser signal. [Initial route failure](evidence/audio002/browser-initial-route.txt)
+
+### Hosted checks and owner review
+
+At inspection GitHub listed one Pages deployment workflow, no effective rules on main and no required checks. The credential has repository access and lacks workflow-write scope. The prepared CI job is in .github/audio-checks.yml. A maintainer with workflow-write access can install it at .github/workflows/audio-checks.yml on the review branch, push and verify **Audio qualification / qualify** against the resulting PR head SHA. The job checks out the exact PR head and runs all six seeded workloads, per-project regressions and a two-build comparison. If the project adopts this as a required check, the owner controls that repository setting. The owner also decides when to merge the prerequisite, approve listening and playtesting, tag or publish. [Maintainer template](../.github/audio-checks.yml) · [Playtest card](AUDIO_PLAYTEST.md)
+
+### Candidate results
+
+The foundation passed 73 local regression cases. The stacked candidate passed **82**. Both the archived reference PCM for all six complete arrangements and the saved Foundry receipt are now regression inputs. The original legacy physics files and revision-3 solver, geometry, rules and game files compared byte-for-byte with their accepted Git objects. [Foundation TAP](evidence/audio001/tests.tap) · [Candidate TAP](evidence/audio002/tests.tap) · [Physics identity](evidence/audio002/physics-identity.json)
+
+| Final independent workload | Executed result |
+| --- | --- |
+| 1,000 three-ball games, each independently replayed | 3,850,616 ticks per pass, 3,000 stock drains, zero final divergences |
+| 1,000 repeated elevated launches | 500 returns, 500 rollbacks, 1,191 guide-wall contacts |
+| 1,000 paired swept-rail / moving-bat cases | 1,000 rail impacts, 3,573 bat contacts, maximum analytic rail position error 2.01 × 10⁻⁹ units |
+| 1,000 seeded tracker cases | 45,159,646 stereo frames per pass, four simultaneous voices, zero sample differences across independent and partitioned runs |
+| 1,000 seeded mechanical sequences, repeated | 6,165 strikes, 4,999,600 stereo frames per pass, peak 0.56958 FS, zero full-scale samples |
+| 1,000 lifecycle cycles | 108,075 input events offered, 942 devices closed, 58 simulated activation failures and zero final invariant failures |
+
+The initial heel-impulse DC bias, rolling overflow and loop seam, phrase handoff gap, cold-cache stall and incorrect trough pan are retained with their corrections and regressions. The Foundry WAV check independently hashes the PCM payload and compares it to the re-imported receipt. Root 120 produced 46,080 stereo frames and a 184,364-byte WAV. [Investigation ledger](evidence/audio001/mechanical-initial-failures.json) · [Tracker investigations](evidence/audio001/tracker-investigations.json) · [Portable root receipt](evidence/audio002/root-study-receipt.json)
+
+Headed and headless Chrome each completed the hosted and disconnected game at 28,675 points and digest `1ccd6c8b`. The file edition requested one local HTML. Both browser modes exercised the Physics Lab, Sound Foundry, native analyser, downloads, replay verification, high scores, touch/emulated reduced motion and independent switches. The hardware run observed nonzero native analyser RMS during gameplay and digital silence after mute. The 120-second result, device configuration, allocations, percentiles and packaging receipts are in the performance comparison. Remaining acceptance gates are hosted exact-head CI, owner listening and playtesting, and release authorization. Physical speaker response, physical latency, cross-browser PCM and untested devices have no recorded measurements here. [All final evidence](evidence/audio002) · [Measured performance](PERFORMANCE_COMPARISON.md) · [Owner playtest card](AUDIO_PLAYTEST.md)

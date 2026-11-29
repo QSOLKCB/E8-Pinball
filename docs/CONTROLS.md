@@ -18,3 +18,9 @@ Opening a cabinet menu while playing pauses the machine. Close the menu and resu
 **Physics lab** opens a separate instrument panel. Pick a specimen, set its bounded parameter, then use **Step one tick** or **Run**. Slow playback consumes fewer fixed ticks per wall-clock second. **Reset** restores the selected starting conditions and **Export receipt** saves JSON. Closing the panel returns to the paused cabinet. Under **High scores**, a replay file can be verified locally without starting a game or entering the leaderboard.
 
 For the elevated shot, watch the brass arrows above the right sling. Let the ball reach the tip before flipping across the table. A weak shot may return through the mouth. A strong shot crests, feeds the left inlane and opens a six-second opportunity at dimensions 5–8 or the upper orbit. The cabinet names the next precision target. Repeat a crest within ten seconds to build the ramp award to 4,000. [Timing map and feed conditions](FLIPPER_CHARACTERISATION.md)
+
+## Cabinet audio and monitor
+
+Choose **Eightfold · Classic**, a named arrangement or **Adaptive** under **Soundtrack**. Turn **Music** off for a mechanical-only game. Turn both **Effects** and **Music** off for silence. Master volume controls the cabinet mix. The isolated Sound Foundry audition uses its own level. **Reactive lamps** enables the four music lanes and contact relay. A system reduced-motion preference keeps the meter idle. The silent attract game remains available with any soundtrack selection.
+
+**Sound Foundry** pauses an active game. Select a workbench, use **Audition** or **Stop**, and export a draft before reloading the page. Close the dialog, then resume explicitly. [Foundry controls](SOUND_FOUNDRY.md) · [Listening and playtesting](AUDIO_PLAYTEST.md)

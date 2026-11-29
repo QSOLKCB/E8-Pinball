@@ -29,6 +29,13 @@
           "local": "vendor/vanillajs/modules/gamepad/index.js"
         },
         {
+          "path": "modules/copper/index.js",
+          "gitBlob": "4f2b5401af724fca301446dbf36480bbcdb54984",
+          "sha256": "3a0986e6377f334c9042ef25603fb390ad35452af82ee1423016801465a08131",
+          "usage": "verbatim",
+          "local": "vendor/vanillajs/modules/copper/index.js"
+        },
+        {
           "path": "LICENSE",
           "gitBlob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
           "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",

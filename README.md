@@ -27,21 +27,25 @@ For local development, run `uv run --no-project python -m http.server 3000 --bin
 
 Touch controls sit below the table on small screens. Standard gamepads use the shoulder buttons for flippers and A for the plunger. See [controls](docs/CONTROLS.md).
 
-## Audio foundation candidate
+## Copper, Paula & Steel · v0.3.0 candidate
 
-Select a named four-channel arrangement or classic Eightfold in the cabinet soundtrack menu. Effects and music have independent switches. Mechanical cues follow the actual event ledger. The rest of the cabinet uses the accepted Mechanical Precision table. [Tracker and instruments](docs/TRACKER.md) · [Foundation audit](docs/AUDIO_AUDIT.md)
+Choose a **Soundtrack** beside the cabinet volume. Try *Eightfold: Copper Edition*, or switch to **Adaptive** and shoot the Weyl Ascent. The channel monitor shows the four music lanes and a separate contact relay. Turn off **Reactive lamps** for a stationary display. The cabinet remembers the soundtrack, two mute switches, volume and lamp preference locally.
+
+**Sound Foundry** opens four workbenches. Edit an instrument, write a tracker cell, compare wood and chrome rolling sounds, or choose one of the 240 E8 roots. Export a composition, stereo WAV, or a PCM verification receipt. The same production kernels make the cabinet sounds. [Tracker and music catalogue](docs/TRACKER.md) · [Sound Foundry and formats](docs/SOUND_FOUNDRY.md) · [Owner playtest card](docs/AUDIO_PLAYTEST.md)
+
+![Sound Foundry editing a four-channel tracker pattern](docs/evidence/audio002/foundry.png)
 
 ## Mechanical Precision
 
 Aim at the brass **Weyl Ascent** just above the right flipper. A strong shot climbs to the crest, scores 1,000 points and rides the **Gosset Return** to the left inlane. A weak shot rolls back. After a return, shoot the opposite bank or orbit within six seconds for a Symmetry Circuit. The cabinet then names the next target for a Precision Bonus. [Ramp mechanics and awards](docs/RAMP_MECHANICS.md)
 
-Open **Physics lab** in the cabinet menu to run repeatable bench experiments against the production solver, step one tick, inspect contacts and export measurements. The **High scores** menu includes a local replay verifier for both the accepted v0.1.0 cabinet and the new physics configuration. [Laboratory guide](docs/PHYSICS_LAB.md) · [Replay compatibility](docs/REPLAY_COMPATIBILITY.md)
+Open **Physics lab** in the cabinet menu to run repeatable bench experiments against the production solver, step one tick, inspect contacts and export measurements. The **High scores** menu includes a local replay verifier for v0.1.0, v0.2.0 and v0.3.0 recordings. [Laboratory guide](docs/PHYSICS_LAB.md) · [Replay compatibility](docs/REPLAY_COMPATIBILITY.md)
 
 ## Inside the machine
 
 - One three-ball table with a spring plunger, moving flippers, three powered bumpers, two slings, side targets, return lanes, rollovers and an upper orbit.
 - Integer enumeration of all 240 scaled E8 roots. Gameplay assigns them as collectibles. Each newly lit dimension builds a ball-end bonus. Mirrored and ascending shots award extra points.
-- A painted playfield, original amber matrix numerals, mechanical animation and a silent attract game. The four-channel tracker piece *Eightfold* accompanies the ball, with separate music, effects and master volume controls.
+- A painted playfield, original amber matrix numerals, mechanical animation and a silent attract game. The classic four-bar *Eightfold* and six new four-channel arrangements accompany the ball, with independent music and effects switches and a master level.
 - Bounded 120 Hz simulation, tick-indexed input recording, a game-over scorecard and a downloadable replay receipt. High scores persist in the local browser when storage is available.
 - The simulation and input build on Games2's Orbital Pinball. The vendored VANILLAJS clock is byte-identical to its predecessor in that cabinet. The receipt includes the exact revisions, original paths, hashes and licences. [Upstream inspection](docs/UPSTREAM.md) · [Engine receipt](vendor/ENGINE_PIN.json)
 
@@ -54,6 +58,9 @@ node --test tests/*.test.mjs
 node --expose-gc tests/core-stress.mjs 1000
 node tests/route-endurance.mjs 1000
 node tests/mechanics-stress.mjs 1000
+node --expose-gc tests/tracker-qualification.mjs 1000
+node --expose-gc tests/audio-endurance.mjs mechanical 1000
+node --expose-gc tests/audio-endurance.mjs lifecycle 1000
 node scripts/offline.mjs
 node scripts/browser.mjs
 node scripts/replay.mjs path/to/e8-geometry-replay.json

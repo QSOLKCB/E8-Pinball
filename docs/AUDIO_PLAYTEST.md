@@ -1,0 +1,11 @@
+# Owner playtest card
+
+Use the downloaded single-file cabinet on the intended speakers or headphones. Start at a comfortable master level. Record the build SHA, browser, output device, track and volume with each observation. Personal listening and shot feel are owner decisions.
+
+1. **Listen to the theme.** Start a game under **Eightfold · Classic**. Switch to **Eightfold: Copper Edition** and listen through its order. Compare bass articulation, stereo separation and long-session comfort. Audition *The Weyl Ascent*, *Resonant Steel*, *Beyond the Lattice*, *The Last Ball* and *High Score* individually.
+2. **Play by ear.** Turn music off. Hold and release the plunger, alternate flippers and brush a rail. Listen for the return spring, rubber impact, bumper coil and moving ball. Succeed and roll back on the Weyl Ascent. Follow the wire to the left inlane. Try a tilt. Note any event whose attack, material, direction or level feels wrong.
+3. **Try the adaptive arrangement.** Enable music, choose Adaptive and play three balls. Listen at a bank, ramp entry, return, precision award, final ball and a new local best. Judge whether a pattern change masks a mechanical cue and whether the music becomes tiring. Inspect the channel monitor during play, then turn off Reactive lamps and repeat the shot.
+4. **Edit a short phrase.** Open Sound Foundry. Change attack, release and note on an instrument and audition it. In Tracker workstation edit a cell, duplicate a pattern, change its order and play it. Export the composition, reset, re-import, and verify the edited note. Compare a brass strike with a chrome strike at two strengths.
+5. **Save the evidence.** In E8 root study choose a root and instrument. Save both WAV and receipt. Re-import the receipt and compare its displayed digest. At game over use **Save replay**. In **High scores** verify that recording independently. Send the selected track, instrument or mechanical JSON, replay and a short description of what you heard with feedback.
+
+Owner approval of listening quality, balance, cabinet play and release remains open. A browser analyser measures the digital graph. Physical speaker reproduction, end-to-end latency and long-session comfort require listening on the intended equipment.
