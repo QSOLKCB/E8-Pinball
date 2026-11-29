@@ -46,12 +46,14 @@ function sync() {
   text('score', String(s.score).padStart(7,'0'));
   text('best', format(scores[0] || 0));
   text('ball', s.ballNumber);
+  document.body.dataset.layer = s.ball.layer;
+  text('route-count', s.ascents + ' / ' + s.returns);
   text('multiplier', s.multiplier + '×');
   text('roots', s.rootCount);
   text('objective', mode === 'attract' ? 'Light all eight dimensions' :
     mode === 'paused' ? 'Press P to resume' : mode === 'ended' ? 'Three balls complete' :
     s.tick < noticeUntil ? lastNotice : s.phase === 'shooter' ? 'Hold Space, then release to launch' : s.objective);
-  text('status', live ? (s.phase === 'shooter' ? 'Ball in shooter' : 'Ball in play') :
+  text('status', live ? (s.phase === 'shooter' ? 'Ball in shooter' : ({ramp:'Climbing Weyl Ascent',wire:'On Gosset Return',field:'Ball in play'})[s.ball.layer]) :
     ({attract:'Attract mode', paused:'Paused', ended:'Game over'})[mode]);
   text('primary-label', live ? 'Game in progress' : mode === 'paused' ? 'Resume game' : 'Start game');
   $('start').disabled = live;
@@ -137,6 +139,7 @@ function summary() {
   if (completed) save.onclick = downloadReplay;
   show('Game over', element('p',format(s.score) + ' points · ' + s.rootCount + ' roots collected'),
     element('p', 'Banks completed: ' + s.banks + ' · Final ball bonus: ' + format(s.bonusPaid)),
+    element('p',s.ascents+' ascents · '+s.returns+' returns'),
     element('h3','Local high scores'), scoreList(), save);
 }
 $('start').onclick = () => { audio.activate(); start(); };
@@ -146,6 +149,8 @@ $('help').onclick = () => show('How to play',
   element('p','Hold Space to compress the spring. Release at 42–62% for a skill shot.'),
   element('p','Flip with left/right Shift, A/D or the arrow keys. Tap Z or X to nudge. Repeated nudges can tilt the machine. P or Escape pauses.'),
   element('p','Hit the eight numbered targets. Neighbouring dimensions earn sequence bonuses. Complete a bank to raise your bonus multiplier and open the Gosset jackpot.'),
+  element('p','Aim up the brass Weyl Ascent. Cross the crest for 1,000 points and ride the Gosset Return to the left inlane. Repeat within ten seconds to build momentum up to 4×.'),
+  element('p','After a return, hit dimension 5–8 or complete the orbit within six seconds for 1,800. Hit the indicated dimension within four more seconds for a 1,200-point Precision Bonus.'),
   element('p','On a standard gamepad use the shoulders to flip, A to launch, X/B to nudge and Start to start or pause.'));
 $('machines').onclick = () => {
   const list = element('ol','');
@@ -192,7 +197,10 @@ audio.setEffects(effects);
 audio.setMusic(music);
 if ($('volume')) audio.setVolume(Number($('volume').value));
 const notices = {skill:'Skill shot!', symmetry:'Symmetry combination', sequence:'Dimension sequence',
-  bank:'Dimension bank complete', jackpot:'Gosset jackpot!', save:'Ball saved · launch again', tilt:'Tilt'};
+  bank:'Dimension bank complete', jackpot:'Gosset jackpot!', save:'Ball saved · launch again', tilt:'Tilt',
+  'ramp-entry':'Weyl Ascent',ascent:'Crest reached!','wire-entry':'Gosset Return',
+  'ramp-rollback':'Rollback · catch with a flipper','wire-exit':'Symmetry Circuit · shoot right bank or orbit',
+  'symmetry-circuit':'Symmetry Circuit +1,800',precision:'Precision +1,200'};
 function tick() {
   const mask = input.sample() | (cancelNext ? INPUT.CANCEL : 0);
   cancelNext = false;
