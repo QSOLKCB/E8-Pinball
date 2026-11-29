@@ -6,6 +6,8 @@ A lost 1996 arcade cabinet, imagined by QSOL-IMC. **The Geometry Machine** is th
 
 ![The ball crossing the chrome Gosset Return after a timed right-flipper shot](docs/evidence/phys002/gosset-return.png)
 
+**[Play E8 Pinball on GitHub Pages](https://qsolkcb.github.io/E8-Pinball/)** · [v0.3.0 release notes](https://github.com/QSOLKCB/E8-Pinball/releases/tag/v0.3.0)
+
 ## Play
 
 Open [the standalone cabinet](dist/e8-pinball.html) from a downloaded checkout in a current browser. The file includes the table, artwork, music, runtime and notices. Rebuild it with the following command.
@@ -27,7 +29,7 @@ For local development, run `uv run --no-project python -m http.server 3000 --bin
 
 Touch controls sit below the table on small screens. Standard gamepads use the shoulder buttons for flippers and A for the plunger. See [controls](docs/CONTROLS.md).
 
-## Copper, Paula & Steel · v0.3.0 candidate
+## Copper, Paula & Steel · v0.3.0
 
 Choose a **Soundtrack** beside the cabinet volume. Try *Eightfold: Copper Edition*, or switch to **Adaptive** and shoot the Weyl Ascent. The channel monitor shows the four music lanes and a separate contact relay. Turn off **Reactive lamps** for a stationary display. The cabinet remembers the soundtrack, two mute switches, volume and lamp preference locally.
 
