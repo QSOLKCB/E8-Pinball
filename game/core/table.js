@@ -4,8 +4,11 @@ function path(points, kind = 'rail') {
   return points.slice(1).map((b, i) => ({a: points[i], b, r: 2, kind}));
 }
 
+import {WEYL_ROUTE,validateRoute,mouthRails} from './route-geometry.js';
+
 const definition = {
-  schemaVersion: 2, id: 'geometry-machine', revision: 2, width: 360, height: 494, drainY: 462,
+  route:WEYL_ROUTE,
+  schemaVersion: 3, id: 'geometry-machine', revision: 3, width: 360, height: 494, drainY: 462,
   ballRadius: 6, shooter: {x: 331, y: 455, gate: {a: [309,29], b: [309,112], r: 1}},
   mechanics: {
     gravity: .033, rollingDrag: .00012, railRestitution: .81, railFriction: .025,
@@ -13,6 +16,7 @@ const definition = {
     riseAcceleration: .16, returnAcceleration: .075, springK: 12.25, springPreload: 6.6/3.5,
   },
   rails: [
+    ...mouthRails(WEYL_ROUTE),
     ...path([[12,128],[24,69],[64,32],[124,18],[266,18],[309,29],[350,70],[350,477]]),
     ...path([[12,128],[12,389],[23,432],[43,466]]),
     ...path([[309,112],[309,426],[301,464]], 'divider'),
@@ -46,9 +50,10 @@ const definition = {
 export function validateTable(t) {
   const finite = Number.isFinite;
   const length = (value, max) => finite(value) && value > 0 && value <= max;
-  if (!t || t.schemaVersion !== 2 || typeof t.id !== 'string' || !/^[a-z0-9-]{1,64}$/.test(t.id)
+  if (!t || t.schemaVersion !== 3 || typeof t.id !== 'string' || !/^[a-z0-9-]{1,64}$/.test(t.id)
       || !Number.isSafeInteger(t.revision) || t.revision < 1 || !length(t.width,2048)
       || !length(t.height,2048) || !length(t.drainY,t.height) || !length(t.ballRadius,32)) throw new Error('Invalid table header');
+  validateRoute(t.route,t);
   const limits = {gravity:.1,rollingDrag:.01,railRestitution:1,railFriction:1,
     batRestitution:1,batFriction:1,riseSpeed:.5,returnSpeed:.5,riseAcceleration:.5,
     returnAcceleration:.5,springK:100,springPreload:5};

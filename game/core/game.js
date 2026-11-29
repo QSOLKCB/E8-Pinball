@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Adapted from QSOLKCB/Games2 pinball/src/world.js. See NOTICE and engine receipt.
+import {validateRouteBall,routeCoordinates,nudgeRoute} from './route.js';
+import {expireRouteRules,resetRouteRules} from './rules.js';
 import {TABLE} from './table.js';
 import {kineticEnergy,emitContact,springSpeed} from './mechanics.js';
 import {physicsTick} from './physics.js';
@@ -7,7 +9,7 @@ import {ruleState,settleBall} from './rules.js';
 export {TABLE};
 export const HZ = 120;
 export const INPUT = Object.freeze({LEFT:1,RIGHT:2,PLUNGER:4,NUDGE_LEFT:8,NUDGE_RIGHT:16,CANCEL:32});
-const shooterBall = () => ({x:TABLE.shooter.x,y:TABLE.shooter.y,vx:0,vy:0,r:TABLE.ballRadius,spin:0,layer:'field',z:0});
+const shooterBall = () => ({x:TABLE.shooter.x,y:TABLE.shooter.y,vx:0,vy:0,r:TABLE.ballRadius,spin:0,layer:'field',z:0,...routeCoordinates()});
 
 export function createGame(seed=1) {
   if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) throw new Error('Invalid seed');
@@ -21,6 +23,7 @@ export function createGame(seed=1) {
 }
 
 function drain(s) {
+  resetRouteRules(s);
   const saved = !s.tilted && s.saveAvailable && s.saveTicks > 0;
   if (saved) {
     s.saveAvailable = false;
@@ -53,8 +56,10 @@ function nudge(s,mask,trace) {
   } else if (s.tick-s.lastNudge >= 240) {
     const direction = Number(!!(presses & INPUT.NUDGE_RIGHT))-Number(!!(presses & INPUT.NUDGE_LEFT));
     const vx=s.ball.vx,vy=s.ball.vy,K=trace?kineticEnergy(s.ball):0;
-    s.ball.vx += direction*1.9;
-    s.ball.vy -= 2.5;
+    if (s.ball.layer==='field') {
+      s.ball.vx += direction*1.9;
+      s.ball.vy -= 2.5;
+    } else nudgeRoute(s.ball,direction*1.9,-2.5);
     if (trace) emitContact(trace,s.ball,'nudge',0,-1,vx,vy,K);
     s.lastNudge = s.tick;
     s.events.push({type:'nudge'});
@@ -64,7 +69,8 @@ export function validateMechanics(s) {
   const b=s.ball;
   if (!Number.isFinite(b.x) || !Number.isFinite(b.y) || !Number.isFinite(b.vx)
       || !Number.isFinite(b.vy) || !Number.isFinite(b.spin) || b.r!==TABLE.ballRadius
-      || b.layer!=='field' || b.z!==0) throw Error('Invalid physical ball state at tick '+s.tick);
+      ) throw Error('Invalid physical ball state at tick '+s.tick);
+  validateRouteBall(b,s.tick);
   if (!Number.isInteger(s.ballNumber) || s.ballNumber<1 || s.ballNumber>3) throw Error('Invalid ball stock at tick '+s.tick);
   for (const f of s.flippers) {
     if (!(f.lift>=0 && f.lift<=1 && Math.abs(f.omega)<=.5 && Number.isFinite(f.angle)
@@ -77,6 +83,7 @@ export function stepGame(s,mask=0,trace) {
   if (s.phase === 'over') return;
   s.tick++;
   s.events.length = 0;
+  expireRouteRules(s);
   if (mask & INPUT.CANCEL) {
     s.charge = s.chargeTicks = s.previousMask = 0;
     mask &= ~INPUT.CANCEL;

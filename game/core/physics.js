@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Adapted from QSOLKCB/Games2 pinball/src/world.js. See NOTICE and engine receipt.
+import {stepRoute,tryEnterRoute} from './route.js';
 import {TABLE} from './table.js';
 import {award,hitTarget,hitRollover} from './rules.js';
 
 import {advanceRails,contactImpulse,emitContact,kineticEnergy,rollVelocity} from './mechanics.js';
 export {MAX_IMPACTS} from './mechanics.js';
-export const PHYSICS_VERSION = 'mechanical-precision-1';
+export const PHYSICS_VERSION = 'mechanical-precision-route-1';
 export const SUBSTEPS = 3;
 const DT = 1 / SUBSTEPS;
 const MAX_SPEED = 11;
@@ -109,7 +110,7 @@ function moveFlipper(s,i,held,trace) {
     f.tx=f.x+f.length*Math.cos(f.angle);
     f.ty=f.y+f.length*Math.sin(f.angle);
   }
-  if (s.phase !== 'playing') return;
+  if (s.phase !== 'playing' || s.ball.layer!=='field') return;
   const b=s.ball;
   const dx=f.tx-f.x,dy=f.ty-f.y;
   const t=clamp(((b.x-f.x)*dx+(b.y-f.y)*dy)/(f.length*f.length),0,1);
@@ -144,16 +145,20 @@ export function physicsTick(s,left,right,trace) {
   const b = s.ball;
   const onRail=(rail,impact,nx,ny)=>railImpact(s,rail,impact,nx,ny,trace);
   for (let i=0; i<SUBSTEPS; i++) {
-    if (s.phase === 'playing') {
+    if (s.phase==='playing' && b.layer!=='field') {
+      stepRoute(s,DT,trace);
+    } else if (s.phase === 'playing') {
+      const oldX=b.x,oldY=b.y;
       // Limit displacement BEFORE contacts as well as after bat accelerations.
       rollVelocity(b,DT);
       limitSpeed(b,trace);
       advanceRails(b,DT,s.inShooter?TABLE.rails:closedRails,trace,onRail);
       hardware(s,trace);
+      tryEnterRoute(s,oldX,oldY);
     }
     moveFlipper(s,0,left && !s.tilted,trace);
     moveFlipper(s,1,right && !s.tilted,trace);
-    limitSpeed(b,trace);
+    if(b.layer==='field')limitSpeed(b,trace);
     if ((!s.inShooter && b.y > TABLE.drainY) || b.y > TABLE.height+b.r) return true;
   }
   return false;

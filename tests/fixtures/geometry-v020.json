@@ -1,0 +1,1 @@
+{"schemaVersion":2,"gameVersion":"0.2.0","tableId":"geometry-machine","tableRevision":3,"simulation":{"physicsVersion":"mechanical-precision-route-1","hz":120,"substeps":3,"maxImpacts":3,"railSolver":"swept-capsule-v1"},"seed":33,"inputs":[[0,4],[20,0],[909,4],[929,0],[1818,4],[1838,0]],"ticks":2727,"finalScore":22450,"finalDigest":"a974c90d"}

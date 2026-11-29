@@ -42,3 +42,5 @@ The implementation inherits the Games2 single-ball circle/capsule solver, spring
 ## v0.2.0 Mechanical Precision
 
 The values and timing windows above describe the accepted v0.1.0 reference. For the new 120 Hz/three-substep cabinet, see the [production equations and input model](PHYSICS_MODEL.md), [swept collision ordering and tolerances](COLLISION_MODEL.md) and [measured flipper timing map](FLIPPER_CHARACTERISATION.md). The root enumeration, skill-shot band and three-ball stock are retained.
+
+The elevated machine adds a constrained longitudinal and transverse guide above the board, including energy-limited rollback, projected gravity and a descending return to the left inlane. [Route mechanics](RAMP_MECHANICS.md)

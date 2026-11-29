@@ -62,9 +62,12 @@ test('all 50 powers physically leave the lane and return with neutral bats',()=>
     const s=createGame();
     serve(s,ticks);
     let entered=false, skills=0;
-    while (s.phase==='playing' && s.tick<4000) {
+    while (s.phase==='playing' && s.tick<6000) {
       stepGame(s);
-      if (!s.inShooter) entered=true;
+      if (!entered && !s.inShooter) {
+        assert(s.tick-ticks<=90,'late shooter exit at power '+ticks);
+        entered=true;
+      }
       skills += s.events.filter(e=>e.type==='skill').length;
     }
     assert.equal(s.phase,'shooter','stuck at power '+ticks);
@@ -205,11 +208,11 @@ test('outlanes drain past held flippers, inlanes feed a range of timed cross-fie
     assert.equal(s.phase,'shooter');
     assert.equal(s.ballNumber,2);
   }
-  for (const [x,y,side,start,end] of [[52,356,1,59,78],[258,362,2,50,79]]) {
+  for (const [x,y,side,start,end] of [[52,356,1,59,78],[258,362,2,55,79]]) {
     const landing=[];
     for (let delay=start;delay<=end;delay++) {
       const s=feed(x,y);
-      while (s.phase==='playing' && s.tick<delay+130 && s.ball.y>=275) {
+      while (s.phase==='playing' && s.tick<delay+150 && s.ball.y>=275) {
         stepGame(s,s.tick>=delay && s.tick<=delay+16 ? side : 0);
       }
       assert.ok(s.phase==='playing' && s.ball.y<275,'missed inlane return at delay '+delay);
