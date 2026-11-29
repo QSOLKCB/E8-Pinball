@@ -1,0 +1,112 @@
+{
+  "node": "v22.18.0",
+  "platform": "linux",
+  "arch": "x64",
+  "cpu": "AMD Ryzen 9 5950X 16-Core Processor",
+  "games": 1000,
+  "ticks": 3850616,
+  "replayedTicks": 3850616,
+  "longestGameTicks": 9915,
+  "longestLiveBallTicks": 5612,
+  "maxInputChanges": 260,
+  "events": {
+    "launch": 3567,
+    "flip": 56950,
+    "rail": 63034,
+    "rollover": 22442,
+    "nudge": 5210,
+    "target": 12038,
+    "bumper": 20778,
+    "sling": 11363,
+    "symmetry": 909,
+    "bat-contact": 14566,
+    "orbit": 3907,
+    "tilt": 1742,
+    "bonus": 3000,
+    "drain": 3000,
+    "skill": 1048,
+    "over": 1000,
+    "ramp-entry": 1468,
+    "guide-wall": 3531,
+    "ascent": 803,
+    "wire-entry": 818,
+    "wire-exit": 815,
+    "sequence": 1646,
+    "save": 567,
+    "ramp-rollback": 653,
+    "symmetry-circuit": 302,
+    "precision": 76,
+    "bank": 158,
+    "jackpot": 80,
+    "wire-reverse": 3
+  },
+  "targets": [
+    2850,
+    1283,
+    1319,
+    1715,
+    1101,
+    1079,
+    1369,
+    1322
+  ],
+  "layers": {
+    "field": 3690359,
+    "ramp": 88641,
+    "wire": 71616
+  },
+  "replayMs": 3865.9004230000064,
+  "retainedHeapSamples": [
+    {
+      "games": 100,
+      "bytes": 5183512
+    },
+    {
+      "games": 200,
+      "bytes": 5229840
+    },
+    {
+      "games": 300,
+      "bytes": 5225064
+    },
+    {
+      "games": 400,
+      "bytes": 5230968
+    },
+    {
+      "games": 500,
+      "bytes": 5251352
+    },
+    {
+      "games": 600,
+      "bytes": 5249224
+    },
+    {
+      "games": 700,
+      "bytes": 5309216
+    },
+    {
+      "games": 800,
+      "bytes": 5248128
+    },
+    {
+      "games": 900,
+      "bytes": 5252368
+    },
+    {
+      "games": 1000,
+      "bytes": 5309704
+    }
+  ],
+  "stressElapsedMS": 8497.040909,
+  "simulationBenchmark": {
+    "ticksPerTrial": 120000,
+    "elapsedMS": [
+      121.95029199999954,
+      122.16063199999917,
+      121.96564200000103,
+      121.8937619999997,
+      122.31569200000013
+    ]
+  }
+}

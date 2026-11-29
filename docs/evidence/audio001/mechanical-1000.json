@@ -1,0 +1,107 @@
+{
+  "runtime": "v22.18.0",
+  "cpu": "AMD Ryzen 9 5950X 16-Core Processor",
+  "mode": "mechanical",
+  "trials": 1000,
+  "seedRange": [
+    1,
+    1000
+  ],
+  "failures": 0,
+  "elapsedMs": 4781.486913,
+  "events": 6165,
+  "stolen": 151,
+  "dropped": 9,
+  "maxVoices": 24,
+  "heapAfterGCEvery100": [
+    5262536,
+    5260936,
+    5289344,
+    5292688,
+    5296864,
+    5302104,
+    5302392,
+    5306720,
+    5331984,
+    5332392
+  ],
+  "sampleRate": 48000,
+  "channels": 2,
+  "format": "signed PCM16 little endian",
+  "framesPerPass": 4999600,
+  "passes": 2,
+  "rollingPreviews": 1000,
+  "materials": [
+    "wood",
+    "chrome",
+    "steel",
+    "rubber",
+    "brass"
+  ],
+  "layers": [
+    "field",
+    "ramp",
+    "wire"
+  ],
+  "sha256OfConcatenatedPCM": "670ab3c685694230fc95323ca69b3ad5272d18e7ed803d988e705bf0d29fbcdc",
+  "peak": 0.569580078125,
+  "rms": 0.008184889417989815,
+  "dc": 1.0082288516675085e-7,
+  "clipped": 0,
+  "sequenceRendering": {
+    "count": 1000,
+    "medianMs": 1.4520620000002964,
+    "p95Ms": 2.0455919999999423
+  },
+  "singleStrikeRendering": {
+    "count": 1000,
+    "medianMs": 0.22716100000025108,
+    "p95Ms": 0.41208999999980733
+  },
+  "representative": [
+    {
+      "seed": 1,
+      "events": 5,
+      "ticks": 11,
+      "frames": 4400,
+      "pcmSHA256": "a6895ed56afaf6b9c497c54791b47be07cbfb14db9fa6933b01edd1c4c64bb0e",
+      "peak": 0.053436279296875,
+      "rms": 0.005508090873557252,
+      "dc": 5.201859907670454e-8,
+      "clipped": 0
+    },
+    {
+      "seed": 2,
+      "events": 5,
+      "ticks": 13,
+      "frames": 5200,
+      "pcmSHA256": "a5f4354614b0eb38644bc8a02cab559c651c28c239673242864613a41228b484",
+      "peak": 0.082183837890625,
+      "rms": 0.0077534559246980805,
+      "dc": -9.859525240384616e-7,
+      "clipped": 0
+    },
+    {
+      "seed": 3,
+      "events": 5,
+      "ticks": 11,
+      "frames": 4400,
+      "pcmSHA256": "c7644eeceaf247b96497e0c95d70574b54ac31e32ce93bd88a908d84108837c1",
+      "peak": 0.06866455078125,
+      "rms": 0.005927383209774432,
+      "dc": -6.103515625e-7,
+      "clipped": 0
+    },
+    {
+      "seed": 50,
+      "events": 32,
+      "ticks": 10,
+      "frames": 4000,
+      "pcmSHA256": "635f6176804b83023b2874c6eb6d1661aaffa531d7b36397a5d04fd27259834a",
+      "peak": 0.35382080078125,
+      "rms": 0.02599367677498095,
+      "dc": -0.000003383636474609375,
+      "clipped": 0
+    }
+  ]
+}

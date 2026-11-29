@@ -1,0 +1,37 @@
+{
+  "workload": "route-v1",
+  "seeds": 1000,
+  "repeated": 1000,
+  "elapsedMs": 518.224758,
+  "totals": {
+    "ticks": 80564,
+    "lateralWalls": 1191,
+    "rollback": 500,
+    "completed": 500
+  },
+  "coverage": {
+    "ramp-entry": 1000,
+    "guide-wall": 1191,
+    "ramp-rollback": 500,
+    "ascent": 500,
+    "wire-entry": 500,
+    "wire-exit": 500,
+    "rail": 3
+  },
+  "highest": 39.99993259473623,
+  "longest": 96,
+  "maxDisplacement": 9.905274333800072,
+  "maxEnergyRise": 0.008565775198662529,
+  "arcLength": 598.3448745531705,
+  "crestDistance": 193.34719920149507,
+  "guideBenchmark": {
+    "substepsPerTrial": 120000,
+    "elapsedMs": [
+      75.18900499999995,
+      74.26375499999995,
+      74.574164,
+      75.07869499999993,
+      74.76958499999989
+    ]
+  }
+}

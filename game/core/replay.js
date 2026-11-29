@@ -2,7 +2,7 @@
 import {TABLE,HZ,createGame,stepGame} from './game.js';
 import {SUBSTEPS,MAX_IMPACTS,PHYSICS_VERSION} from './physics.js';
 
-const VERSION = '0.2.0';
+const VERSION = '0.3.0';
 const RAIL_SOLVER = 'swept-capsule-v1';
 const MAX_TICKS = HZ*60*60; // one hour of evidence per recording
 
@@ -36,7 +36,7 @@ export function createRecorder(seed=1) {
   };
 }
 export function validateReplay(r) {
-  if (r?.schemaVersion !== 2 || r.gameVersion !== VERSION) throw new Error('Unsupported game or replay schema version');
+  if (r?.schemaVersion !== 2 || !['0.2.0', VERSION].includes(r.gameVersion)) throw new Error('Unsupported game or replay schema version');
   if (r.tableId !== TABLE.id
       || r.tableRevision !== TABLE.revision || r.simulation?.hz !== HZ || r.simulation?.substeps !== SUBSTEPS
       || r.simulation.physicsVersion !== PHYSICS_VERSION || r.simulation.maxImpacts !== MAX_IMPACTS || r.simulation.railSolver !== RAIL_SOLVER

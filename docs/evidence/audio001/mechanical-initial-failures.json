@@ -1,0 +1,137 @@
+[
+  {
+    "experiment": "heel DC acceptance",
+    "runtime": "v22.18.0",
+    "seed": 232,
+    "preset": {
+      "id": "heel",
+      "material": "rubber",
+      "strength": 0.8,
+      "speed": 8,
+      "resonance": 0.52,
+      "duration": 0.065,
+      "damping": 0.87,
+      "noise": 0.4,
+      "pan": -1,
+      "layer": "field",
+      "seed": 232
+    },
+    "eventSequence": [
+      "heel"
+    ],
+    "sample": 3119,
+    "observation": "aggregate at end of render",
+    "expected": "absolute left-channel mean <180 PCM counts",
+    "observedMean": 182.25,
+    "correction": "Subtract the signed impulse area with a tapered correction that preserves both zero endpoints before resampling.",
+    "regression": "audio-steel.test.mjs, every cabinet impulse"
+  },
+  {
+    "experiment": "v0.2 lifecycle fixture replayed an already observed tick after activation",
+    "ticks": [
+      8,
+      8
+    ],
+    "expectedLegacyNodes": 4,
+    "observedNodes": 0,
+    "correction": "Advance ticks between independent ledgers. Explicitly assert deduplication and simultaneous saturation."
+  },
+  {
+    "experiment": "v0.2 one-shot fixture used tick 1 for each different ledger",
+    "ticks": [
+      1,
+      1
+    ],
+    "eventSequence": [
+      "flip",
+      "sling"
+    ],
+    "expectedLegacy": "new sling",
+    "observed": "duplicate tick ignored",
+    "correction": "Advance the device clock and tick for each new event."
+  },
+  {
+    "experiment": "rolling harmonic sum overflow",
+    "seed": 12,
+    "preset": {
+      "id": "rolling",
+      "material": "wood",
+      "strength": 0.8,
+      "speed": 8,
+      "resonance": 0,
+      "duration": 0.2,
+      "damping": 0,
+      "noise": 1,
+      "pan": 0,
+      "layer": "field",
+      "seed": 12
+    },
+    "frame": 3422,
+    "previousSample": -32709,
+    "observedSample": 32669,
+    "expected": "signed PCM without word wrap",
+    "unquantizedRounded": -32867,
+    "correction": "Scale the six partials by 16000. Their worst-case sum of absolute weights is less than 1.867.",
+    "regression": "audio-steel.test.mjs, rolling partials"
+  },
+  {
+    "experiment": "native phrase handoff jitter",
+    "seed": "none",
+    "track": "copper",
+    "eventSequence": "advance 1/120 second each tick; add 0.032 seconds at tick 220",
+    "firstFailingTick": 224,
+    "expectedNextStartSeconds": 1.9363333333333335,
+    "observedNextStartSeconds": 1.9603333333333295,
+    "correction": "Anchor the following phrase to the previous scheduled native buffer end; trim elapsed samples if playback was late.",
+    "regression": "audio-steel.test.mjs, two adjacent native buffers"
+  },
+  {
+    "experiment": "cue balance before listening acceptance",
+    "track": "copper",
+    "observedRmsDbFS": {
+      "music": -31,
+      "flip": -67.2,
+      "rail": -65,
+      "bumper": -67.4,
+      "wireEntry": -61.3
+    },
+    "expected": "salient percussive cues alongside the score",
+    "correction": "Gains use 0.16 music and 0.24 mechanical with a bounded master knee. Automate the transfer/gap tests and retain owner listening gate."
+  },
+  {
+    "experiment": "cold phrase cache under deferred timer starvation",
+    "seed": "none",
+    "track": "copper",
+    "ticks": [
+      1,
+      800,
+      801,
+      1200
+    ],
+    "eventSequence": "Activate before idle preparation. Advance device and game for 800 ticks in one task, then await preparation and run to 1200.",
+    "observed": "pattern 0 showed row 83 and no remaining source",
+    "expected": "restart a single prepared phrase after the expired interval",
+    "correction": "When the accumulated offset exceeds the whole prepared phrase, reset its sample origin to the current tick.",
+    "regression": "audio-cold.test.mjs"
+  },
+  {
+    "experiment": "nonfinal trough pan",
+    "seed": 8,
+    "ticks": [
+      762,
+      5104
+    ],
+    "observed": "pan +0.839 from reset shooter coordinates",
+    "expected": "trough sound remains in the central cabinet",
+    "correction": "Central pan for drain, save and settlement bonus.",
+    "regression": "audio-steel.test.mjs, contact strength"
+  },
+  {
+    "experiment": "fractional rolling preview seam",
+    "seed": 232,
+    "preset": "default rolling at speeds 8 and 12",
+    "observed": "preview duration was fixed at the source duration, truncating a fractional turn",
+    "correction": "Render one source turn across its nearest integer output-frame count.",
+    "regression": "audio-steel.test.mjs, contact strength"
+  }
+]

@@ -1,0 +1,8 @@
+{
+  "algorithm": "SHA-256",
+  "builds": 2,
+  "sizeBytes": 350927,
+  "firstSHA256": "9d34a3c9ee5a4f2538afcccd65756ccb929b579c7a3c9ee0597613b09b59675a",
+  "secondSHA256": "9d34a3c9ee5a4f2538afcccd65756ccb929b579c7a3c9ee0597613b09b59675a",
+  "differenceFromAcceptedBytes": 54919
+}

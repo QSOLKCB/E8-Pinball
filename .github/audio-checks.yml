@@ -1,0 +1,34 @@
+# Maintainer-installable workflow. See docs/VERIFICATION.md.
+name: Audio qualification
+on:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify mechanics, tracker and cabinet
+        run: |
+          node --test tests/*.test.mjs
+          node --expose-gc tests/core-stress.mjs 1000
+          node tests/route-endurance.mjs 1000
+          node tests/mechanics-stress.mjs 1000
+          node --expose-gc tests/tracker-qualification.mjs 1000
+          node --expose-gc tests/audio-endurance.mjs mechanical 1000
+          node --expose-gc tests/audio-endurance.mjs lifecycle 1000
+          node tests/audio-mix.mjs
+      - name: Reproduce the standalone file
+        run: |
+          node scripts/offline.mjs
+          git diff --exit-code -- dist/e8-pinball.html
+          sha256sum dist/e8-pinball.html > "$RUNNER_TEMP/e8.sha256"
+          node scripts/offline.mjs
+          sha256sum --check "$RUNNER_TEMP/e8.sha256"

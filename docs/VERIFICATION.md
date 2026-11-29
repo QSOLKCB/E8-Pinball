@@ -123,3 +123,17 @@ Two builds produced the same 296,008-byte standalone HTML, SHA-256 `df55a91eac4d
 GitHub Pages uses the repository root on main. The repository has a Pages build on that branch. No required branch checks or pull-request CI workflow were configured during this review. The current GitHub credential has repository access and lacks the workflow scope. A maintainer who needs hosted CI can install [.github/mechanical-checks.yml](../.github/mechanical-checks.yml) as `.github/workflows/mechanical-checks.yml` on the elevated branch using an account with workflow-write permission. Push that change and verify **Mechanical qualification / qualify** against the resulting head SHA before approval. The job runs the regressions, all three seeded workloads and the standalone reproducibility check. The existing Pages deployment requires no configuration change.
 
 For owner playtesting, open the reviewed single-file cabinet. Compare a weak and strong entry in **Physics lab → Weyl Ascent**, then try the shot with a flipper from each inlane in a three-ball game. Catch the Gosset Return on the left and try the lit right-bank shot. Check keyboard, physical controller or touchscreen feel, mix balance and ball visibility on the intended display. Preserve a replay from **Game over → Save replay** and verify it in **High scores**. Owner playtesting and explicit release authorization remain open. The measurements cover the tested hardware and same-runtime replay identity.
+
+
+## Audio foundation
+
+Run the regression suite, the three mechanical workloads above, then the separate tracker, steel and lifecycle workloads. The strict fixture checks the native source bounds, order progression, same-runtime PCM bytes, event priorities and disposal. The cabinet GUI remains playable from either entry. [Baseline and upstream audit](AUDIO_AUDIT.md) · [Tracker](TRACKER.md) · [Raw results](evidence/audio001)
+
+```sh
+node --expose-gc tests/tracker-qualification.mjs 1000
+node --expose-gc tests/audio-endurance.mjs mechanical 1000
+node --expose-gc tests/audio-endurance.mjs lifecycle 1000
+node tests/audio-mix.mjs
+```
+
+The maintainer-installable workflow is in .github/audio-checks.yml. With workflow-write permission, copy it to .github/workflows/audio-checks.yml and run **Audio qualification / qualify** on the candidate head.

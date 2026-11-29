@@ -3,6 +3,9 @@
 // mechanical voices for The Geometry Machine. See vendor/ENGINE_PIN.json.
 import {CHIP_AUDIO_RATE, PAULA_CLOCK, createChipAudio, makeChipWave} from '../vendor/vanillajs/modules/chip-audio/index.js';
 
+import {TRACKS, compilePattern, envelopeStage} from './tracker.js';
+import {MAX_STRIKES, STEEL_GAINS, cabinetLevel, replacement, MECHANISMS, mechanicalPreset, mechanicalSource, rollingParameters, mapContact} from './steel.js';
+
 // "Eightfold": a four-bar tracker pattern. Triangle bass on the left, narrow
 // pulse answer on the right, alternating noise hats and triangle arpeggios.
 export function composeTheme() {
@@ -32,175 +35,339 @@ export function composeTheme() {
   return createChipAudio({frames,clock:'pal',filter:'led-approx',events});
 }
 
-export function createAudio({AudioContext: Context = globalThis.AudioContext || globalThis.webkitAudioContext} = {}) {
-  let context, master, noiseBuffer, theme, musicVoice, roll;
-  let effects = true, music = true, volume = .65;
-  const voices = new Set();
-  function activate() {
-    if (!Context || (!music && !effects)) return;
-    try {
-      if (!context) {
-        context = new Context();
-        master = context.createGain();
-        master.gain.value = volume;
-        master.connect(context.destination);
-        noiseBuffer = context.createBuffer(1,4096,24000);
-        const channel = noiseBuffer.getChannelData(0);
-        const pcm = makeChipWave({wave:'noise',seed:0xe8,frames:4096});
-        for (let i=0;i<pcm.length;i++) channel[i] = pcm[i]/128;
-      }
-      if (context.state === 'suspended') void context.resume().catch(() => {});
-    } catch { /* Unavailable sound devices leave the cabinet playable. */ }
+const RATE=CHIP_AUDIO_RATE;
+export const FRAMES_PER_TICK=400;
+export const AUDIO_LIMITS=Object.freeze({effects:MAX_STRIKES,rolling:1,musicSources:2,lookahead:.1,ledger:32});
+export const CABINET_GAINS=Object.freeze({music:.16,...STEEL_GAINS,rolling:1});
+const tracks=new Map(TRACKS.map(track=>[track.id,track]));
+// Only immutable, shipped presets enter this cache. Foundry renders stay private.
+const assets=new Map();
+function asset(key) {
+  if(assets.has(key)) return assets.get(key);
+  let data, summary=[], rowFrames=0;
+  if(key==='high/finale') {
+    const track=tracks.get('high');
+    const parts=track.order.map(index=>asset('high/'+index));
+    const frames=parts.reduce((sum,p)=>sum+p.frames,0);
+    data=[new Float32Array(frames),new Float32Array(frames)];
+    let at=0;
+    for(const p of parts) {
+      data.forEach((d,i)=>d.set(p.data[i],at));
+      summary.push(...p.summary.map(e=>({...e,start:at+e.start})));
+      rowFrames=p.rowFrames;at+=p.frames;
+    }
+  } else if(key.startsWith('s/')) {
+    const [,id,layer='field']=key.split('/');
+    const preset=mechanicalPreset(id);
+    if(id==='rolling') Object.assign(preset,{layer,material:rollingParameters(layer,8).material});
+    const source=mechanicalSource(preset);
+    data=[Float32Array.from(source,n=>n/32768)];
+  } else {
+    const [id,index]=key.split('/');
+    const track=tracks.get(id);
+    const song=id==='classic'?composeTheme():compilePattern(track,Number(index));
+    rowFrames=track?120000*track.speed/track.tempo:5760;
+    summary=song.eventSummary();
+    const pcm=song.renderAll();
+    data=[new Float32Array(song.frames),new Float32Array(song.frames)];
+    for(let i=0;i<song.frames;i++) {data[0][i]=pcm[2*i]/32768;data[1][i]=pcm[2*i+1]/32768;}
   }
-  function stop(node) {
-    if (!node) return;
-    node.disconnect();
-    node.stop();
-  }
-  function quietEffects() {
-    for (const voice of [...voices]) if (voice.bus === 'effects') { stop(voice.node); voice.release(); }
-    if (roll) { stop(roll.node); roll.level.disconnect(); roll.filter.disconnect(); roll = null; }
-  }
-  function quietMusic() {
-    stop(musicVoice);
-    musicVoice = null;
-    for (const voice of [...voices]) if (voice.bus === 'music') { stop(voice.node); voice.release(); }
-  }
-  function suspend() { quietEffects(); quietMusic(); }
+  const result={data,frames:data[0].length,summary,rowFrames};
+  assets.set(key,result);
+  return result;
+}
+const steelKeys=MECHANISMS.filter(id=>id!=='rolling').map(id=>'s/'+id)
+  .concat(['field','ramp','wire'].map(layer=>'s/rolling/'+layer));
+const firstKey=id=>id==='classic'?'classic/0':id+'/'+tracks.get(id).order[0];
+let preparation;
+function warm() {
+  if(preparation) return preparation;
+  // Warm the common cabinet first. Classic is prepared only when selected.
+  const keys=[firstKey('copper'),firstKey('high'),...steelKeys];
+  for(const track of TRACKS) track.patterns.forEach((_,i)=>keys.push(track.id+'/'+i));
+  keys.push('high/finale');
+  let at=0;
+  preparation=new Promise((resolve,reject)=>{
+    function next(){
+      try {
+        while(at<keys.length && assets.has(keys[at])) at++;
+        if(at===keys.length) {resolve(); return;}
+        asset(keys[at++]);
+        setTimeout(next,0);
+      } catch(error){reject(error);}
+    }
+    setTimeout(next,0);
+  });
+  return preparation;
+}
 
-  // Each one-shot disconnects its entire chain. Two reserved loop sources
-  // provide the tracker and the speed-dependent low rolling sound.
-  function hit({hz=160,end=hz,length=.09,volume=.12,delay=0,wave='sine',bus='effects'}) {
-    if (voices.size >= 24 || (bus === 'effects' ? !effects : !music)) return;
-    const at = context.currentTime + delay;
-    const node = wave === 'noise' ? context.createBufferSource() : context.createOscillator();
-    const gain = context.createGain();
-    let filter;
-    if (wave === 'noise') {
-      node.buffer = noiseBuffer;
-      node.loop = true;
-      filter = context.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.frequency.setValueAtTime(hz,at);
-      filter.frequency.exponentialRampToValueAtTime(end,at+length);
-      filter.Q.value = .85;
-      node.connect(filter).connect(gain);
-    } else {
-      node.type = wave;
-      node.frequency.setValueAtTime(hz,at);
-      node.frequency.exponentialRampToValueAtTime(end,at+length);
-      node.connect(gain);
-    }
-    gain.gain.setValueAtTime(.0001,at);
-    gain.gain.linearRampToValueAtTime(volume,at+.002);
-    gain.gain.exponentialRampToValueAtTime(.0001,at+length);
-    gain.connect(master);
-    const voice = {node,bus,release() {
-      node.onended = null;
-      node.disconnect(); filter?.disconnect(); gain.disconnect(); voices.delete(voice);
-    }};
-    voices.add(voice);
-    node.onended = voice.release;
-    node.start(at); node.stop(at+length+.005);
+export function createAudio({AudioContext:Context=globalThis.AudioContext||globalThis.webkitAudioContext}={}) {
+  let context,master,mix,knee,roll,current,next,anchorTick,anchorTime,skipUntil=-1,lastTick=-1;
+  let selected='copper', music=true,effects=true,volume=.65,paused=false,disposed=false,ended=false;
+  let decision, maxVoices=0,maxQueue=0,dropped=0,stolen=0,late=0,suspendedDevice=false;
+  const lifts=[0,0];
+  let previousMask=0,previousHeat=0;
+  const buffers=new Map(), voices=new Set(), musicSources=new Set();
+  const cueCounts=Object.create(null);
+  let lastCue='', maxRolling=0,maxMusicSources=0;
+  function drop(voice) {
+    if(!voice || voice.done) return;
+    voice.done=true;
+    voice.node.onended=null;
+    try {voice.node.stop();} catch { /* A completed source can be reclaimed. */ }
+    voice.node.disconnect(); voice.gain?.disconnect(); voice.pan?.disconnect();
+    voices.delete(voice);musicSources.delete(voice);
   }
-  function playTheme() {
-    if (!music || musicVoice) return;
-    if (!theme) {
-      const song = composeTheme();
-      const pcm = song.renderAll();
-      theme = context.createBuffer(2,song.frames,CHIP_AUDIO_RATE);
-      for (let side=0;side<2;side++) {
-        const ch = theme.getChannelData(side);
-        for (let i=0;i<ch.length;i++) ch[i] = pcm[i*2+side] / 32768 * .46;
+  function quietRoll() {drop(roll);roll=null;}
+  function quietEffects() {for(const voice of voices) drop(voice);quietRoll();}
+  function quietMusic() {for(const v of musicSources)drop(v);current=next=decision=null;}
+  function reanchor() {anchorTick=undefined;skipUntil=-1;}
+  function silence(){quietEffects();quietMusic();reanchor();}
+  function suspend(){paused=true;silence();}
+  function reset(){silence();paused=false;ended=false;lastTick=-1;previousMask=previousHeat=0;lifts.fill(0);}
+  function detach() {
+    silence();
+    buffers.clear();
+    mix?.disconnect(); knee?.disconnect(); master?.disconnect(); mix=knee=master=null;
+    if(context) {
+      context.onstatechange=null;
+      try {void context.close().catch(()=>{});} catch {}
+      context=null;
+    }
+  }
+  function activate() {
+    if(disposed) return;
+    paused=false;
+    if(!Context || (!effects && !music)) return;
+    try {
+      // Trusted interactions can arrive before the idle warm-up finished.
+      // No procedural PCM rendering takes place in update().
+      if(effects) for(const key of steelKeys) asset(key);
+      if(music) {asset(firstKey(selected));asset('high/finale');asset('s/over');}
+      if(!preparation) void warm().catch(()=>{});
+      if(!context || context.state==='closed') {
+        if(context) detach();
+        context=new Context();
+        master=context.createGain();
+        master.gain.value=volume;
+        master.connect(context.destination);
+        mix=context.createGain();
+        // 24 strikes at <=.24 plus music and rolling fit within +/-8 FS.
+        // Encode that domain into the native WaveShaper's [-1,1] input.
+        if(context.createWaveShaper) {
+          mix.gain.value=.125;
+          knee=context.createWaveShaper();
+          knee.curve=Float32Array.from({length:8193},(_,i)=>cabinetLevel((i-4096)/512));
+          mix.connect(knee).connect(master);
+        } else {
+          mix.gain.value=.125;mix.connect(master);
+        }
+        context.onstatechange=()=>{
+          if(context?.state!=='running') {silence();suspendedDevice=true;}
+        };
       }
-    }
-    musicVoice = context.createBufferSource();
-    musicVoice.buffer = theme;
-    musicVoice.loop = true;
-    musicVoice.connect(master);
-    musicVoice.start();
+      if(context.state==='suspended') void context.resume().catch(()=>{});
+    } catch {detach();}
   }
-  function rolling(state) {
-    const guided=state.ball.layer==='wire' || state.ball.layer==='ramp';
-    const speed=Math.min(12,guided?Math.hypot(state.ball.pathV,state.ball.lateralV):Math.hypot(state.ball.vx,state.ball.vy));
-    if (!roll && state.phase === 'playing') {
-      const node = context.createBufferSource();
-      const filter = context.createBiquadFilter();
-      const level = context.createGain();
-      node.buffer = noiseBuffer; node.loop = true;
-      filter.type = 'lowpass'; level.gain.value = 0;
-      node.connect(filter).connect(level).connect(master);
-      node.start(); roll = {node,filter,level};
-    }
-    if (roll && state.tick % 4 === 0) {
-      roll.filter.type = guided?'bandpass':'lowpass';
-      roll.filter.Q.value = state.ball.layer==='wire'?2.4:.75;
-      roll.filter.frequency.value = (guided?330:130) + (state.ball.layer==='wire'?95:34)*speed;
-      roll.node.playbackRate.value = .36 + speed/12;
-      roll.level.gain.setTargetAtTime(state.phase==='playing' ? speed*.013 : 0,context.currentTime,.032);
-    }
+  function buffer(key) {
+    if(buffers.has(key)) return buffers.get(key);
+    const a=assets.get(key);
+    if(!a) return null;
+    const b=context.createBuffer(a.data.length,a.frames,RATE);
+    a.data.forEach((d,i)=>b.getChannelData(i).set(d));
+    buffers.set(key,b);
+    return b;
   }
-  function fanfare(pitches,bus='effects') {
-    pitches.forEach((hz,i)=>hit({hz,length:.22,volume:.09,delay:i*.095,wave:'triangle',bus}));
+  function source(key,gainValue,pan) {
+    const b=buffer(key);
+    if(!b) return null;
+    const node=context.createBufferSource(), gain=context.createGain();
+    node.buffer=b; gain.gain.value=gainValue;
+    let panner;
+    if(pan!==undefined && context.createStereoPanner) {
+      panner=context.createStereoPanner();panner.pan.value=pan;
+      node.connect(panner).connect(gain);
+    } else node.connect(gain);
+    gain.connect(mix);
+    return {node,gain,pan:panner};
   }
-  function cue(event) {
-    switch (event.type) {
-      case 'flip':
-        hit({wave:'noise',hz:1650,end:280,length:.033,volume:.46});
-        hit({hz:186,end:57,length:.063,volume:.22}); break;
-      case 'bumper':
-        hit({hz:231,end:72,length:.16,volume:.30,wave:'triangle'});
-        hit({wave:'noise',hz:2200,end:580,length:.04,volume:.16}); break;
-      case 'ramp-entry': hit({wave:'noise',hz:750,end:1400,length:.08,volume:.22}); break;
-      case 'ramp-rollback': hit({hz:263,end:154,length:.16,volume:.15,wave:'triangle'}); break;
-      case 'wire-entry': case 'wire-exit':
-        hit({hz:event.type==='wire-entry'?1250:790,end:670,length:.14,volume:.10});
-        hit({hz:1520,end:1450,length:.08,volume:.055}); break;
-      case 'guide-wall': case 'bat-contact':
-        hit({wave:'noise',hz:event.type==='bat-contact'?490:2300,end:310,length:.045,
-          volume:Math.min(.25,.035+.02*(event.impact||0))}); break;
-      case 'ascent': case 'symmetry-circuit': case 'precision': fanfare([392,523.25,659.25]); break;
-      case 'sling':
-        hit({hz:460,end:85,length:.075,wave:'triangle',volume:.28}); break;
-      case 'rail':
-        hit({hz:1310,end:998,length:.034,volume:Math.min(.10,.016+.009*(event.impact||1))}); break;
-      case 'launch':
-        hit({wave:'noise',hz:520,end:2200,length:.12,volume:.28});
-        hit({hz:161,end:48,length:.12,volume:.26}); break;
-      case 'target':
-        hit({hz:440*2**((event.id||0)/12),length:.14,volume:.17}); break;
-      case 'rollover': hit({hz:880,length:.065,volume:.066}); break;
-      case 'skill': fanfare([523.25,659.26,783.99,1046.5]); break;
-      case 'bonus': if (event.points) fanfare([392,493.88,587.33]); break;
-      case 'bank': case 'jackpot': fanfare([392,523.25,659.26,783.99,1046.5]); break;
-      case 'symmetry': case 'sequence': case 'orbit': fanfare([523.25,783.99]); break;
-      case 'drain': hit({hz:175,end:48,length:.2,volume:.25}); break;
-      case 'save': fanfare([392,523.25]); break;
-      case 'tilt': hit({hz:93,end:58,length:.35,wave:'sawtooth'}); break;
-      case 'nudge': hit({wave:'noise',hz:560,end:250,length:.075,volume:.28}); break;
+  function chooseSlot(priority) {
+    const weakest=replacement(voices,priority);
+    if(weakest===false){dropped++;return false;}
+    if(weakest){drop(weakest);stolen++;}
+    return true;
+  }
+  function strike(cue,at) {
+    if(!cue || !chooseSlot(cue.priority)) return;
+    const voice=source('s/'+cue.id,cue.strength*CABINET_GAINS[cue.bus],cue.pan);
+    if(!voice) return;
+    Object.assign(voice,{at,priority:cue.priority});
+    voice.node.playbackRate.value=cue.rate;
+    voices.add(voice);
+    lastCue=cue.id;cueCounts[cue.id]=(cueCounts[cue.id]??0)+1;
+    voice.node.onended=()=>drop(voice);
+    voice.node.start(at);
+    maxVoices=Math.max(maxVoices,voices.size);
+  }
+  function rolling(state,at) {
+    if(state.phase!=='playing') {quietRoll();return;}
+    const b=state.ball,layer=b.layer||'field';
+    if(roll?.layer!==layer) {
+      quietRoll();
+      roll=source('s/rolling/'+layer,0,0);
+      if(!roll) return;
+      maxRolling=1;roll.layer=layer; roll.node.loop=true; roll.node.start(at);
     }
+    if(state.tick%4!==0) return;
+    const speed=layer==='field'?Math.hypot(b.vx,b.vy):Math.hypot(b.pathV,b.lateralV);
+    const params=rollingParameters(layer,speed);
+    roll.node.playbackRate.value=params.rate;
+    roll.gain.gain.setTargetAtTime(params.gain,at,.024);
+    if(roll.pan) roll.pan.pan.value=Math.max(-.85,Math.min(.85,((b.x??180)-180)/180));
   }
-  function update(state) {
-    if (context?.state !== 'running' || !master) return;
-    if (state.phase === 'over') {
-      quietEffects(); quietMusic();
-      for (const event of state.events) if (event.type === 'bonus' || event.type === 'drain') cue(event);
-      fanfare([523.25,466.16,392,311.13,261.63],'music');
+  function playPhrase(id,order,at,frame,offset=0,finale=false) {
+    const pattern=id==='classic'?0:tracks.get(id).order[order];
+    const key=finale?'high/finale':id+'/'+pattern, a=assets.get(key);
+    if(!a || offset>=a.frames) return null;
+    const voice=source(key,CABINET_GAINS.music);
+    if(!voice) return null;
+    Object.assign(voice,{id,order,pattern,key,at,frame,end:frame+a.frames,deviceEnd:at+(a.frames-offset)/RATE});
+    voice.node.onended=()=>drop(voice);
+    musicSources.add(voice);maxMusicSources=Math.max(maxMusicSources,musicSources.size);
+    voice.node.start(at,offset/RATE);
+    return voice;
+  }
+  function musicTick(state,at) {
+    const frame=state.tick*FRAMES_PER_TICK;
+    if(state.tilted) {quietMusic();return;}
+    const normal=selected;
+    if(!current) {
+      if(state.phase==='playing') current=playPhrase(normal,0,at,frame);
       return;
     }
-    if (music && state.phase === 'playing') playTheme();
-    if (effects) {
-      rolling(state);
-      for (const event of state.events) cue(event);
+    if(next && frame>=next.frame) {current=next;next=null;}
+    // Schedule the next order entry up to eight gameplay ticks ahead.
+    if(!next && frame+8*FRAMES_PER_TICK>=current.end) {
+      if(!decision) {
+        const id=normal;
+        const order=id==='classic'||id!==current.id?0:(current.order+1)%tracks.get(id).order.length;
+        decision={id,order};
+      }
+      const now=context.currentTime;
+      const start=Math.max(now,current.deviceEnd);
+      if(start>now+AUDIO_LIMITS.lookahead || musicSources.size>=2)return;
+      const elapsed=Math.max(0,Math.round((now-current.deviceEnd)*RATE));
+      // The next source starts where the preceding source actually ends in
+      // device time. Late delivery trims elapsed samples from the new phrase.
+      const pattern=decision.id==='classic'?0:tracks.get(decision.id).order[decision.order];
+      const ready=assets.get(decision.id+'/'+pattern);
+      if(!ready)return;
+      const expired=elapsed>=ready.frames;
+      next=playPhrase(decision.id,decision.order,start,expired?frame:current.end,expired?0:elapsed);
+      if(next) decision=null;
     }
   }
-  return {activate,update,suspend,
-    setMusic(value) { music = Boolean(value); if (!music) quietMusic(); },
-    setEffects(value) { effects = Boolean(value); if (!effects) quietEffects(); },
-    setVolume(value) {
-      if (Number.isFinite(value)) volume = Math.min(1,Math.max(0,value));
-      if (master) master.gain.value = volume;
+  function transport() {
+    const frame=lastTick*FRAMES_PER_TICK, voice=next && frame>=next.frame?next:current;
+    const a=voice && assets.get(voice.key), channels=[0,0,0,0];
+    const local=ended&&voice&&a?Math.floor(((context?.currentTime??0)-voice.at)*RATE):voice?frame-voice.frame:0;
+    let row=0,pattern=voice?.pattern??0;
+    if(a && local>=0 && local<a.frames && !voice.done) {
+      row=Math.floor(local/a.rowFrames);
+      if(voice.key==='high/finale') {
+        const track=tracks.get('high'), length=assets.get(firstKey('high')).frames;
+        const part=Math.floor(local/length);
+        pattern=track.order[part];row=Math.floor((local-part*length)/a.rowFrames);
+      }
+      for(const e of a.summary) {
+        const n=local-e.start;
+        if(n<0 || n>=e.duration || (!e.loop && n*PAULA_CLOCK.pal>=e.sampleLength*e.period*RATE))continue;
+        channels[e.channel]=Math.round(e.volume*envelopeStage(e,n,e.gate).level/255);
+      }
+    }
+    let queue=0;
+    const now=context?.currentTime??0;
+    for(const v of voices) if(v.at>now) queue++;
+    for(const v of musicSources) if(v.at>now)queue++;
+    return {track:voice?.id??'',pattern,row,
+      channels,voices:voices.size,rolling:roll?1:0,musicSources:musicSources.size,lastCue,cueCounts:{...cueCounts},maxRolling,maxMusicSources,
+      queue,maxVoices,maxQueue,dropped,stolen,late,buffers:buffers.size,device:context?.state??'inactive'};
+  }
+  function observeHardware(state,play) {
+    const mask=state.previousMask??0;
+    if(lastTick===1) play({type:'start'});
+    if(state.chargeTicks===1) play({type:'plunger-compress'});
+    for(let i=0;i<(state.flippers?.length??0);i++) {
+      const lift=state.flippers[i].lift,bit=1<<i;
+      if(lift===1 && lifts[i]<1) play({type:'flipper-stop',id:i});
+      if(lifts[i]>0 && lift===0) play({type:'spring',id:i});
+      if((previousMask&bit) && !(mask&bit) && lifts[i]>0) play({type:'flipper-release',id:i});
+      lifts[i]=lift;
+    }
+    if(state.tiltHeat>=1.5 && previousHeat<1.5 && !state.tilted) play({type:'warning'});
+    previousMask=mask;previousHeat=state.tiltHeat??0;
+  }
+  function update(state,{highScore=false}={}) {
+    if(disposed || ended || !Number.isSafeInteger(state.tick) || state.tick<0 || state.tick<=lastTick) return;
+    lastTick=state.tick;
+    if(paused || context?.state!=='running' || !master) return;
+    try {
+      const now=context.currentTime;
+      if(suspendedDevice) {reanchor();suspendedDevice=false;}
+      if(anchorTick===undefined) {anchorTick=lastTick;anchorTime=now+.008;}
+      let at=anchorTime+(lastTick-anchorTick)/120;
+      if(at<now-.05 || at>now+AUDIO_LIMITS.lookahead) {
+        // FixedClock can deliver twelve catch-up ticks after a long stall.
+        // Silence that batch; recover from the new device epoch.
+        if(at<now-.05) {skipUntil=lastTick+11;late++;}
+        for(const voice of voices) if(voice.at>now) drop(voice);
+        quietMusic();anchorTick=lastTick;anchorTime=at=now+.008;
+      }
+      at=Math.max(now,at);
+      if(lastTick<=skipUntil && state.phase!=='over') return;
+      if(state.phase==='over') {
+        ended=true;quietEffects();quietMusic();
+        if(effects) for(let i=0;i<Math.min(AUDIO_LIMITS.ledger,state.events.length);i++) {
+          const e=state.events[i];
+          if(e.type==='drain'||e.type==='bonus')strike(mapContact(e,state),at);
+        }
+        if(music) {
+          if(highScore) current=playPhrase('high',0,at,lastTick*FRAMES_PER_TICK,0,true);
+          else {
+            current=source('s/over',.15);
+            if(current) {
+              const v=current;v.id='over';v.at=at;v.node.onended=()=>drop(v);
+              musicSources.add(v);maxMusicSources=Math.max(maxMusicSources,1);v.node.start(at);
+            }
+          }
+        }
+      } else {
+        const play=e=>{if(effects) strike(mapContact(e,state),at);};
+        observeHardware(state,play);
+        if(effects) {
+          rolling(state,at);
+          const count=Math.min(state.events.length,AUDIO_LIMITS.ledger);
+          for(let i=0;i<count;i++) play(state.events[i]);
+          dropped+=state.events.length-count;
+        }
+        if(music) musicTick(state,at);
+      }
+      let queue=0;
+      for(const v of musicSources) if(v.at>now)queue++;
+      for(const voice of voices) if(voice.at>now) queue++;
+      maxQueue=Math.max(maxQueue,queue);
+    } catch {detach();}
+  }
+  return {activate,prepare:warm,update,suspend,reset,transport,
+    setMusic(value){music=Boolean(value);if(!music)quietMusic();},
+    setEffects(value){effects=Boolean(value);if(!effects)quietEffects();},
+    setVolume(value){if(Number.isFinite(value))volume=Math.max(0,Math.min(1,value));if(master)master.gain.value=volume;},
+    setSoundtrack(id){
+      if(id!=='classic' && !tracks.has(id)) throw RangeError('Unknown soundtrack');
+      if(id===selected) return;
+      selected=id;quietMusic();
+      if(!disposed && music)asset(firstKey(id));
     },
-    dispose() { suspend(); master?.disconnect(); if (context) void context.close(); }
+    dispose(){disposed=true;detach();}
   };
 }
