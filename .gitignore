@@ -1,1 +1,2 @@
-dist/
+dist/*
+!dist/e8-pinball.html

@@ -18,6 +18,8 @@ jobs:
           node-version: 22
       - run: node --test tests/*.test.mjs
       - run: node scripts/offline.mjs
+      - name: Check that the distributed cabinet matches source
+        run: git diff --exit-code -- dist/e8-pinball.html
       - name: Stage only public files
         run: |
           mkdir site

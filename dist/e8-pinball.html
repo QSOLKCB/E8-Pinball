@@ -1,0 +1,1512 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#111515">
+  <title>E8 Pinball — The Lost Arcade Collection</title>
+  <link rel="icon" href="data:,">
+  <style>@font-face{font-family:GeometryMatrix;src:url(data:font/woff2;base64,d09GMgABAAAAAAK4AAoAAAAAEVgAAAJtAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAAPAqbVJR4ATYCJAMwCxoABCAFghoHWBsvDQgeB3Yb10ZQCR2gerwQPM/P/c592xdFNbklkkvchqiFJB6aaIlEyEQNiWRrnlXjbwTD65CWvFnSIychhD6Z/7Wm9uiFXCI8gYxfFSsAoQo94b9NmY2vBRyfOl/WrroK6rahVk1VTm74jGgqXPZxoPPiL4hVAhNzqFTP9iPcz6DNakjldgVoQCQaQhp1MkRnTVCW8rZtMVNgb722XxBM+BkkFjgB/RL0HwCI/LUIvAQJIUgYIfiIf0e5NzczoiXGF0Wkj4SJAEyNjyTmaR8Gq2srujYsHy1fLn7U9Asfq3s7TRy+zYzXb03fhmSf0AdavuEtoZ5884exHb7+wdzqwLzS66cmuf1GvNtPnvztqtkn9KJraNm6KH1bK8hi9e+TuaaWg7tmSKCZjWBe5JqlgSh5jXPNkT3k10/Z2Nin5r+MUeJ2M0FeRoQFrn2SQVFVNrXxHExVXTVvzfaPuyWV7RoTIDn/MLnB7epfiXrgdZkybM3419QW53zT60Ifw+VLdr2W/+D5m+Afl7qlwlvY9zUn0biXhJwH2rt9so0Qvt2ipQJ8FTb5sBevvCkBDaUd/CL2LQAS5A2RifqBLfG+Z3naSvIenBMBgOLFwcsWYVwIAZZZ4SLErBFKdL+ODjsJkgYZRfc0kynZRJUYHWaNVMx+fXuLk0R2agenJwd/9s40W0RxdOXfpzPaO1ubcqsrcrml3EI4sJtErUHTJre3LZizKpVmFiszChI77IctmmD9tl2nVk1yqVZBrsaZuRTaXIwdQvHyJj+IEk10cYhTXOIWj3jFR4gaKDgKhUKRUCyUCKVCmVDeq1ADlQAA) format("woff2");font-display:block}
+:root{
+  color-scheme:dark;--coal:#121615;--surface:#1b201e;--hair:#43483e;--ink:#ece3ce;
+  --dim:#aaa99b;--brass:#d4b981;--amber:#f2ac63;--mint:#a0c8b5;
+  --mono:"IBM Plex Mono","Courier New",monospace;--sans:Inter,"Segoe UI",Arial,sans-serif
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:15px/1.45 var(--sans);min-height:100vh;
+  background-color:var(--coal);background-image:radial-gradient(ellipse at 49% 40%,#25302b99,transparent 61%),repeating-linear-gradient(0deg,transparent 0 3px,#070a090e 3px 4px)}
+button,input{font:inherit}
+button{color:inherit;cursor:pointer;border:1px solid var(--hair);border-radius:3px;background:#202522;padding:.52rem .8rem}
+button:hover{border-color:#c5ae80;background:#31342d}
+button:disabled{opacity:.46;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid #a8ddc5;outline-offset:4px}
+button[hidden],[hidden]{display:none!important}
+.symbol-library{position:absolute;width:0;height:0;overflow:hidden}
+.topbar{min-height:68px;display:flex;align-items:center;gap:25px;padding:10px max(calc((100vw - 1320px)/2),4.5vw);background:#101412;border-bottom:1px solid var(--hair)}
+.brand{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.brand svg{height:31px;width:54px;color:var(--amber)}
+.brand span{font:italic 950 27px/.95 "Archivo Black","Arial Black",Arial,sans-serif;letter-spacing:-2px;color:#f7e9cc}
+.collection-name{border-left:1px solid var(--hair);padding-left:24px;color:#c3c0ad;font-size:13px;font-weight:550;letter-spacing:.04em}
+.topbar nav{margin-left:auto;display:flex;gap:8px;align-items:center}
+.topbar nav button{display:inline-flex;align-items:center;gap:8px;border-color:transparent;background:transparent;color:#cccbbf;white-space:nowrap;padding:8px;font-size:13px}
+.topbar nav button:hover{color:var(--amber);background:#222821}
+.topbar nav svg{width:16px;height:16px;color:var(--brass)}
+.arcade-room{--field-h:clamp(430px,calc(100svh - 147px),820px);max-width:1320px;margin:auto;padding:26px 4vw 23px;min-height:calc(100svh - 116px);
+  display:grid;grid-template-columns:minmax(195px,250px) minmax(0,calc(var(--field-h) * .729 + 20px)) minmax(199px,245px);gap:clamp(20px,3.1vw,58px);justify-content:center;align-items:center}
+.marquee{border-top:2px solid var(--brass);padding:16px 0 0;min-width:0}
+.machine-index,.instrument-label,.bank h2,.objective h2,.key-guide h2,.status-strip,.bank-title>span,.volume-control,.best-line,footer,.meter-label{font:700 10px/1.35 var(--mono);text-transform:uppercase;letter-spacing:.13em}
+.machine-index{display:flex;align-items:center;gap:9px;color:#dfc59c}
+.machine-index span:last-child{color:var(--dim);font-weight:500}
+.dash{width:21px;height:5px;background:repeating-linear-gradient(116deg,var(--amber) 0 3px,transparent 3px 5px)}
+h1{font:italic 950 clamp(37px,3.32vw,53px)/.87 "Archivo Black","Arial Black",Arial,sans-serif;letter-spacing:-.064em;color:#f6e8ca;margin:24px 0}
+h1 small{display:block;font:italic 800 16px/1 "Arial Black",Arial,sans-serif;letter-spacing:.03em;color:var(--brass);margin-bottom:5px}
+.art-frame{position:relative;line-height:0;border:1px solid #82795f;background:#22312b;box-shadow:0 7px 20px #0002;padding:4px}
+.art-frame:before,.art-frame:after{content:"";position:absolute;top:7px;left:7px;width:4px;height:4px;background:#dac8a4;border-radius:50%;box-shadow:0 1px 2px #000}
+.art-frame:after{left:auto;right:7px}
+.plate-art{width:100%;height:auto}
+.tagline{color:#c4c5b7;line-height:1.55;margin:20px 0 22px;font-size:14px}
+.play-actions{display:flex;gap:7px}
+.play-actions button{font-weight:750;font-size:14px;letter-spacing:.01em;padding:12px 16px}
+.primary{background:#e8ac70;color:#201911;border:1px solid #f6cb94;border-bottom:3px solid #a1673d;display:flex;align-items:center;justify-content:center;gap:12px;flex:1;text-shadow:0 .5px #ffdca29c}
+.primary:hover{background:#f7c08b;color:#201911}
+.play-triangle{height:0;width:0;border-top:5px solid transparent;border-bottom:5px solid transparent;border-left:7px solid #402d1b}
+.table-station{min-width:0;width:100%;justify-self:center}
+.metal-rim{padding:9px;position:relative;background:linear-gradient(90deg,#111615,#83867d 3px,#373d38 7px,#171b18 11px,#161b19 97%,#a5aaa0 98%,#353a37 99%,#111413);box-shadow:0 12px 25px #0008,inset 0 1px #c5c6b5,inset 0 -2px #676c60,0 0 0 1px #080a09;border-radius:8px;overflow:hidden}
+#playfield{display:block;width:100%;height:auto;aspect-ratio:360/494;background:#142323;box-shadow:0 0 0 1px #a3a38d}
+.screw{position:absolute;width:5px;height:5px;border-radius:100%;background:linear-gradient(128deg,#c2c3ad 42%,#272b25 46% 55%,#777969 58%);box-shadow:0 0 0 1px #171b16}
+.tl{left:3px;top:3px}.tr{right:3px;top:3px}.bl{left:3px;bottom:3px}.br{right:3px;bottom:3px}
+.touch-panel{display:none}
+.operator{align-self:center;min-width:0}
+.status-strip{display:flex;align-items:center;gap:8px;color:var(--mint);margin-bottom:12px}
+.status-lamp{width:7px;height:7px;border-radius:50%;background:#a0dfb8;box-shadow:0 0 8px #94c99d5c}
+.counter{padding:15px 15px 12px;background:radial-gradient(circle,#483429 27%,transparent 32%) 0 0/4px 4px,#251f19;border:1px solid #75644b;box-shadow:inset 0 0 12px #0a0a08;border-radius:2px;overflow:hidden}
+.counter .instrument-label,.best-line{color:#e7b783}
+#score{display:block;font:clamp(25px,2.8vw,41px)/1.25 GeometryMatrix,var(--mono);color:#ffbf78;white-space:nowrap;margin:6px 0 11px;letter-spacing:-.005em;text-shadow:0 0 6px #dd692c62}
+.best-line{display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid #66513c;padding-top:8px;font-size:9px}
+#best{font-size:13px;letter-spacing:.03em}
+.meters{display:grid;grid-template-columns:.9fr 1.1fr;border-bottom:1px solid var(--hair);padding:15px 0 13px}
+.meters>div+div{border-left:1px solid var(--hair);padding-left:16px}
+.instrument-label,.bank h2,.objective h2,.key-guide h2{color:#bdbdab;display:block;margin:0}
+.meters strong{display:block;font:700 26px/1.2 var(--mono);letter-spacing:-.07em;color:var(--ink);margin-top:5px}
+.meters small{font-size:14px;color:#a8aa9c;letter-spacing:-.03em}
+.bank,.objective,.key-guide{padding:15px 0;border-bottom:1px solid var(--hair)}
+.bank-title{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.bank-title>span{color:#c5bea7;font-size:9px;letter-spacing:0}
+.insert-row{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:10px}
+.insert-row i{background:#232a25;border:1px solid #505549;border-radius:2px;text-align:center;color:#c8c7af;font:600 12px/22px var(--mono);box-shadow:inset 0 -2px #141916}
+.insert-row i.lit{color:#261e10;background:#eac989;border-color:#eddfab}
+.objective h2{color:#d6b077}
+.objective p{margin:6px 0 0;font-size:14px;line-height:1.5;color:#efe4cb}
+.key-guide dl{margin:8px 0 0;display:grid;gap:4px}.key-guide dl>div{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#bfc5b7}
+kbd{color:#d8dccd;font:600 10px/15px var(--mono);border:1px solid #53594f;background:#242a25;border-radius:3px;display:inline-block;padding:0 5px;min-width:19px;margin-left:4px;text-align:center;box-shadow:0 1px #0a0c0a}
+.sound-panel{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:12px}
+.sound-switches{display:flex;gap:5px}.sound-switches button{font:600 11px/1.2 var(--mono);padding:6px 8px;color:#c5c8b8}
+.sound-switches button[aria-pressed=true]{border-color:#9faf96;color:#c5e5c9;background:#27382d}
+.volume-control{display:flex;align-items:center;gap:5px;color:var(--dim);font-size:9px;letter-spacing:.04em}
+input[type=range]{width:50px;height:14px;margin:0;accent-color:#cfb580}
+footer{display:flex;align-items:center;gap:22px;max-width:1320px;margin:0 auto;padding:15px 4vw 17px;color:#a4a698;letter-spacing:.09em;font-size:9px}
+footer>span:first-child{color:#c8c3ae;font-weight:800}
+.footer-trace{flex:1;border-bottom:1px solid #3c453a}
+footer b{color:#bf8d51;padding:0 4px}
+dialog{width:min(430px,90vw);max-height:80svh;color:var(--ink);background:#1a201d;border:1px solid #9a8867;box-shadow:0 14px 95px #000a;border-radius:4px;padding:24px}
+dialog::backdrop{background:#090d0bdd;backdrop-filter:blur(3px)}
+.dialog-head{display:flex;align-items:center;gap:15px;justify-content:space-between;padding-bottom:13px;border-bottom:1px solid var(--hair)}
+.dialog-head h2{font:800 22px/1.2 var(--sans);margin:0;letter-spacing:-.03em}
+#dialog-close{font-size:21px;padding:0;width:32px;height:32px}
+#dialog-body{font-size:14px;color:#d2d4c6}
+#dialog-body p{margin:14px 0}
+#dialog-body li{padding:5px 0}
+#dialog-body button{margin:4px 5px 4px 0}
+#dialog-body a{color:var(--amber)}
+#dialog-body ol{padding-left:25px}
+@media(max-height:720px) and (min-width:851px){
+  .topbar{min-height:55px}.arcade-room{--field-h:clamp(400px,calc(100svh - 110px),610px);padding-top:13px;padding-bottom:13px;min-height:0}
+  .marquee{padding-top:12px}.tagline{margin:14px 0}.bank,.objective,.key-guide{padding:10px 0}
+  .meters{padding:10px 0}.counter{padding:10px 12px}.operator .status-strip{margin-bottom:7px}
+  footer{padding-top:8px;padding-bottom:8px}
+}
+@media(max-width:1050px){.arcade-room{padding-left:2.5vw;padding-right:2.5vw;gap:20px;grid-template-columns:minmax(160px,210px) minmax(0,calc(var(--field-h)*.729 + 20px)) minmax(180px,210px)}
+.collection-name{display:none}h1{font-size:36px}.sound-panel{gap:6px}}
+@media(max-width:850px){
+  .topbar{padding:7px 3vw;min-height:47px;gap:10px}.brand svg{width:37px;height:22px}.brand span{font-size:19px;letter-spacing:-1px}
+  .topbar nav{gap:3px}.topbar nav button{font-size:12px;padding:6px}.topbar nav svg{width:15px;height:15px}
+  .arcade-room{display:flex;flex-direction:column;gap:10px;padding:10px 10px 0;min-height:0;width:min(100%,540px)}
+  .marquee{display:flex;align-items:center;justify-content:space-between;gap:9px;width:100%;border:0;padding:0}
+  .title-block .machine-index,.art-frame,.tagline{display:none}h1{font:italic 900 18px/.95 "Arial Black",Arial,sans-serif;letter-spacing:-.04em;margin:0}h1 small{font:600 9px/1.1 var(--mono);letter-spacing:.06em;margin:0}h1 br:after{content:" "}
+  .play-actions button{padding:8px 10px;font-size:12px}
+  .table-station{width:min(100%,calc((100svh - 185px)*.729));min-width:min(100%,210px)}
+  .metal-rim{padding:6px}.operator{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}
+  .operator .status-strip{grid-column:1/-1;margin-bottom:0;font-size:9px}.counter{padding:9px 12px}
+  #score{font-size:27px;margin:3px 0}.meters{align-self:center;border:0}
+  .operator .objective,.operator .bank,.operator .key-guide{padding:4px 0 12px}.operator .sound-panel{align-self:center}
+  footer{padding:13px 12px;gap:10px;font-size:8px}
+}
+@media(pointer:coarse),(max-width:850px){
+  .touch-panel{display:flex;margin:6px 0 0;gap:4px}.touch-panel button{flex:1;touch-action:none;user-select:none;-webkit-user-select:none;font:700 10px var(--mono);padding:0 3px;height:36px}
+  .touch-panel button:active{background:#b3976e;color:#211e17}
+}
+@media(pointer:coarse) and (min-width:851px){.arcade-room{--field-h:clamp(360px,calc(100svh - 185px),770px)}}
+@media(max-width:490px){.topbar nav button{padding:7px}.topbar nav button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.topbar nav svg{width:19px;height:19px}.operator{gap:8px}.sound-panel{flex-direction:column;align-items:flex-start}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+@media(max-width:850px){
+  .arcade-room{display:grid;grid-template-columns:1.2fr 1fr;gap:7px 12px}
+  .marquee{grid-column:1/-1;grid-row:1}
+  .operator{display:contents}
+  .counter{grid-column:1;grid-row:2;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 5px;padding:5px 8px}
+  .counter .instrument-label{font-size:8px}.counter .best-line{display:none}
+  #score{font-size:21px;line-height:1.2;margin:0}
+  .meters{grid-column:2;grid-row:2;padding:0}
+  .meters strong{display:inline-block;font-size:14px;margin:0}.meters small{font-size:10px}
+  .meters .instrument-label{font-size:8px}.meters>div+div{padding-left:8px}
+  .table-station{grid-column:1/-1;grid-row:3;width:min(100%,calc((100svh - 201px)*.729))}
+  .operator .status-strip{grid-row:4;margin-top:3px}
+}
+body[data-mode=active] #start,body[data-mode=attract] #pause,body[data-mode=ended] #pause,body[data-mode=paused] #pause{display:none}
+body[data-mode=active] #pause{width:100%}
+@media(max-width:850px){.table-station{width:min(100%,calc((100svh - 215px)*.729))}}
+@media(max-height:450px) and (min-width:550px) and (max-width:850px){
+  .arcade-room{max-width:none;width:100%;height:auto;grid-template-columns:minmax(125px,1fr) auto minmax(125px,1fr);gap:5px 12px;align-items:start;padding:5px 10px;justify-content:center}
+  .table-station{grid-column:2;grid-row:1/8;width:calc((100svh - 108px)*.729);min-width:0}
+  .marquee{grid-area:1/1;display:grid;gap:6px}.counter{grid-area:1/3}.meters{grid-area:2/3}.operator .status-strip{grid-area:2/1}.bank{grid-area:3/3}.objective{grid-area:3/1}.key-guide{grid-area:4/1}.sound-panel{grid-area:4/3}.insert-row{gap:1px}.insert-row i{font-size:10px}
+  .touch-panel{gap:1px}.touch-panel button{font-size:8px;padding:0 1px}
+}
+#dialog-body .machine-list{list-style:none;counter-reset:machine;padding:0;margin:14px 0 0;display:grid;gap:5px}
+.machine-list li{counter-increment:machine;display:grid;grid-template-columns:29px 1fr auto;gap:9px;align-items:center;border:1px solid #3b443b;background:#171d19;color:#cccebf}
+#dialog-body .machine-list li{padding:9px}
+.machine-list li:before{content:counter(machine,decimal-leading-zero);font:600 11px var(--mono);border-right:1px solid var(--hair);color:#a9aa97}
+.machine-list small{font:600 9px var(--mono);color:#a1a699;text-align:right}
+.machine-list li:first-child{background:#303024;border-color:#a48c61;color:#ffe1ad}
+.machine-list li:first-child small,.machine-list li:first-child:before{color:#ebbc80}
+@media(max-width:450px){.machine-list li{grid-template-columns:21px 1fr;gap:3px 8px}.machine-list small{grid-column:2;text-align:left}.machine-list li:before{grid-row:span 2}}
+</style>
+</head>
+<body>
+  <svg class="symbol-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="mark" viewBox="0 0 71 40"><g fill="currentColor" transform="translate(8 0) skewX(-13)">
+        <path d="M0 0H25V8H8V16H22V23H8V32H25V40H0Z"/>
+        <path fill-rule="evenodd" d="M31 0H54L59 5V15L54 20L59 24V35L54 40H31L27 36V25L32 20L27 16V5ZM36 8V15H50V8ZM36 24V32H50V24Z"/>
+      </g></symbol>
+      <symbol id="grid" viewBox="0 0 20 20"><path d="M2 2h6v6H2zm10 0h6v6h-6zM2 12h6v6H2zm10 0h6v6h-6z" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+      <symbol id="trophy" viewBox="0 0 20 20"><path d="M6 3h8v5a4 4 0 0 1-8 0zm0 1H2v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 2v4m-4 1h8" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+      <symbol id="book" viewBox="0 0 20 20"><path d="M10 5Q6 2 2 4v12q4-2 8 1 4-3 8-1V4q-4-2-8 1Zm0 0v12" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+    </defs>
+  </svg>
+  <header class="topbar">
+    <div class="brand"><svg viewBox="0 0 71 40" aria-hidden="true"><use href="#mark"/></svg><span>PINBALL</span></div>
+    <span class="collection-name">The Lost Arcade Collection</span>
+    <nav aria-label="Cabinet menu">
+      <button id="machines" type="button"><svg aria-hidden="true"><use href="#grid"/></svg><span>Machines</span></button>
+      <button id="scores" type="button"><svg aria-hidden="true"><use href="#trophy"/></svg><span>High scores</span></button>
+      <button id="help" type="button"><svg aria-hidden="true"><use href="#book"/></svg><span>How to play</span></button>
+    </nav>
+  </header>
+  <main class="arcade-room">
+    <aside class="marquee">
+      <div class="title-block">
+        <div class="machine-index"><span class="dash"></span>TABLE 01 <span>/ 08</span></div>
+        <h1><small>THE</small>GEOMETRY<br>MACHINE</h1>
+      </div>
+      <div class="art-frame">
+        <svg class="plate-art" viewBox="0 0 264 180" role="img" aria-label="Original screenprint of an amber orbital globe over a wireframe landscape">
+          <defs>
+            <clipPath id="poster-disc"><circle cx="170" cy="56" r="59"/></clipPath>
+            <pattern id="etch" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 5L5 0" stroke="#999d82" stroke-width=".5"/></pattern>
+            <pattern id="print-grain" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".55" fill="#222b27" opacity=".3"/></pattern>
+            <path id="ridge" d="M-22 125 Q2 104 20 108 T57 93 Q71 78 92 99 T133 111 Q145 112 171 126 T215 110 Q242 80 278 98"/>
+          </defs>
+          <rect width="264" height="180" fill="#24332f"/><rect width="264" height="180" fill="url(#etch)" opacity=".42"/>
+          <circle cx="170" cy="56" r="61" fill="#0e1a1b"/><circle cx="170" cy="56" r="59" fill="#f0a260"/>
+          <g clip-path="url(#poster-disc)" fill="none" stroke="#965433" stroke-width=".8" transform="rotate(-16 170 56)">
+            <ellipse cx="170" cy="56" rx="52" ry="59"/><ellipse cx="170" cy="56" rx="40" ry="59"/><ellipse cx="170" cy="56" rx="23" ry="59"/><path d="M170 -5v123"/>
+            <ellipse cx="170" cy="15" rx="60" ry="12"/><ellipse cx="170" cy="34" rx="69" ry="14"/><ellipse cx="170" cy="55" rx="69" ry="14"/><ellipse cx="170" cy="77" rx="69" ry="14"/><ellipse cx="170" cy="97" rx="60" ry="12"/>
+          </g>
+          <g fill="none" stroke="#fbe6bd" transform="rotate(-28 165 64)"><ellipse cx="165" cy="64" rx="93" ry="15"/><ellipse cx="165" cy="65" rx="96" ry="16" stroke-width=".55"/></g>
+          <g fill="none" stroke="#d1b88e" stroke-width="1"><use href="#ridge"/><use href="#ridge" transform="translate(0 5)"/><use href="#ridge" transform="translate(-1 10)"/><use href="#ridge" transform="translate(-2 15)"/><use href="#ridge" transform="translate(-4 20)"/><use href="#ridge" transform="translate(-6 25)"/><use href="#ridge" transform="translate(-8 30)"/><use href="#ridge" transform="translate(-10 35)"/><use href="#ridge" transform="translate(-11 40)"/><use href="#ridge" transform="translate(-12 45)"/><use href="#ridge" transform="translate(-13 50)"/><use href="#ridge" transform="translate(-13 55)"/><use href="#ridge" transform="translate(-13 60)"/></g>
+          <rect width="264" height="180" fill="url(#print-grain)"/>
+          <g fill="#e4ceaa" font-family="monospace" font-size="6.5" letter-spacing="1.2"><text x="13" y="18">GOSSET 4₂₁</text><text x="13" y="166">240 ROOTS</text></g>
+          <g stroke="#decda6" fill="none"><path d="M13 23h21m-11-4v8m209 131h16m-8-8v16"/></g>
+        </svg>
+      </div>
+      <p class="tagline">Eight dimensions. One steel ball.<br>Infinite possibilities.</p>
+      <div class="play-actions">
+        <button id="start" class="primary" type="button"><span class="play-triangle" aria-hidden="true"></span><span id="primary-label">Start game</span></button>
+        <button id="pause" type="button">Pause</button>
+      </div>
+    </aside>
+    <section class="table-station" aria-label="Playfield">
+      <div class="metal-rim">
+        <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
+        <canvas id="playfield" width="720" height="988" role="img" aria-label="Geometry Machine pinball playfield"></canvas>
+      </div>
+      <div class="touch-panel" aria-label="Touch controls">
+        <button data-action="left" data-control="left" type="button">◀ Flip</button>
+        <button data-action="nudgeLeft" type="button" aria-label="Nudge left">↖</button>
+        <button data-action="plunger" data-control="launch" type="button">Launch</button>
+        <button data-action="nudgeRight" type="button" aria-label="Nudge right">↗</button>
+        <button data-action="right" data-control="right" type="button">Flip ▶</button>
+      </div>
+    </section>
+    <aside class="operator">
+      <div class="status-strip"><span class="status-lamp"></span><span id="status">Attract mode</span></div>
+      <section class="counter" aria-label="Scoreboard">
+        <span class="instrument-label">Player score</span><output id="score">0000000</output>
+        <div class="best-line"><span>High score</span><output id="best">0</output></div>
+      </section>
+      <div class="meters">
+        <div><span class="instrument-label">Ball</span><strong><span id="ball">1</span><small> / 3</small></strong></div>
+        <div><span class="instrument-label">Multiplier</span><strong id="multiplier">1×</strong></div>
+      </div>
+      <section class="bank"><div class="bank-title"><h2>Dimension bank</h2><span><b id="roots">0</b> / 240</span></div>
+        <div class="insert-row" aria-label="Dimension lamps"><i data-dimension="0">1</i><i data-dimension="1">2</i><i data-dimension="2">3</i><i data-dimension="3">4</i><i data-dimension="4">5</i><i data-dimension="5">6</i><i data-dimension="6">7</i><i data-dimension="7">8</i></div>
+      </section>
+      <div class="objective"><h2>Current objective</h2><p id="objective" aria-live="polite">Light all eight dimension targets.</p></div>
+      <section class="key-guide"><h2>Cabinet controls</h2><dl>
+        <div><dt>Flippers</dt><dd><kbd>A</kbd><kbd>D</kbd></dd></div>
+        <div><dt>Plunger</dt><dd><kbd>SPACE</kbd></dd></div>
+        <div><dt>Nudge</dt><dd><kbd>Z</kbd><kbd>X</kbd></dd></div>
+      </dl></section>
+      <div class="sound-panel"><div class="sound-switches"><button type="button" id="sound" aria-pressed="false">Sound</button><button type="button" id="music" aria-pressed="false">Music</button></div><label class="volume-control">Volume<input id="volume" aria-label="Volume" type="range" min="0" max="1" step=".05" value=".5"></label></div>
+    </aside>
+  </main>
+  <footer><span>QSOL–IMC</span><span class="footer-trace" aria-hidden="true"></span><span>THE LOST ARCADE COLLECTION <b> / </b> V0.1.0</span></footer>
+  <dialog id="overlay" aria-labelledby="dialog-title"><div class="dialog-head"><h2 id="dialog-title">Cabinet</h2><button id="dialog-close" aria-label="Close dialog" type="button">×</button></div><div id="dialog-body"></div></dialog>
+  <script type="importmap">{"imports":{"e8/game/cabinet.js":"data:text/javascript;base64,Ly8gU1BEWC1MaWNlbnNlLUlkZW50aWZpZXI6IEFwYWNoZS0yLjAKaW1wb3J0IHtGaXhlZENsb2NrfSBmcm9tICdlOC92ZW5kb3IvdmFuaWxsYWpzL21vZHVsZXMvdGltZS9pbmRleC5qcyc7CmltcG9ydCB7VEFCTEUsIEhaLCBJTlBVVCwgY3JlYXRlR2FtZSwgc3RlcEdhbWV9IGZyb20gJ2U4L2dhbWUvY29yZS9nYW1lLmpzJzsKaW1wb3J0IHtjcmVhdGVSZWNvcmRlcn0gZnJvbSAnZTgvZ2FtZS9jb3JlL3JlcGxheS5qcyc7CmltcG9ydCB7Y3JlYXRlUmVuZGVyZXJ9IGZyb20gJ2U4L2dhbWUvcmVuZGVyLmpzJzsKaW1wb3J0IHtjcmVhdGVJbnB1dH0gZnJvbSAnZTgvZ2FtZS9pbnB1dC5qcyc7CmltcG9ydCB7Y3JlYXRlQXVkaW99IGZyb20gJ2U4L2dhbWUvYXVkaW8uanMnOwppbXBvcnQge2xvYWRTY29yZXMsIGFkZFNjb3JlfSBmcm9tICdlOC9nYW1lL3BlcnNpc3RlbmNlLmpzJzsKCmNvbnN0ICQgPSBpZCA9PiBkb2N1bWVudC5nZXRFbGVtZW50QnlJZChpZCk7CmNvbnN0IHRleHQgPSAoaWQsIHZhbHVlKSA9PiB7CiAgY29uc3Qgbm9kZSA9ICQoaWQpOwogIGNvbnN0IHN0ciA9IFN0cmluZyh2YWx1ZSk7CiAgaWYgKG5vZGUudGV4dENvbnRlbnQgIT09IHN0cikgbm9kZS50ZXh0Q29udGVudCA9IHN0cjsKfTsKY29uc3QgZm9ybWF0ID0gbiA9PiBuLnRvTG9jYWxlU3RyaW5nKCdlbi1VUycpOwokKCdwbGF5ZmllbGQnKS50YWJJbmRleCA9IC0xOwpjb25zdCBmb2N1c1RhYmxlID0gKCkgPT4gJCgncGxheWZpZWxkJykuZm9jdXMoe3ByZXZlbnRTY3JvbGw6dHJ1ZX0pOwpjb25zdCByZW5kZXJlciA9IGNyZWF0ZVJlbmRlcmVyKCQoJ3BsYXlmaWVsZCcpLCBUQUJMRSk7CmNvbnN0IGNsb2NrID0gbmV3IEZpeGVkQ2xvY2soe3N0ZXA6MSAvIEhaLCBtYXhGcmFtZTowLjEsIG1heFN0ZXBzOjEyfSk7CmNvbnN0IGF1ZGlvID0gY3JlYXRlQXVkaW8oKTsKY29uc3QgbW90aW9uID0gbWF0Y2hNZWRpYSgnKHByZWZlcnMtcmVkdWNlZC1tb3Rpb246IHJlZHVjZSknKTsKY29uc3QgZGlhbG9nID0gJCgnb3ZlcmxheScpOwpsZXQgbW9kZSA9ICdhdHRyYWN0JzsKbGV0IHJlY29yZGVyID0gY3JlYXRlUmVjb3JkZXIoMSk7CmxldCBkZW1vID0gY3JlYXRlR2FtZSg4KTsKbGV0IHNjb3JlcyA9IGxvYWRTY29yZXMoKTsKbGV0IGNvbXBsZXRlZCA9IG51bGw7CmxldCBwcmV2aW91c0ZyYW1lOwpsZXQgY2FuY2VsTmV4dCA9IGZhbHNlOwpsZXQgbXVzaWMgPSB0cnVlOwpsZXQgZWZmZWN0cyA9IHRydWU7CmxldCBsYXN0Tm90aWNlID0gJyc7CmxldCBub3RpY2VVbnRpbCA9IDA7CmNvbnN0IGRpbUxhbXBzID0gWy4uLmRvY3VtZW50LnF1ZXJ5U2VsZWN0b3JBbGwoJ1tkYXRhLWRpbWVuc2lvbl0nKV07CmNvbnN0IG1hY2hpbmVzID0gWydUaGUgR2VvbWV0cnkgTWFjaGluZScsICdDcml0aWNhbCBNYXNzJywgJ0NpcmN1aXQgT3ZlcmRyaXZlJywgJ09yYml0YWwgUmVsYXknLAogICdUaGUgRGlmZmVyZW5jZSBFbmdpbmUnLCAnQ29wcGVyICYgUGF1bGEnLCAnVGhlIE1hY2hpbmUgRHJlYW1zJywgJ0JleW9uZCB0aGUgTGF0dGljZSddOwoKZnVuY3Rpb24gc3luYygpIHsKICBjb25zdCBzID0gcmVjb3JkZXIuc3RhdGU7CiAgY29uc3QgbGl2ZSA9IG1vZGUgPT09ICdhY3RpdmUnOwogIGRvY3VtZW50LmJvZHkuZGF0YXNldC5tb2RlID0gbW9kZTsKICBkb2N1bWVudC5ib2R5LmRhdGFzZXQucGhhc2UgPSBzLnBoYXNlOwogIHRleHQoJ3Njb3JlJywgU3RyaW5nKHMuc2NvcmUpLnBhZFN0YXJ0KDcsJzAnKSk7CiAgdGV4dCgnYmVzdCcsIGZvcm1hdChzY29yZXNbMF0gfHwgMCkpOwogIHRleHQoJ2JhbGwnLCBzLmJhbGxOdW1iZXIpOwogIHRleHQoJ211bHRpcGxpZXInLCBzLm11bHRpcGxpZXIgKyAnw5cnKTsKICB0ZXh0KCdyb290cycsIHMucm9vdENvdW50KTsKICB0ZXh0KCdvYmplY3RpdmUnLCBtb2RlID09PSAnYXR0cmFjdCcgPyAnTGlnaHQgYWxsIGVpZ2h0IGRpbWVuc2lvbnMnIDoKICAgIG1vZGUgPT09ICdwYXVzZWQnID8gJ1ByZXNzIFAgdG8gcmVzdW1lJyA6IG1vZGUgPT09ICdlbmRlZCcgPyAnVGhyZWUgYmFsbHMgY29tcGxldGUnIDoKICAgIHMudGljayA8IG5vdGljZVVudGlsID8gbGFzdE5vdGljZSA6IHMucGhhc2UgPT09ICdzaG9vdGVyJyA/ICdIb2xkIFNwYWNlLCB0aGVuIHJlbGVhc2UgdG8gbGF1bmNoJyA6IHMub2JqZWN0aXZlKTsKICB0ZXh0KCdzdGF0dXMnLCBsaXZlID8gKHMucGhhc2UgPT09ICdzaG9vdGVyJyA/ICdCYWxsIGluIHNob290ZXInIDogJ0JhbGwgaW4gcGxheScpIDoKICAgICh7YXR0cmFjdDonQXR0cmFjdCBtb2RlJywgcGF1c2VkOidQYXVzZWQnLCBlbmRlZDonR2FtZSBvdmVyJ30pW21vZGVdKTsKICB0ZXh0KCdwcmltYXJ5LWxhYmVsJywgbGl2ZSA/ICdHYW1lIGluIHByb2dyZXNzJyA6IG1vZGUgPT09ICdwYXVzZWQnID8gJ1Jlc3VtZSBnYW1lJyA6ICdTdGFydCBnYW1lJyk7CiAgJCgnc3RhcnQnKS5kaXNhYmxlZCA9IGxpdmU7CiAgJCgncGF1c2UnKS5kaXNhYmxlZCA9IG1vZGUgPT09ICdhdHRyYWN0JyB8fCBtb2RlID09PSAnZW5kZWQnOwogIHRleHQoJ3BhdXNlJywgbW9kZSA9PT0gJ3BhdXNlZCcgPyAnUmVzdW1lJyA6ICdQYXVzZScpOwogICQoJ3BhdXNlJykuc2V0QXR0cmlidXRlKCdhcmlhLWxhYmVsJywgbW9kZSA9PT0gJ3BhdXNlZCcgPyAnUmVzdW1lIGdhbWUnIDogJ1BhdXNlIGdhbWUnKTsKICAkKCdzb3VuZCcpLnNldEF0dHJpYnV0ZSgnYXJpYS1wcmVzc2VkJywgU3RyaW5nKGVmZmVjdHMpKTsKICAkKCdtdXNpYycpLnNldEF0dHJpYnV0ZSgnYXJpYS1wcmVzc2VkJywgU3RyaW5nKG11c2ljKSk7CiAgZm9yIChjb25zdCBsYW1wIG9mIGRpbUxhbXBzKSBsYW1wLmNsYXNzTGlzdC50b2dnbGUoJ2xpdCcsIEJvb2xlYW4ocy5saXRNYXNrICYgKDEgPDwgTnVtYmVyKGxhbXAuZGF0YXNldC5kaW1lbnNpb24pKSkpOwp9CgpmdW5jdGlvbiBzdGFydCgpIHsKICBpZiAoZGlhbG9nLm9wZW4pIHJldHVybjsKICBpZiAobW9kZSA9PT0gJ2FjdGl2ZScgfHwgbW9kZSA9PT0gJ3BhdXNlZCcpIHsgdG9nZ2xlUGF1c2UoKTsgcmV0dXJuOyB9CiAgcmVjb3JkZXIgPSBjcmVhdGVSZWNvcmRlcigxKTsKICBub3RpY2VVbnRpbCA9IDA7CiAgY2FuY2VsTmV4dCA9IGZhbHNlOwogIG1vZGUgPSAnYWN0aXZlJzsKICBmb2N1c1RhYmxlKCk7CiAgcHJldmlvdXNGcmFtZSA9IHVuZGVmaW5lZDsKICBjbG9jay5yZXNldCgpOwogIGNsb2NrLnNldFBhdXNlZChmYWxzZSk7CiAgc3luYygpOwp9CmZ1bmN0aW9uIHBhdXNlKCkgewogIGlmIChtb2RlICE9PSAnYWN0aXZlJykgcmV0dXJuOwogIG1vZGUgPSAncGF1c2VkJzsKICBpbnB1dC5yZWxlYXNlKCk7CiAgY2FuY2VsTmV4dCA9IHRydWU7CiAgY2xvY2suc2V0UGF1c2VkKHRydWUpOwogIGF1ZGlvLnN1c3BlbmQoKTsKICBzeW5jKCk7Cn0KZnVuY3Rpb24gdG9nZ2xlUGF1c2UoKSB7CiAgaWYgKGRpYWxvZy5vcGVuKSByZXR1cm47CiAgaWYgKG1vZGUgPT09ICdhY3RpdmUnKSBwYXVzZSgpOwogIGVsc2UgaWYgKG1vZGUgPT09ICdwYXVzZWQnKSB7CiAgICBpbnB1dC5yZWxlYXNlKCk7CiAgICBtb2RlID0gJ2FjdGl2ZSc7CiAgICBmb2N1c1RhYmxlKCk7CiAgICBwcmV2aW91c0ZyYW1lID0gdW5kZWZpbmVkOwogICAgY2xvY2suc2V0UGF1c2VkKGZhbHNlKTsKICAgIGF1ZGlvLmFjdGl2YXRlKCk7CiAgICBzeW5jKCk7CiAgfQp9CmNvbnN0IGlucHV0ID0gY3JlYXRlSW5wdXQoewogIHdpbmRvdywgZG9jdW1lbnQsIG9uQWN0aXZhdGUoYWN0aW9uKSB7CiAgICBpZiAoZGlhbG9nLm9wZW4pIHJldHVybjsKICAgIGF1ZGlvLmFjdGl2YXRlKCk7CiAgICBpZiAoYWN0aW9uICYmIG1vZGUgPT09ICdhdHRyYWN0Jykgc3RhcnQoKTsKICB9LCBvblN0YXJ0OnN0YXJ0LCBvblBhdXNlOnRvZ2dsZVBhdXNlLCBvbkJsdXI6cGF1c2UKfSk7CmZ1bmN0aW9uIHNob3codGl0bGUsIC4uLm5vZGVzKSB7CiAgcGF1c2UoKTsKICBpbnB1dC5yZWxlYXNlKCk7CiAgdGV4dCgnZGlhbG9nLXRpdGxlJywgdGl0bGUpOwogICQoJ2RpYWxvZy1ib2R5JykucmVwbGFjZUNoaWxkcmVuKC4uLm5vZGVzKTsKICBpZiAoIWRpYWxvZy5vcGVuKSBkaWFsb2cuc2hvd01vZGFsKCk7Cn0KZnVuY3Rpb24gZWxlbWVudCh0YWcsIGNvbnRlbnQpIHsKICBjb25zdCBub2RlID0gZG9jdW1lbnQuY3JlYXRlRWxlbWVudCh0YWcpOwogIG5vZGUudGV4dENvbnRlbnQgPSBjb250ZW50OwogIHJldHVybiBub2RlOwp9CmZ1bmN0aW9uIGRvd25sb2FkUmVwbGF5KCkgewogIGNvbnN0IGxpbmsgPSBlbGVtZW50KCdhJywnU2F2ZSByZXBsYXknKTsKICBjb25zdCB1cmwgPSBVUkwuY3JlYXRlT2JqZWN0VVJMKG5ldyBCbG9iKFtKU09OLnN0cmluZ2lmeShjb21wbGV0ZWQpXSwge3R5cGU6J2FwcGxpY2F0aW9uL2pzb24nfSkpOwogIGxpbmsuaHJlZiA9IHVybDsKICBsaW5rLmRvd25sb2FkID0gJ2U4LWdlb21ldHJ5LXJlcGxheS5qc29uJzsKICBsaW5rLmNsaWNrKCk7CiAgc2V0VGltZW91dCgoKSA9PiBVUkwucmV2b2tlT2JqZWN0VVJMKHVybCksIDEwMDApOwp9CmZ1bmN0aW9uIHNjb3JlTGlzdCgpIHsKICBpZiAoIXNjb3Jlcy5sZW5ndGgpIHJldHVybiBlbGVtZW50KCdwJywgJ0ZpbmlzaCBhIHRocmVlLWJhbGwgZ2FtZSB0byBzZXQgdGhlIGZpcnN0IHNjb3JlLicpOwogIGNvbnN0IGxpc3QgPSBlbGVtZW50KCdvbCcsJycpOwogIGZvciAoY29uc3Qgc2NvcmUgb2Ygc2NvcmVzKSBsaXN0LmFwcGVuZChlbGVtZW50KCdsaScsZm9ybWF0KHNjb3JlKSkpOwogIHJldHVybiBsaXN0Owp9CmZ1bmN0aW9uIHN1bW1hcnkoKSB7CiAgY29uc3QgcyA9IHJlY29yZGVyLnN0YXRlOwogIGNvbnN0IHNhdmUgPSBjb21wbGV0ZWQgPyBlbGVtZW50KCdidXR0b24nLCAnU2F2ZSByZXBsYXknKSA6IGVsZW1lbnQoJ3AnLCAnUmVwbGF5IGxpbWl0IG9mIG9uZSBob3VyIHJlYWNoZWQuJyk7CiAgaWYgKGNvbXBsZXRlZCkgc2F2ZS5vbmNsaWNrID0gZG93bmxvYWRSZXBsYXk7CiAgc2hvdygnR2FtZSBvdmVyJywgZWxlbWVudCgncCcsZm9ybWF0KHMuc2NvcmUpICsgJyBwb2ludHMgwrcgJyArIHMucm9vdENvdW50ICsgJyByb290cyBjb2xsZWN0ZWQnKSwKICAgIGVsZW1lbnQoJ3AnLCAnQmFua3MgY29tcGxldGVkOiAnICsgcy5iYW5rcyArICcgwrcgRmluYWwgYmFsbCBib251czogJyArIGZvcm1hdChzLmJvbnVzUGFpZCkpLAogICAgZWxlbWVudCgnaDMnLCdMb2NhbCBoaWdoIHNjb3JlcycpLCBzY29yZUxpc3QoKSwgc2F2ZSk7Cn0KJCgnc3RhcnQnKS5vbmNsaWNrID0gKCkgPT4geyBhdWRpby5hY3RpdmF0ZSgpOyBzdGFydCgpOyB9OwokKCdwYXVzZScpLm9uY2xpY2sgPSB0b2dnbGVQYXVzZTsKJCgnZGlhbG9nLWNsb3NlJykub25jbGljayA9ICgpID0+IGRpYWxvZy5jbG9zZSgpOwokKCdoZWxwJykub25jbGljayA9ICgpID0+IHNob3coJ0hvdyB0byBwbGF5JywKICBlbGVtZW50KCdwJywnSG9sZCBTcGFjZSB0byBjb21wcmVzcyB0aGUgc3ByaW5nLiBSZWxlYXNlIGF0IDQy4oCTNjIlIGZvciBhIHNraWxsIHNob3QuJyksCiAgZWxlbWVudCgncCcsJ0ZsaXAgd2l0aCBsZWZ0L3JpZ2h0IFNoaWZ0LCBBL0Qgb3IgdGhlIGFycm93IGtleXMuIFRhcCBaIG9yIFggdG8gbnVkZ2UuIFJlcGVhdGVkIG51ZGdlcyBjYW4gdGlsdCB0aGUgbWFjaGluZS4gUCBvciBFc2NhcGUgcGF1c2VzLicpLAogIGVsZW1lbnQoJ3AnLCdIaXQgdGhlIGVpZ2h0IG51bWJlcmVkIHRhcmdldHMuIE5laWdoYm91cmluZyBkaW1lbnNpb25zIGVhcm4gc2VxdWVuY2UgYm9udXNlcy4gQ29tcGxldGUgYSBiYW5rIHRvIHJhaXNlIHlvdXIgYm9udXMgbXVsdGlwbGllciBhbmQgb3BlbiB0aGUgR29zc2V0IGphY2twb3QuJyksCiAgZWxlbWVudCgncCcsJ09uIGEgc3RhbmRhcmQgZ2FtZXBhZCB1c2UgdGhlIHNob3VsZGVycyB0byBmbGlwLCBBIHRvIGxhdW5jaCwgWC9CIHRvIG51ZGdlIGFuZCBTdGFydCB0byBzdGFydCBvciBwYXVzZS4nKSk7CiQoJ21hY2hpbmVzJykub25jbGljayA9ICgpID0+IHsKICBjb25zdCBsaXN0ID0gZWxlbWVudCgnb2wnLCcnKTsKICBsaXN0LmNsYXNzTmFtZSA9ICdtYWNoaW5lLWxpc3QnOwogIGZvciAoY29uc3QgW2ksbmFtZV0gb2YgbWFjaGluZXMuZW50cmllcygpKSB7CiAgICBjb25zdCByb3cgPSBlbGVtZW50KCdsaScsJycpOwogICAgcm93LmFwcGVuZChlbGVtZW50KCdzcGFuJyxuYW1lKSxlbGVtZW50KCdzbWFsbCcsaSA/ICdGdXR1cmUgbWFjaGluZScgOiAnU2VsZWN0ZWQnKSk7CiAgICBsaXN0LmFwcGVuZChyb3cpOwogIH0KICBjb25zdCBwbGF5ID0gZWxlbWVudCgnYnV0dG9uJywgbW9kZSA9PT0gJ2FjdGl2ZScgfHwgbW9kZSA9PT0gJ3BhdXNlZCcgPyAnUmVzdW1lIEdlb21ldHJ5IE1hY2hpbmUnIDogJ1BsYXkgR2VvbWV0cnkgTWFjaGluZScpOwogIHBsYXkub25jbGljayA9ICgpID0+IHsgZGlhbG9nLmNsb3NlKCk7IGF1ZGlvLmFjdGl2YXRlKCk7IHN0YXJ0KCk7IH07CiAgc2hvdygnVGhlIGxvc3QgYXJjYWRlIGNvbGxlY3Rpb24nLGxpc3QscGxheSk7Cn07CiQoJ3Njb3JlcycpLm9uY2xpY2sgPSAoKSA9PiBzaG93KCdMb2NhbCBoaWdoIHNjb3Jlcycsc2NvcmVMaXN0KCkpOwokKCdzb3VuZCcpLm9uY2xpY2sgPSAoKSA9PiB7IGVmZmVjdHMgPSAhZWZmZWN0czsgYXVkaW8uc2V0RWZmZWN0cyhlZmZlY3RzKTsgYXVkaW8uYWN0aXZhdGUoKTsgc3luYygpOyB9OwokKCdtdXNpYycpLm9uY2xpY2sgPSAoKSA9PiB7IG11c2ljID0gIW11c2ljOyBhdWRpby5zZXRNdXNpYyhtdXNpYyk7IGF1ZGlvLmFjdGl2YXRlKCk7IHN5bmMoKTsgfTsKZm9yIChjb25zdCBidXR0b24gb2YgWyQoJ3NvdW5kJyksJCgnbXVzaWMnKV0pIHsKICBidXR0b24uYWRkRXZlbnRMaXN0ZW5lcignY2xpY2snLGUgPT4geyBpZiAoZS5kZXRhaWwgJiYgbW9kZSA9PT0gJ2FjdGl2ZScpIGZvY3VzVGFibGUoKTsgfSk7Cn0KaWYgKCQoJ3ZvbHVtZScpKSAkKCd2b2x1bWUnKS5vbnBvaW50ZXJ1cCA9ICgpID0+IHsgaWYgKG1vZGUgPT09ICdhY3RpdmUnKSBmb2N1c1RhYmxlKCk7IH07CmlmICgkKCd2b2x1bWUnKSkgJCgndm9sdW1lJykub25pbnB1dCA9IGUgPT4gYXVkaW8uc2V0Vm9sdW1lKE51bWJlcihlLnRhcmdldC52YWx1ZSkpOwphdWRpby5zZXRFZmZlY3RzKGVmZmVjdHMpOwphdWRpby5zZXRNdXNpYyhtdXNpYyk7CmlmICgkKCd2b2x1bWUnKSkgYXVkaW8uc2V0Vm9sdW1lKE51bWJlcigkKCd2b2x1bWUnKS52YWx1ZSkpOwpjb25zdCBub3RpY2VzID0ge3NraWxsOidTa2lsbCBzaG90IScsIHN5bW1ldHJ5OidTeW1tZXRyeSBjb21iaW5hdGlvbicsIHNlcXVlbmNlOidEaW1lbnNpb24gc2VxdWVuY2UnLAogIGJhbms6J0RpbWVuc2lvbiBiYW5rIGNvbXBsZXRlJywgamFja3BvdDonR29zc2V0IGphY2twb3QhJywgc2F2ZTonQmFsbCBzYXZlZCDCtyBsYXVuY2ggYWdhaW4nLCB0aWx0OidUaWx0J307CmZ1bmN0aW9uIHRpY2soKSB7CiAgY29uc3QgbWFzayA9IGlucHV0LnNhbXBsZSgpIHwgKGNhbmNlbE5leHQgPyBJTlBVVC5DQU5DRUwgOiAwKTsKICBjYW5jZWxOZXh0ID0gZmFsc2U7CiAgcmVjb3JkZXIuc3RlcChtYXNrKTsKICBjb25zdCBzID0gcmVjb3JkZXIuc3RhdGU7CiAgYXVkaW8udXBkYXRlKHMpOwogIGZvciAoY29uc3QgZXZlbnQgb2Ygcy5ldmVudHMpIHsKICAgIGlmIChldmVudC50eXBlID09PSAnYm9udXMnICYmIGV2ZW50LnBvaW50cykgewogICAgICBsYXN0Tm90aWNlID0gJ0JhbGwgYm9udXMgKycgKyBmb3JtYXQoZXZlbnQucG9pbnRzKTsKICAgICAgbm90aWNlVW50aWwgPSBzLnRpY2sgKyAyKkhaOwogICAgfSBlbHNlIGlmIChub3RpY2VzW2V2ZW50LnR5cGVdKSB7CiAgICAgIGxhc3ROb3RpY2UgPSBub3RpY2VzW2V2ZW50LnR5cGVdOwogICAgICBub3RpY2VVbnRpbCA9IHMudGljayArIEhaOwogICAgfQogIH0KICBpZiAocy5waGFzZSA9PT0gJ292ZXInKSB7CiAgICBtb2RlID0gJ2VuZGVkJzsKICAgIGNsb2NrLnNldFBhdXNlZCh0cnVlKTsKICAgIGNvbXBsZXRlZCA9IHMudGljayA8PSBIWiAqIDM2MDAgPyByZWNvcmRlci5maW5pc2goKSA6IG51bGw7CiAgICBzY29yZXMgPSBhZGRTY29yZShzY29yZXMscy5zY29yZSk7CiAgICBzeW5jKCk7CiAgICBzdW1tYXJ5KCk7CiAgfQp9Ci8vIFRoZSBzaWxlbnQgYXR0cmFjdCBnYW1lIHVzZXMgdGhlIHNhbWUgaGFyZHdhcmUsIHdpdGhvdXQgcmVjb3JkaW5nIHNjb3Jlcy4KZnVuY3Rpb24gYXR0cmFjdFRpY2soKSB7CiAgaWYgKGRlbW8ucGhhc2UgPT09ICdvdmVyJykgZGVtbyA9IGNyZWF0ZUdhbWUoOCk7CiAgbGV0IG1hc2sgPSAwOwogIGlmIChkZW1vLnBoYXNlID09PSAnc2hvb3RlcicgJiYgZGVtby50aWNrID4gSFoqMiAmJiBkZW1vLmNoYXJnZVRpY2tzIDwgMjUpIG1hc2sgPSBJTlBVVC5QTFVOR0VSOwogIGlmIChkZW1vLnBoYXNlID09PSAncGxheWluZycgJiYgZGVtby5iYWxsLnkgPiAzNzkgJiYgZGVtby5iYWxsLnZ5ID4gMCkgewogICAgbWFzayA9IGRlbW8uYmFsbC54IDwgMTcyID8gSU5QVVQuTEVGVCA6IElOUFVULlJJR0hUOwogIH0KICBzdGVwR2FtZShkZW1vLG1hc2spOwp9CmZ1bmN0aW9uIGZyYW1lKG5vdykgewogIGlucHV0LnBvbGwoKTsKICBjb25zdCBhbmltYXRlRGVtbyA9IG1vZGUgPT09ICdhdHRyYWN0JyAmJiAhbW90aW9uLm1hdGNoZXMgJiYgIWRpYWxvZy5vcGVuICYmICFkb2N1bWVudC5oaWRkZW47CiAgaWYgKHByZXZpb3VzRnJhbWUgIT09IHVuZGVmaW5lZCkgewogICAgY29uc3QgZWxhcHNlZCA9IE1hdGgubWF4KDAsbm93LXByZXZpb3VzRnJhbWUpLzEwMDA7CiAgICBpZiAobW9kZSA9PT0gJ2FjdGl2ZScpIGNsb2NrLmFkdmFuY2UoZWxhcHNlZCx0aWNrKTsKICAgIGVsc2UgaWYgKGFuaW1hdGVEZW1vKSBjbG9jay5hZHZhbmNlKGVsYXBzZWQsYXR0cmFjdFRpY2spOwogIH0KICBwcmV2aW91c0ZyYW1lID0gbm93OwogIGlmIChtb2RlID09PSAnYWN0aXZlJykgc3luYygpOwogIHJlbmRlcmVyLmRyYXcoYW5pbWF0ZURlbW8gPyBkZW1vIDogcmVjb3JkZXIuc3RhdGUse2F0dHJhY3Q6bW9kZSA9PT0gJ2F0dHJhY3QnLHJlZHVjZWRNb3Rpb246bW90aW9uLm1hdGNoZXMsbm93fSk7CiAgcmVxdWVzdEFuaW1hdGlvbkZyYW1lKGZyYW1lKTsKfQpzeW5jKCk7CnJlcXVlc3RBbmltYXRpb25GcmFtZShmcmFtZSk7Cg==","e8/vendor/vanillajs/modules/time/index.js":"data:text/javascript;base64,Ly8gU1BEWC1MaWNlbnNlLUlkZW50aWZpZXI6IEFwYWNoZS0yLjAKZXhwb3J0IGNsYXNzIEZpeGVkQ2xvY2sgewogIGNvbnN0cnVjdG9yKHtzdGVwID0gMS8xMjAsIG1heEZyYW1lID0gMC4yNSwgbWF4U3RlcHMgPSAzMiwgc25hcFRvbGVyYW5jZSA9IDB9ID0ge30pIHsKICAgIGlmICghKE51bWJlci5pc0Zpbml0ZShzdGVwKSAmJiBzdGVwID4gMCAmJiBOdW1iZXIuaXNGaW5pdGUobWF4RnJhbWUpICYmIG1heEZyYW1lID4gMCAmJgogICAgICBOdW1iZXIuaXNJbnRlZ2VyKG1heFN0ZXBzKSAmJiBtYXhTdGVwcyA+IDAgJiYgTnVtYmVyLmlzRmluaXRlKHNuYXBUb2xlcmFuY2UpICYmCiAgICAgIHNuYXBUb2xlcmFuY2UgPj0gMCAmJiBzbmFwVG9sZXJhbmNlIDwgc3RlcCAvIDIpKSB7CiAgICAgIHRocm93IG5ldyBSYW5nZUVycm9yKCdpbnZhbGlkIGZpeGVkIGNsb2NrIGxpbWl0cycpOwogICAgfQogICAgLy8gQnkgZGVmYXVsdCBubyBmcmFtZSBzbmFwcGluZyBvY2N1cnM6IGFsbCBleGlzdGluZyBjYWxsZXJzIHJldGFpbiB0aGVpcgogICAgLy8gb3JpZ2luYWwgdGljay9hbHBoYS9kcm9wcGVkIGJlaGF2aW91ci4gT3B0LWluIHNuYXBwaW5nIHJlcGF5cyBpdHMgZHJpZnQuCiAgICBPYmplY3QuYXNzaWduKHRoaXMsIHtzdGVwLCBtYXhGcmFtZSwgbWF4U3RlcHMsIHNuYXBUb2xlcmFuY2UsCiAgICAgIGRyaWZ0OjAsIGFjY3VtdWxhdG9yOjAsIHBhdXNlZDpmYWxzZSwgdGlja3M6MH0pOwogIH0KICByZXNldCgpIHsgdGhpcy5hY2N1bXVsYXRvciA9IDA7IHRoaXMuZHJpZnQgPSAwOyB0aGlzLnRpY2tzID0gMDsgfQogIHNldFBhdXNlZChwYXVzZWQpIHsgdGhpcy5wYXVzZWQgPSBCb29sZWFuKHBhdXNlZCk7IHRoaXMuYWNjdW11bGF0b3IgPSAwOyB0aGlzLmRyaWZ0ID0gMDsgfQogIGFkdmFuY2Uoc2Vjb25kcywgdXBkYXRlLCB0aW1lU2NhbGUgPSAxKSB7CiAgICBpZiAoIU51bWJlci5pc0Zpbml0ZShzZWNvbmRzKSB8fCBzZWNvbmRzIDwgMCB8fCAhTnVtYmVyLmlzRmluaXRlKHRpbWVTY2FsZSkgfHwgdGltZVNjYWxlIDwgMCB8fCB0aW1lU2NhbGUgPiA0KSB7CiAgICAgIHRocm93IG5ldyBSYW5nZUVycm9yKCdpbnZhbGlkIGVsYXBzZWQgdGltZSBvciB0aW1lIHNjYWxlJyk7CiAgICB9CiAgICBpZiAodGhpcy5wYXVzZWQgfHwgdGltZVNjYWxlID09PSAwKSByZXR1cm4ge3N0ZXBzOjAsIGFscGhhOjEsIGRyb3BwZWQ6MH07CiAgICBsZXQgY2xhbXBlZCA9IE1hdGgubWluKHNlY29uZHMsIHRoaXMubWF4RnJhbWUpOwogICAgbGV0IGRyb3BwZWQgPSAoc2Vjb25kcyAtIGNsYW1wZWQpICogdGltZVNjYWxlOwogICAgaWYgKHRoaXMuc25hcFRvbGVyYW5jZSA+IDApIHsKICAgICAgY29uc3Qgd2hvbGUgPSBNYXRoLnJvdW5kKGNsYW1wZWQgLyB0aGlzLnN0ZXApOwogICAgICBjb25zdCBjYW5kaWRhdGVEcmlmdCA9IHRoaXMuZHJpZnQgKyBjbGFtcGVkIC0gd2hvbGUgKiB0aGlzLnN0ZXA7CiAgICAgIGlmICh0aW1lU2NhbGUgPT09IDEgJiYgd2hvbGUgPj0gMSAmJiBNYXRoLmFicyhjYW5kaWRhdGVEcmlmdCkgPCB0aGlzLnNuYXBUb2xlcmFuY2UpIHsKICAgICAgICB0aGlzLmRyaWZ0ID0gY2FuZGlkYXRlRHJpZnQ7CiAgICAgICAgY2xhbXBlZCA9IHdob2xlICogdGhpcy5zdGVwOwogICAgICB9IGVsc2UgewogICAgICAgIC8vIFJlcGF5IHRoZSBzaWduZWQgcmVtYWluZGVyIG9uIHRoZSBuZXh0IHVuc25hcHBlZCBmcmFtZS4gTmV2ZXIgbGV0CiAgICAgICAgLy8gcm91bmRlZCA1OS82MSBIeiB0aW1lc3RhbXBzIGFjY3VtdWxhdGUgYW4gdW5ib3VuZGVkIGNsb2NrLXJhdGUgZXJyb3IuCiAgICAgICAgY29uc3QgcGF5YWJsZSA9IGNsYW1wZWQgKyB0aGlzLmRyaWZ0OwogICAgICAgIGlmIChwYXlhYmxlIDwgMCkgewogICAgICAgICAgLy8gQSB6ZXJvIG9yIHZlcnkgc2hvcnQgZnJhbWUgY2Fubm90IHJlcGF5IGEgbmVnYXRpdmUgdGltaW5nIGRlYnQuCiAgICAgICAgICAvLyBLZWVwIHRoZSByZW1haW5kZXIgZm9yIGZ1dHVyZSBmcmFtZXMgaW5zdGVhZCBvZiBkaXNjYXJkaW5nIHRpbWUuCiAgICAgICAgICBjbGFtcGVkID0gMDsKICAgICAgICAgIHRoaXMuZHJpZnQgPSBwYXlhYmxlOwogICAgICAgIH0gZWxzZSB7CiAgICAgICAgICBjbGFtcGVkID0gcGF5YWJsZTsKICAgICAgICAgIHRoaXMuZHJpZnQgPSAwOwogICAgICAgIH0KICAgICAgfQogICAgfQogICAgdGhpcy5hY2N1bXVsYXRvciArPSBjbGFtcGVkICogdGltZVNjYWxlOwogICAgbGV0IHN0ZXBzID0gMDsKICAgIHdoaWxlICh0aGlzLmFjY3VtdWxhdG9yICsgMWUtMTIgPj0gdGhpcy5zdGVwICYmIHN0ZXBzIDwgdGhpcy5tYXhTdGVwcykgewogICAgICB1cGRhdGUodGhpcy5zdGVwKTsKICAgICAgdGhpcy5hY2N1bXVsYXRvciA9IE1hdGgubWF4KDAsIHRoaXMuYWNjdW11bGF0b3IgLSB0aGlzLnN0ZXApOwogICAgICB0aGlzLnRpY2tzKys7IHN0ZXBzKys7CiAgICAgIGlmICh0aGlzLnBhdXNlZCkgcmV0dXJuIHtzdGVwcywgYWxwaGE6MSwgZHJvcHBlZH07CiAgICB9CiAgICBpZiAodGhpcy5hY2N1bXVsYXRvciA+PSB0aGlzLnN0ZXApIHsKICAgICAgY29uc3QgZGVidCA9IE1hdGguZmxvb3IodGhpcy5hY2N1bXVsYXRvciAvIHRoaXMuc3RlcCkgKiB0aGlzLnN0ZXA7CiAgICAgIGRyb3BwZWQgKz0gZGVidDsgdGhpcy5hY2N1bXVsYXRvciAtPSBkZWJ0OwogICAgfQogICAgcmV0dXJuIHtzdGVwcywgYWxwaGE6dGhpcy5hY2N1bXVsYXRvciAvIHRoaXMuc3RlcCwgZHJvcHBlZH07CiAgfQp9Cg==","e8/game/core/game.js":"data:text/javascript;base64,Ly8gU1BEWC1MaWNlbnNlLUlkZW50aWZpZXI6IEFwYWNoZS0yLjAKLy8gQWRhcHRlZCBmcm9tIFFTT0xLQ0IvR2FtZXMyIHBpbmJhbGwvc3JjL3dvcmxkLmpzLiBTZWUgTk9USUNFIGFuZCBlbmdpbmUgcmVjZWlwdC4KaW1wb3J0IHtUQUJMRX0gZnJvbSAnZTgvZ2FtZS9jb3JlL3RhYmxlLmpzJzsKaW1wb3J0IHtwaHlzaWNzVGlja30gZnJvbSAnZTgvZ2FtZS9jb3JlL3BoeXNpY3MuanMnOwppbXBvcnQge3J1bGVTdGF0ZSxzZXR0bGVCYWxsfSBmcm9tICdlOC9nYW1lL2NvcmUvcnVsZXMuanMnOwpleHBvcnQge1RBQkxFfTsKZXhwb3J0IGNvbnN0IEhaID0gMTIwOwpleHBvcnQgY29uc3QgSU5QVVQgPSBPYmplY3QuZnJlZXplKHtMRUZUOjEsUklHSFQ6MixQTFVOR0VSOjQsTlVER0VfTEVGVDo4LE5VREdFX1JJR0hUOjE2LENBTkNFTDozMn0pOwpjb25zdCBzaG9vdGVyQmFsbCA9ICgpID0+ICh7eDpUQUJMRS5zaG9vdGVyLngseTpUQUJMRS5zaG9vdGVyLnksdng6MCx2eTowLHI6VEFCTEUuYmFsbFJhZGl1c30pOwoKZXhwb3J0IGZ1bmN0aW9uIGNyZWF0ZUdhbWUoc2VlZD0xKSB7CiAgaWYgKCFOdW1iZXIuaXNJbnRlZ2VyKHNlZWQpIHx8IHNlZWQgPCAwIHx8IHNlZWQgPiAweGZmZmZmZmZmKSB0aHJvdyBuZXcgRXJyb3IoJ0ludmFsaWQgc2VlZCcpOwogIHJldHVybiB7dGljazowLHNlZWQscGhhc2U6J3Nob290ZXInLGJhbGxOdW1iZXI6MSxiYWxsOnNob290ZXJCYWxsKCksY2hhcmdlOjAsY2hhcmdlVGlja3M6MCwKICAgIGluU2hvb3Rlcjp0cnVlLGFybWVkU2hvdDpmYWxzZSxzYXZlQXZhaWxhYmxlOnRydWUsc2F2ZVRpY2tzOjAsdGlsdGVkOmZhbHNlLHRpbHRIZWF0OjAsCiAgICBsYXN0TnVkZ2U6LTI0MCxwcmV2aW91c01hc2s6MCxzZW5zb3JNYXNrOjAsZXZlbnRzOltdLHJhaWxUaWNrOi0xMCwKICAgIGJ1bXBlclRpY2tzOkFycmF5KDMpLmZpbGwoLTIwKSx0YXJnZXRUaWNrczpBcnJheSg4KS5maWxsKC0yMCksc2xpbmdUaWNrczpbLTIwLC0yMF0sCiAgICBmbGlwcGVyczpUQUJMRS5mbGlwcGVycy5tYXAoZiA9PiAoey4uLmYsYW5nbGU6Zi5yZXN0LGxpZnQ6MCwKICAgICAgdHg6Zi54K2YubGVuZ3RoKk1hdGguY29zKGYucmVzdCksdHk6Zi55K2YubGVuZ3RoKk1hdGguc2luKGYucmVzdCl9KSksCiAgICAuLi5ydWxlU3RhdGUoKX07Cn0KCmZ1bmN0aW9uIGRyYWluKHMpIHsKICBjb25zdCBzYXZlZCA9ICFzLnRpbHRlZCAmJiBzLnNhdmVBdmFpbGFibGUgJiYgcy5zYXZlVGlja3MgPiAwOwogIGlmIChzYXZlZCkgewogICAgcy5zYXZlQXZhaWxhYmxlID0gZmFsc2U7CiAgICBzLmV2ZW50cy5wdXNoKHt0eXBlOidzYXZlJ30pOwogIH0gZWxzZSB7CiAgICBzZXR0bGVCYWxsKHMpOwogICAgcy5ldmVudHMucHVzaCh7dHlwZTonZHJhaW4nLGlkOnMuYmFsbE51bWJlcn0pOwogIH0KICBpZiAoIXNhdmVkICYmIHMuYmFsbE51bWJlciA9PT0gMykgewogICAgcy5waGFzZSA9ICdvdmVyJzsKICAgIHMuZXZlbnRzLnB1c2goe3R5cGU6J292ZXInfSk7CiAgICByZXR1cm47CiAgfQogIGlmICghc2F2ZWQpIHMuYmFsbE51bWJlcisrOwogIHMucGhhc2UgPSAnc2hvb3Rlcic7CiAgcy5iYWxsID0gc2hvb3RlckJhbGwoKTsKICBzLmNoYXJnZSA9IHMuY2hhcmdlVGlja3MgPSBzLnNlbnNvck1hc2sgPSBzLnNhdmVUaWNrcyA9IHMudGlsdEhlYXQgPSAwOwogIHMuYXJtZWRTaG90ID0gcy50aWx0ZWQgPSBmYWxzZTsKICBzLmluU2hvb3RlciA9IHRydWU7CiAgcy5vcmJpdFN0YXJ0ID0gLTE7CiAgcy5vcmJpdE1pZGRsZSA9IGZhbHNlOwp9CmZ1bmN0aW9uIG51ZGdlKHMsbWFzaykgewogIGNvbnN0IHByZXNzZXMgPSBtYXNrICYgfnMucHJldmlvdXNNYXNrICYgKElOUFVULk5VREdFX0xFRlR8SU5QVVQuTlVER0VfUklHSFQpOwogIGlmICghcHJlc3NlcyB8fCBzLnBoYXNlICE9PSAncGxheWluZycgfHwgcy5pblNob290ZXIgfHwgcy50aWx0ZWQpIHJldHVybjsKICBzLnRpbHRIZWF0ICs9IDE7CiAgaWYgKHMudGlsdEhlYXQgPiAyLjYpIHsKICAgIHMudGlsdGVkID0gdHJ1ZTsKICAgIHMuZXZlbnRzLnB1c2goe3R5cGU6J3RpbHQnfSk7CiAgfSBlbHNlIGlmIChzLnRpY2stcy5sYXN0TnVkZ2UgPj0gMjQwKSB7CiAgICBjb25zdCBkaXJlY3Rpb24gPSBOdW1iZXIoISEocHJlc3NlcyAmIElOUFVULk5VREdFX1JJR0hUKSktTnVtYmVyKCEhKHByZXNzZXMgJiBJTlBVVC5OVURHRV9MRUZUKSk7CiAgICBzLmJhbGwudnggKz0gZGlyZWN0aW9uKjEuOTsKICAgIHMuYmFsbC52eSAtPSAyLjU7CiAgICBzLmxhc3ROdWRnZSA9IHMudGljazsKICAgIHMuZXZlbnRzLnB1c2goe3R5cGU6J251ZGdlJ30pOwogIH0KfQpleHBvcnQgZnVuY3Rpb24gc3RlcEdhbWUocyxtYXNrPTApIHsKICBpZiAoIU51bWJlci5pc0ludGVnZXIobWFzaykgfHwgbWFzazwwIHx8IG1hc2s+NjMpIHRocm93IG5ldyBFcnJvcignSW52YWxpZCBpbnB1dCBtYXNrJyk7CiAgaWYgKHMucGhhc2UgPT09ICdvdmVyJykgcmV0dXJuOwogIHMudGljaysrOwogIHMuZXZlbnRzLmxlbmd0aCA9IDA7CiAgaWYgKG1hc2sgJiBJTlBVVC5DQU5DRUwpIHsKICAgIHMuY2hhcmdlID0gcy5jaGFyZ2VUaWNrcyA9IHMucHJldmlvdXNNYXNrID0gMDsKICAgIG1hc2sgJj0gfklOUFVULkNBTkNFTDsKICB9CiAgaWYgKHMuc2F2ZVRpY2tzKSBzLnNhdmVUaWNrcy0tOwogIGlmIChzLnRpbHRIZWF0KSBzLnRpbHRIZWF0ID0gTWF0aC5tYXgoMCxzLnRpbHRIZWF0LTEvNjAwKTsKICBudWRnZShzLG1hc2spOwogIGlmIChzLnBoYXNlID09PSAnc2hvb3RlcicpIHsKICAgIGlmIChtYXNrICYgSU5QVVQuUExVTkdFUikgewogICAgICBzLmNoYXJnZVRpY2tzID0gTWF0aC5taW4oNTAscy5jaGFyZ2VUaWNrcysxKTsKICAgICAgcy5jaGFyZ2UgPSBzLmNoYXJnZVRpY2tzLzUwOwogICAgfSBlbHNlIGlmIChzLmNoYXJnZVRpY2tzKSB7CiAgICAgIHMuYmFsbC52eSA9IC02LjYtMy41KnMuY2hhcmdlOwogICAgICBzLmFybWVkU2hvdCA9IHMuY2hhcmdlVGlja3MgPj0gMjEgJiYgcy5jaGFyZ2VUaWNrcyA8PSAzMTsKICAgICAgcy5jaGFyZ2UgPSBzLmNoYXJnZVRpY2tzID0gMDsKICAgICAgcy5zYXZlVGlja3MgPSBzLnNhdmVBdmFpbGFibGUgPyA2MDAgOiAwOwogICAgICBzLnBoYXNlID0gJ3BsYXlpbmcnOwogICAgICBzLmV2ZW50cy5wdXNoKHt0eXBlOidsYXVuY2gnfSk7CiAgICB9CiAgfQogIGlmIChwaHlzaWNzVGljayhzLCEhKG1hc2smSU5QVVQuTEVGVCksISEobWFzayZJTlBVVC5SSUdIVCkpKSBkcmFpbihzKTsKICBzLnByZXZpb3VzTWFzayA9IG1hc2s7Cn0K","e8/game/core/table.js":"data:text/javascript;base64,Ly8gU1BEWC1MaWNlbnNlLUlkZW50aWZpZXI6IEFwYWNoZS0yLjAKLy8gTG93ZXIgcmV0dXJuIGdlb21ldHJ5IGFuZCBzaG9vdGVyIHByb3BvcnRpb25zIGFkYXB0ZWQgZnJvbSBHYW1lczIgcGluYmFsbC9zcmMvd29ybGQuanMuCmZ1bmN0aW9uIHBhdGgocG9pbnRzLCBraW5kID0gJ3JhaWwnKSB7CiAgcmV0dXJuIHBvaW50cy5zbGljZSgxKS5tYXAoKGIsIGkpID0+ICh7YTogcG9pbnRzW2ldLCBiLCByOiAyLCBraW5kfSkpOwp9Cgpjb25zdCBkZWZpbml0aW9uID0gewogIHNjaGVtYVZlcnNpb246IDEsIGlkOiAnZ2VvbWV0cnktbWFjaGluZScsIHJldmlzaW9uOiAxLCB3aWR0aDogMzYwLCBoZWlnaHQ6IDQ5NCwgZHJhaW5ZOiA0NjIsCiAgYmFsbFJhZGl1czogNiwgc2hvb3Rlcjoge3g6IDMzMSwgeTogNDU1LCBnYXRlOiB7YTogWzMwOSwyOV0sIGI6IFszMDksMTEyXSwgcjogMX19LAogIHJhaWxzOiBbCiAgICAuLi5wYXRoKFtbMTIsMTI4XSxbMjQsNjldLFs2NCwzMl0sWzEyNCwxOF0sWzI2NiwxOF0sWzMwOSwyOV0sWzM1MCw3MF0sWzM1MCw0NzddXSksCiAgICAuLi5wYXRoKFtbMTIsMTI4XSxbMTIsMzg5XSxbMjMsNDMyXSxbNDMsNDY2XV0pLAogICAgLi4ucGF0aChbWzMwOSwxMTJdLFszMDksNDI2XSxbMzAxLDQ2NF1dLCAnZGl2aWRlcicpLAogICAgLi4ucGF0aChbWzMzLDM0M10sWzQ0LDM5Ml0sWzExMSw0MTVdXSwgJ3JldHVybicpLAogICAgLi4ucGF0aChbWzI4OSwzNDNdLFsyODAsMzkxXSxbMjMwLDQxNF1dLCAncmV0dXJuJyksCiAgICAuLi5wYXRoKFtbNDMsMjg5XSxbODgsMzU1XV0sICdzbGluZycpLAogICAgLi4ucGF0aChbWzg4LDM1NV0sWzU0LDMzMl0sWzQzLDI4OV1dLCAncmV0dXJuJyksCiAgICAuLi5wYXRoKFtbMjc5LDI4OV0sWzIzNywzNTVdXSwgJ3NsaW5nJyksCiAgICAuLi5wYXRoKFtbMjM3LDM1NV0sWzI3MCwzMzJdLFsyNzksMjg5XV0sICdyZXR1cm4nKSwKICBdLAogIGJ1bXBlcnM6IFsKICAgIHtpZDogMCwgeDogMTAzLCB5OiAxMTEsIHI6IDIxLCBsYWJlbDogJ0knfSwKICAgIHtpZDogMSwgeDogMjE2LCB5OiAxMTEsIHI6IDIxLCBsYWJlbDogJ0lJJ30sCiAgICB7aWQ6IDIsIHg6IDE2MCwgeTogMTc0LCByOiAyMiwgbGFiZWw6ICdJSUknfSwKICBdLAogIHRhcmdldHM6IEFycmF5LmZyb20oe2xlbmd0aDogOH0sIChfLCBpZCkgPT4gKHsKICAgIGlkLCB4OiBpZCA8IDQgPyAxOCA6IDMwMywgeTogMTQwICsgMzcgKiAoaWQgPCA0ID8gaWQgOiA3IC0gaWQpLAogICAgcjogNiwgbGFiZWw6IFN0cmluZyhpZCArIDEpLAogIH0pKSwKICByb2xsb3ZlcnM6IFsKICAgIHtpZDogMCwgeDogNDksIHk6IDgwLCByOiAxNiwgbGFiZWw6ICdMJ30sCiAgICB7aWQ6IDEsIHg6IDI3MywgeTogNzAsIHI6IDE2LCBsYWJlbDogJ1InfSwKICAgIHtpZDogMiwgeDogMTQ3LCB5OiA1MiwgcjogMTcsIGxhYmVsOiAnzqknfSwKICBdLAogIGZsaXBwZXJzOiBbCiAgICB7eDogOTYsIHk6IDQxNSwgbGVuZ3RoOiA2NSwgcjogNiwgcmVzdDogLjQ2LCBhY3RpdmU6IC0uNTd9LAogICAge3g6IDI0NiwgeTogNDE1LCBsZW5ndGg6IDY1LCByOiA2LCByZXN0OiBNYXRoLlBJLS40NiwgYWN0aXZlOiBNYXRoLlBJKy41N30sCiAgXSwKfTsKCmV4cG9ydCBmdW5jdGlvbiB2YWxpZGF0ZVRhYmxlKHQpIHsKICBjb25zdCBmaW5pdGUgPSBOdW1iZXIuaXNGaW5pdGU7CiAgY29uc3QgbGVuZ3RoID0gKHZhbHVlLCBtYXgpID0+IGZpbml0ZSh2YWx1ZSkgJiYgdmFsdWUgPiAwICYmIHZhbHVlIDw9IG1heDsKICBpZiAoIXQgfHwgdC5zY2hlbWFWZXJzaW9uICE9PSAxIHx8IHR5cGVvZiB0LmlkICE9PSAnc3RyaW5nJyB8fCAhL15bYS16MC05LV17MSw2NH0kLy50ZXN0KHQuaWQpCiAgICAgIHx8ICFOdW1iZXIuaXNTYWZlSW50ZWdlcih0LnJldmlzaW9uKSB8fCB0LnJldmlzaW9uIDwgMSB8fCAhbGVuZ3RoKHQud2lkdGgsMjA0OCkKICAgICAgfHwgIWxlbmd0aCh0LmhlaWdodCwyMDQ4KSB8fCAhbGVuZ3RoKHQuZHJhaW5ZLHQuaGVpZ2h0KSB8fCAhbGVuZ3RoKHQuYmFsbFJhZGl1cywzMikpIHRocm93IG5ldyBFcnJvcignSW52YWxpZCB0YWJsZSBoZWFkZXInKTsKICBjb25zdCBwb2ludCA9ICh4LHkpID0+IGZpbml0ZSh4KSAmJiBmaW5pdGUoeSkgJiYgeCA+PSAwICYmIHggPD0gdC53aWR0aCAmJiB5ID49IDAgJiYgeSA8PSB0LmhlaWdodDsKICBmdW5jdGlvbiBzZWdtZW50KHMpIHsKICAgIHJldHVybiBzICYmIFtzLmEscy5iXS5ldmVyeShwID0+IEFycmF5LmlzQXJyYXkocCkgJiYgcC5sZW5ndGggPT09IDIgJiYgcG9pbnQoLi4ucCkpCiAgICAgICYmIChzLmFbMF0gIT09IHMuYlswXSB8fCBzLmFbMV0gIT09IHMuYlsxXSkgJiYgbGVuZ3RoKHMuciwxNik7CiAgfQogIGlmICghQXJyYXkuaXNBcnJheSh0LnJhaWxzKSB8fCAhdC5yYWlscy5sZW5ndGggfHwgdC5yYWlscy5sZW5ndGggPiAxMjgKICAgICAgfHwgIUFycmF5LmZyb20odC5yYWlscykuZXZlcnkocyA9PiBzZWdtZW50KHMpICYmIFsncmFpbCcsJ2RpdmlkZXInLCdyZXR1cm4nLCdzbGluZyddLmluY2x1ZGVzKHMua2luZCkpCiAgICAgIHx8ICF0LnNob290ZXIgfHwgIXBvaW50KHQuc2hvb3Rlci54LHQuc2hvb3Rlci55KSB8fCAhc2VnbWVudCh0LnNob290ZXIuZ2F0ZSkpIHRocm93IG5ldyBFcnJvcignSW52YWxpZCB0YWJsZSByYWlscycpOwogIGZvciAoY29uc3QgW3BhcnRzLGNvdW50XSBvZiBbW3QudGFyZ2V0cyw4XSxbdC5idW1wZXJzLDNdLFt0LnJvbGxvdmVycywzXV0pIHsKICAgIGlmICghQXJyYXkuaXNBcnJheShwYXJ0cykgfHwgcGFydHMubGVuZ3RoICE9PSBjb3VudCB8fCAhQXJyYXkuZnJvbShwYXJ0cykuZXZlcnkoKHAsaSkgPT4gcCAmJiBwLmlkID09PSBpCiAgICAgICAgJiYgcG9pbnQocC54LHAueSkgJiYgbGVuZ3RoKHAuciw2NCkgJiYgdHlwZW9mIHAubGFiZWwgPT09ICdzdHJpbmcnKSkgdGhyb3cgbmV3IEVycm9yKCdJbnZhbGlkIHRhYmxlIGhhcmR3YXJlJyk7CiAgfQogIGlmICghQXJyYXkuaXNBcnJheSh0LmZsaXBwZXJzKSB8fCB0LmZsaXBwZXJzLmxlbmd0aCAhPT0gMiB8fCAhQXJyYXkuZnJvbSh0LmZsaXBwZXJzKS5ldmVyeShmID0+IGYgJiYgcG9pbnQoZi54LGYueSkKICAgICAgJiYgbGVuZ3RoKGYubGVuZ3RoLHQud2lkdGgpICYmIGxlbmd0aChmLnIsMzIpICYmIGZpbml0ZShmLnJlc3QpICYmIGZpbml0ZShmLmFjdGl2ZSkpKSB0aHJvdyBuZXcgRXJyb3IoJ0ludmFsaWQgZmxpcHBlcnMnKTsKICByZXR1cm4gdDsKfQoKZnVuY3Rpb24gZnJlZXplKHZhbHVlKSB7CiAgaWYgKHZhbHVlICYmIHR5cGVvZiB2YWx1ZSA9PT0gJ29iamVjdCcpIHsKICAgIGZvciAoY29uc3QgY2hpbGQgb2YgT2JqZWN0LnZhbHVlcyh2YWx1ZSkpIGZyZWV6ZShjaGlsZCk7CiAgICBPYmplY3QuZnJlZXplKHZhbHVlKTsKICB9CiAgcmV0dXJuIHZhbHVlOwp9CmV4cG9ydCBjb25zdCBUQUJMRSA9IGZyZWV6ZSh2YWxpZGF0ZVRhYmxlKGRlZmluaXRpb24pKTsK","e8/game/core/physics.js":"data:text/javascript;base64,Ly8gU1BEWC1MaWNlbnNlLUlkZW50aWZpZXI6IEFwYWNoZS0yLjAKLy8gQWRhcHRlZCBmcm9tIFFTT0xLQ0IvR2FtZXMyIHBpbmJhbGwvc3JjL3dvcmxkLmpzLiBTZWUgTk9USUNFIGFuZCBlbmdpbmUgcmVjZWlwdC4KaW1wb3J0IHtUQUJMRX0gZnJvbSAnZTgvZ2FtZS9jb3JlL3RhYmxlLmpzJzsKaW1wb3J0IHthd2FyZCxoaXRUYXJnZXQsaGl0Um9sbG92ZXJ9IGZyb20gJ2U4L2dhbWUvY29yZS9ydWxlcy5qcyc7CgpleHBvcnQgY29uc3QgU1VCU1RFUFMgPSAzOwpjb25zdCBEVCA9IDEgLyBTVUJTVEVQUzsKY29uc3QgTUFYX1NQRUVEID0gMTE7CmNvbnN0IGNsYW1wID0gKHZhbHVlLGxvdyxoaWdoKSA9PiBNYXRoLm1pbihoaWdoLCBNYXRoLm1heChsb3csdmFsdWUpKTsKCmV4cG9ydCBmdW5jdGlvbiByZWJvdW5kKGJhbGwsbngsbnkscmVzdGl0dXRpb24sc3VyZmFjZVg9MCxzdXJmYWNlWT0wKSB7CiAgY29uc3QgYXBwcm9hY2ggPSAoYmFsbC52eC1zdXJmYWNlWCkqbnggKyAoYmFsbC52eS1zdXJmYWNlWSkqbnk7CiAgaWYgKGFwcHJvYWNoID49IDApIHJldHVybiAwOwogIGJhbGwudnggLT0gKDErcmVzdGl0dXRpb24pKmFwcHJvYWNoKm54OwogIGJhbGwudnkgLT0gKDErcmVzdGl0dXRpb24pKmFwcHJvYWNoKm55OwogIHJldHVybiAtYXBwcm9hY2g7Cn0KCi8vIFByb2plY3QgdG8gdGhlIG5lYXJlc3QgcG9pbnQgb24gYSByb3VuZGVkIHNlZ21lbnQuIFRoZSBjb250YWN0IHN1cmZhY2UKLy8gaW50ZXJwb2xhdGVzIGZyb20gYSBzdGF0aW9uYXJ5IHBpdm90IHRvIHRoZSBtb3ZpbmcgdGlwIG9mIGEgYmF0LgpleHBvcnQgZnVuY3Rpb24gY2Fwc3VsZShiYWxsLHgseSx0eCx0eSx0aGlja25lc3MsdGlwVlg9MCx0aXBWWT0wLHJlc3RpdHV0aW9uPS44MSkgewogIGNvbnN0IGR4ID0gdHgteCwgZHkgPSB0eS15OwogIGNvbnN0IHQgPSBjbGFtcCgoKGJhbGwueC14KSpkeCsoYmFsbC55LXkpKmR5KS8oZHgqZHgrZHkqZHkpLDAsMSk7CiAgY29uc3QgcnggPSBiYWxsLngtKHgrdCpkeCksIHJ5ID0gYmFsbC55LSh5K3QqZHkpLCBkMiA9IHJ4KnJ4K3J5KnJ5OwogIGNvbnN0IHJlYWNoID0gYmFsbC5yK3RoaWNrbmVzczsKICBpZiAoZDIgPj0gcmVhY2gqcmVhY2gpIHJldHVybiAwOwogIGNvbnN0IGRpc3RhbmNlID0gTWF0aC5zcXJ0KGQyKTsKICBjb25zdCBueCA9IGRpc3RhbmNlID8gcngvZGlzdGFuY2UgOiAwLCBueSA9IGRpc3RhbmNlID8gcnkvZGlzdGFuY2UgOiAtMTsKICBiYWxsLnggKz0gbngqKHJlYWNoLWRpc3RhbmNlKTsKICBiYWxsLnkgKz0gbnkqKHJlYWNoLWRpc3RhbmNlKTsKICByZXR1cm4gcmVib3VuZChiYWxsLG54LG55LHJlc3RpdHV0aW9uLHQqdGlwVlgsdCp0aXBWWSk7Cn0KZnVuY3Rpb24gcmFpbENvbnRhY3QoYixyYWlsKSB7CiAgcmV0dXJuIGNhcHN1bGUoYixyYWlsLmFbMF0scmFpbC5hWzFdLHJhaWwuYlswXSxyYWlsLmJbMV0scmFpbC5yKTsKfQpmdW5jdGlvbiBwb3N0Q29udGFjdChzLHBvc3QsaXNCdW1wZXIpIHsKICBjb25zdCBiID0gcy5iYWxsLCBkeCA9IGIueC1wb3N0LngsIGR5ID0gYi55LXBvc3QueTsKICBjb25zdCBsaW1pdCA9IGIucitwb3N0LnIsIGQyID0gZHgqZHgrZHkqZHk7CiAgaWYgKGQyID49IGxpbWl0KmxpbWl0KSByZXR1cm47CiAgY29uc3QgZCA9IE1hdGguc3FydChkMiksIG54ID0gZCA/IGR4L2QgOiAwLCBueSA9IGQgPyBkeS9kIDogLTE7CiAgYi54ID0gcG9zdC54K254KmxpbWl0OwogIGIueSA9IHBvc3QueStueSpsaW1pdDsKICBjb25zdCBpbXBhY3QgPSByZWJvdW5kKGIsbngsbnksaXNCdW1wZXIgPyAxIDogLjgpOwogIGNvbnN0IGhpdHMgPSBpc0J1bXBlciA/IHMuYnVtcGVyVGlja3MgOiBzLnRhcmdldFRpY2tzOwogIGlmICghaW1wYWN0IHx8IHMudGljay1oaXRzW3Bvc3QuaWRdIDwgOCB8fCBzLnRpbHRlZCkgcmV0dXJuOwogIGhpdHNbcG9zdC5pZF0gPSBzLnRpY2s7CiAgaWYgKGlzQnVtcGVyKSB7CiAgICBiLnZ4ICs9IG54KjIuMjsKICAgIGIudnkgKz0gbnkqMi4yOwogICAgYXdhcmQocywnYnVtcGVyJywxMDAscG9zdC5pZCk7CiAgICBzLmJvbnVzQmFzZSArPSAyNTsKICB9IGVsc2UgaGl0VGFyZ2V0KHMscG9zdC5pZCk7Cn0KZnVuY3Rpb24gaGFyZHdhcmUocykgewogIGNvbnN0IGIgPSBzLmJhbGw7CiAgZm9yIChjb25zdCByYWlsIG9mIFRBQkxFLnJhaWxzKSB7CiAgICBjb25zdCBpbXBhY3QgPSByYWlsQ29udGFjdChiLHJhaWwpOwogICAgaWYgKHJhaWwua2luZCA9PT0gJ3NsaW5nJyAmJiBpbXBhY3QgPiAuMjUgJiYgIXMudGlsdGVkKSB7CiAgICAgIGNvbnN0IHNpZGUgPSByYWlsLmFbMF0gPCBUQUJMRS53aWR0aC8yID8gMCA6IDE7CiAgICAgIGlmIChzLnRpY2stcy5zbGluZ1RpY2tzW3NpZGVdID49IDEyKSB7CiAgICAgICAgcy5zbGluZ1RpY2tzW3NpZGVdID0gcy50aWNrOwogICAgICAgIGIudnggKz0gc2lkZSA/IC0yLjQgOiAyLjQ7CiAgICAgICAgYi52eSAtPSAyLjg7CiAgICAgICAgYXdhcmQocywnc2xpbmcnLDUwLHNpZGUpOwogICAgICB9CiAgICB9IGVsc2UgaWYgKGltcGFjdCA+IC44ICYmIHMudGljay1zLnJhaWxUaWNrID49IDQpIHsKICAgICAgcy5yYWlsVGljayA9IHMudGljazsKICAgICAgcy5ldmVudHMucHVzaCh7dHlwZToncmFpbCcsaW1wYWN0fSk7CiAgICB9CiAgfQogIGlmIChzLmluU2hvb3RlciAmJiBiLnggPCBUQUJMRS5zaG9vdGVyLmdhdGUuYVswXS0xMCkgewogICAgcy5pblNob290ZXIgPSBmYWxzZTsKICAgIGlmIChzLmFybWVkU2hvdCkgYXdhcmQocywnc2tpbGwnLDI1MCk7CiAgICBzLmFybWVkU2hvdCA9IGZhbHNlOwogIH0KICBpZiAoIXMuaW5TaG9vdGVyKSByYWlsQ29udGFjdChiLFRBQkxFLnNob290ZXIuZ2F0ZSk7CiAgZm9yIChjb25zdCBwIG9mIFRBQkxFLmJ1bXBlcnMpIHBvc3RDb250YWN0KHMscCx0cnVlKTsKICBmb3IgKGNvbnN0IHAgb2YgVEFCTEUudGFyZ2V0cykgcG9zdENvbnRhY3QocyxwLGZhbHNlKTsKICBmb3IgKGNvbnN0IHNlbnNvciBvZiBUQUJMRS5yb2xsb3ZlcnMpIHsKICAgIGNvbnN0IGR4ID0gYi54LXNlbnNvci54LCBkeSA9IGIueS1zZW5zb3IueTsKICAgIGNvbnN0IGJpdCA9IDEgPDwgc2Vuc29yLmlkOwogICAgaWYgKGR4KmR4K2R5KmR5IDwgc2Vuc29yLnIqc2Vuc29yLnIpIHsKICAgICAgaWYgKCEocy5zZW5zb3JNYXNrICYgYml0KSAmJiAhcy50aWx0ZWQpIGhpdFJvbGxvdmVyKHMsc2Vuc29yLmlkKTsKICAgICAgcy5zZW5zb3JNYXNrIHw9IGJpdDsKICAgIH0gZWxzZSBzLnNlbnNvck1hc2sgJj0gfmJpdDsKICB9Cn0KZnVuY3Rpb24gbW92ZUZsaXBwZXIocyxpLGhlbGQpIHsKICBjb25zdCBmID0gcy5mbGlwcGVyc1tpXTsKICBjb25zdCBsaWZ0ID0gY2xhbXAoZi5saWZ0ICsgKGhlbGQgPyAuMTggOiAtLjA4NSkqRFQsMCwxKTsKICBpZiAobGlmdCA9PT0gZi5saWZ0KSB7CiAgICBpZiAocy5waGFzZSA9PT0gJ3BsYXlpbmcnKSBjYXBzdWxlKHMuYmFsbCxmLngsZi55LGYudHgsZi50eSxmLnIsMCwwLC42OSk7CiAgICByZXR1cm47CiAgfQogIGlmIChoZWxkICYmICFmLmxpZnQpIHMuZXZlbnRzLnB1c2goe3R5cGU6J2ZsaXAnLGlkOml9KTsKICBjb25zdCBvbGRYID0gZi50eCwgb2xkWSA9IGYudHk7CiAgZi5saWZ0ID0gbGlmdDsKICBmLmFuZ2xlID0gZi5yZXN0KyhmLmFjdGl2ZS1mLnJlc3QpKmxpZnQ7CiAgZi50eCA9IGYueCtmLmxlbmd0aCpNYXRoLmNvcyhmLmFuZ2xlKTsKICBmLnR5ID0gZi55K2YubGVuZ3RoKk1hdGguc2luKGYuYW5nbGUpOwogIGlmIChzLnBoYXNlID09PSAncGxheWluZycpIGNhcHN1bGUocy5iYWxsLGYueCxmLnksZi50eCxmLnR5LGYuciwoZi50eC1vbGRYKS9EVCwoZi50eS1vbGRZKS9EVCwuNjkpOwp9CmZ1bmN0aW9uIGxpbWl0U3BlZWQoYikgewogIGNvbnN0IHNwZWVkMiA9IGIudngqYi52eCtiLnZ5KmIudnk7CiAgaWYgKHNwZWVkMiA+IE1BWF9TUEVFRCpNQVhfU1BFRUQpIHsKICAgIGNvbnN0IHNjYWxlID0gTUFYX1NQRUVEL01hdGguc3FydChzcGVlZDIpOwogICAgYi52eCAqPSBzY2FsZTsKICAgIGIudnkgKj0gc2NhbGU7CiAgfQp9CmV4cG9ydCBmdW5jdGlvbiBwaHlzaWNzVGljayhzLGxlZnQscmlnaHQpIHsKICBjb25zdCBiID0gcy5iYWxsOwogIGZvciAobGV0IGk9MDsgaTxTVUJTVEVQUzsgaSsrKSB7CiAgICBpZiAocy5waGFzZSA9PT0gJ3BsYXlpbmcnKSB7CiAgICAgIC8vIExpbWl0IGRpc3BsYWNlbWVudCBCRUZPUkUgY29udGFjdHMgYXMgd2VsbCBhcyBhZnRlciBiYXQgYWNjZWxlcmF0aW9ucy4KICAgICAgYi52eSArPSAuMDMzKkRUOwogICAgICBjb25zdCBkcmFnID0gMSAtIC4wMDAxMipEVDsKICAgICAgYi52eCAqPSBkcmFnOwogICAgICBiLnZ5ICo9IGRyYWc7CiAgICAgIGxpbWl0U3BlZWQoYik7CiAgICAgIGIueCArPSBiLnZ4KkRUOwogICAgICBiLnkgKz0gYi52eSpEVDsKICAgICAgaGFyZHdhcmUocyk7CiAgICB9CiAgICBtb3ZlRmxpcHBlcihzLDAsbGVmdCAmJiAhcy50aWx0ZWQpOwogICAgbW92ZUZsaXBwZXIocywxLHJpZ2h0ICYmICFzLnRpbHRlZCk7CiAgICBsaW1pdFNwZWVkKGIpOwogICAgaWYgKCghcy5pblNob290ZXIgJiYgYi55ID4gVEFCTEUuZHJhaW5ZKSB8fCBiLnkgPiBUQUJMRS5oZWlnaHQrYi5yKSByZXR1cm4gdHJ1ZTsKICB9CiAgcmV0dXJuIGZhbHNlOwp9Cg==","e8/game/core/rules.js":"data:text/javascript;base64,Ly8gU1BEWC1MaWNlbnNlLUlkZW50aWZpZXI6IEFwYWNoZS0yLjAKaW1wb3J0IHtST09UU30gZnJvbSAnZTgvZ2FtZS9jb3JlL2U4LmpzJzsKCmV4cG9ydCBmdW5jdGlvbiBydWxlU3RhdGUoKSB7CiAgcmV0dXJuIHtzY29yZTowLCBsaXRNYXNrOjAsIHJvb3RDb3VudDowLCBsYXN0Um9vdDotMSwgYmFua3M6MCwgbXVsdGlwbGllcjoxLAogICAgYm9udXNCYXNlOjAsIGJvbnVzUGFpZDowLCBqYWNrcG90TGl0OmZhbHNlLCBwcmV2aW91c1RhcmdldDotMSwgcHJldmlvdXNUYXJnZXRUaWNrOi0xMDAwMCwKICAgIG9yYml0U3RhcnQ6LTEsIG9yYml0VGljazotMTAwMDAsIG9yYml0TWlkZGxlOmZhbHNlLCBvYmplY3RpdmU6J0xpZ2h0IHRoZSBlaWdodCBkaW1lbnNpb25zJ307Cn0KCmV4cG9ydCBmdW5jdGlvbiBhd2FyZChzLHR5cGUscG9pbnRzLGlkKSB7CiAgcy5zY29yZSArPSBwb2ludHM7CiAgcy5ldmVudHMucHVzaCh7dHlwZSxwb2ludHMsLi4uKGlkID09PSB1bmRlZmluZWQgPyB7fSA6IHtpZH0pfSk7Cn0KZnVuY3Rpb24gcm9vdChzKSB7CiAgaWYgKHMucm9vdENvdW50IDwgUk9PVFMubGVuZ3RoKSB7CiAgICBzLmxhc3RSb290ID0gKChzLnNlZWQgJSBST09UUy5sZW5ndGgpICsgcy5yb290Q291bnQpICUgUk9PVFMubGVuZ3RoOwogICAgcy5yb290Q291bnQrKzsKICB9CiAgcy5ib251c0Jhc2UgKz0gMTAwOwp9CmV4cG9ydCBmdW5jdGlvbiBoaXRUYXJnZXQocyxpZCkgewogIGF3YXJkKHMsJ3RhcmdldCcsMzAwLGlkKTsKICBpZiAoIShzLmxpdE1hc2sgJiAoMSA8PCBpZCkpKSB7CiAgICBzLmxpdE1hc2sgfD0gMSA8PCBpZDsKICAgIHJvb3Qocyk7CiAgfQogIGlmIChzLnByZXZpb3VzVGFyZ2V0ID49IDAgJiYgcy50aWNrIC0gcy5wcmV2aW91c1RhcmdldFRpY2sgPCA3MjApIHsKICAgIGlmIChpZCA9PT0gNyAtIHMucHJldmlvdXNUYXJnZXQpIGF3YXJkKHMsJ3N5bW1ldHJ5Jyw2MDAsaWQpOwogICAgaWYgKGlkID09PSAocy5wcmV2aW91c1RhcmdldCArIDEpICUgOCkgYXdhcmQocywnc2VxdWVuY2UnLDQ1MCxpZCk7CiAgfQogIHMucHJldmlvdXNUYXJnZXQgPSBpZDsKICBzLnByZXZpb3VzVGFyZ2V0VGljayA9IHMudGljazsKICBpZiAocy5saXRNYXNrID09PSAyNTUpIHsKICAgIGF3YXJkKHMsJ2JhbmsnLDIwMDApOwogICAgcy5saXRNYXNrID0gMDsKICAgIHMuYmFua3MrKzsKICAgIHMubXVsdGlwbGllciA9IE1hdGgubWluKDgscy5tdWx0aXBsaWVyKzEpOwogICAgcy5qYWNrcG90TGl0ID0gdHJ1ZTsKICAgIHMub2JqZWN0aXZlID0gJ1N3ZWVwIHRoZSB1cHBlciBvcmJpdCBmb3IgR29zc2V0JzsKICB9Cn0KZXhwb3J0IGZ1bmN0aW9uIGhpdFJvbGxvdmVyKHMsaWQpIHsKICBhd2FyZChzLCdyb2xsb3ZlcicsMTI1LGlkKTsKICBpZiAoaWQgPT09IDIpIHsgcy5vcmJpdE1pZGRsZSA9IHRydWU7IHJldHVybjsgfQogIGlmIChzLm9yYml0U3RhcnQgIT09IC0xICYmIHMub3JiaXRTdGFydCAhPT0gaWQgJiYgcy5vcmJpdE1pZGRsZSAmJiBzLnRpY2stcy5vcmJpdFRpY2sgPCAzNjApIHsKICAgIGF3YXJkKHMsJ29yYml0Jyw3NTAsaWQpOwogICAgcm9vdChzKTsKICAgIGlmIChzLmphY2twb3RMaXQpIHsKICAgICAgYXdhcmQocywnamFja3BvdCcsNTAwMCpzLm11bHRpcGxpZXIpOwogICAgICBzLmphY2twb3RMaXQgPSBmYWxzZTsKICAgICAgcy5vYmplY3RpdmUgPSAnTGlnaHQgdGhlIGVpZ2h0IGRpbWVuc2lvbnMnOwogICAgfQogIH0KICBzLm9yYml0U3RhcnQgPSBpZDsKICBzLm9yYml0VGljayA9IHMudGljazsKICBzLm9yYml0TWlkZGxlID0gZmFsc2U7Cn0KZXhwb3J0IGZ1bmN0aW9uIHNldHRsZUJhbGwocykgewogIHMuYm9udXNQYWlkID0gcy50aWx0ZWQgPyAwIDogcy5ib251c0Jhc2UgKiBzLm11bHRpcGxpZXI7CiAgYXdhcmQocywnYm9udXMnLHMuYm9udXNQYWlkKTsKICBzLmJvbnVzQmFzZSA9IDA7CiAgcy5tdWx0aXBsaWVyID0gMTsKICBzLnByZXZpb3VzVGFyZ2V0ID0gLTE7CiAgcy5vcmJpdFN0YXJ0ID0gLTE7CiAgcy5vcmJpdE1pZGRsZSA9IGZhbHNlOwp9Cg==","e8/game/core/e8.js":"data:text/javascript;base64,Ly8gU1BEWC1MaWNlbnNlLUlkZW50aWZpZXI6IEFwYWNoZS0yLjAKLy8gQ29vcmRpbmF0ZXMgYXJlIHR3aWNlIHRoZSBjb252ZW50aW9uYWwgcm9vdHMuIEFsbCBhcml0aG1ldGljIGhlcmUgaXMgaW50ZWdyYWwuCmV4cG9ydCBmdW5jdGlvbiBlbnVtZXJhdGVSb290cygpIHsKICBjb25zdCByb290cyA9IFtdOwogIGZvciAobGV0IGEgPSAwOyBhIDwgNzsgYSsrKSB7CiAgICBmb3IgKGxldCBiID0gYSArIDE7IGIgPCA4OyBiKyspIHsKICAgICAgZm9yIChjb25zdCB4IG9mIFstMiwyXSkgZm9yIChjb25zdCB5IG9mIFstMiwyXSkgewogICAgICAgIGNvbnN0IHJvb3QgPSBBcnJheSg4KS5maWxsKDApOwogICAgICAgIHJvb3RbYV0gPSB4OwogICAgICAgIHJvb3RbYl0gPSB5OwogICAgICAgIHJvb3RzLnB1c2gocm9vdCk7CiAgICAgIH0KICAgIH0KICB9CiAgZm9yIChsZXQgbWFzayA9IDA7IG1hc2sgPCAyNTY7IG1hc2srKykgewogICAgY29uc3Qgcm9vdCA9IEFycmF5LmZyb20oe2xlbmd0aDo4fSwgKF8saSkgPT4gbWFzayAmICgxIDw8IGkpID8gLTEgOiAxKTsKICAgIGlmIChyb290LmZpbHRlcih4ID0+IHggPCAwKS5sZW5ndGggJSAyID09PSAwKSByb290cy5wdXNoKHJvb3QpOwogIH0KICByZXR1cm4gcm9vdHM7Cn0KZXhwb3J0IGNvbnN0IFJPT1RTID0gT2JqZWN0LmZyZWV6ZShlbnVtZXJhdGVSb290cygpLm1hcChPYmplY3QuZnJlZXplKSk7Cg==","e8/game/core/replay.js":"data:text/javascript;base64,Ly8gU1BEWC1MaWNlbnNlLUlkZW50aWZpZXI6IEFwYWNoZS0yLjAKaW1wb3J0IHtUQUJMRSxIWixjcmVhdGVHYW1lLHN0ZXBHYW1lfSBmcm9tICdlOC9nYW1lL2NvcmUvZ2FtZS5qcyc7CmltcG9ydCB7U1VCU1RFUFN9IGZyb20gJ2U4L2dhbWUvY29yZS9waHlzaWNzLmpzJzsKCmNvbnN0IFZFUlNJT04gPSAnMC4xLjAnOwpjb25zdCBNQVhfVElDS1MgPSBIWio2MCo2MDsgLy8gb25lIGhvdXIgb2YgZXZpZGVuY2UgcGVyIHJlY29yZGluZwoKLy8gRk5WLTFhIG92ZXIgdGhlIFVURi0xNiBjb2RlIHVuaXRzIG9mIGNhbm9uaWNhbCwgY29uc3RydWN0aW9uLW9yZGVyZWQgc3RhdGUuCi8vIEEgc21hbGwgZGV0ZXJtaW5pc3RpYyBjaGVja3N1bSBmb3IgZ2FtZSBldmlkZW5jZSwgbm90IGFuIGF1dGhlbnRpY2l0eSBzaWduYXR1cmUuCmV4cG9ydCBmdW5jdGlvbiBzdGF0ZURpZ2VzdChzdGF0ZSkgewogIGxldCBoID0gMjE2NjEzNjI2MTsKICBjb25zdCBkYXRhID0gSlNPTi5zdHJpbmdpZnkoc3RhdGUpOwogIGZvciAobGV0IGk9MDsgaTxkYXRhLmxlbmd0aDsgaSsrKSBoID0gTWF0aC5pbXVsKGggXiBkYXRhLmNoYXJDb2RlQXQoaSksMTY3Nzc2MTkpOwogIHJldHVybiAoaCA+Pj4gMCkudG9TdHJpbmcoMTYpLnBhZFN0YXJ0KDgsJzAnKTsKfQpleHBvcnQgZnVuY3Rpb24gY3JlYXRlUmVjb3JkZXIoc2VlZD0xKSB7CiAgY29uc3Qgc3RhdGUgPSBjcmVhdGVHYW1lKHNlZWQpOwogIGNvbnN0IGlucHV0cyA9IFtdOwogIGxldCBsYXN0TWFzayA9IDA7CiAgcmV0dXJuIHsKICAgIHN0YXRlLAogICAgc3RlcChtYXNrPTApIHsKICAgICAgaWYgKHN0YXRlLnBoYXNlID09PSAnb3ZlcicpIHJldHVybjsKICAgICAgY29uc3QgdGljayA9IHN0YXRlLnRpY2s7CiAgICAgIHN0ZXBHYW1lKHN0YXRlLG1hc2spOwogICAgICBpZiAobWFzayAhPT0gbGFzdE1hc2sgJiYgdGljayA8IE1BWF9USUNLUykgaW5wdXRzLnB1c2goW3RpY2ssbWFza10pOwogICAgICBsYXN0TWFzayA9IG1hc2s7CiAgICB9LAogICAgZmluaXNoKCkgewogICAgICBpZiAoc3RhdGUudGljayA+IE1BWF9USUNLUykgdGhyb3cgbmV3IEVycm9yKCdSZXBsYXkgZXhjZWVkcyBvbmUgaG91cicpOwogICAgICByZXR1cm4ge3NjaGVtYVZlcnNpb246MSxnYW1lVmVyc2lvbjpWRVJTSU9OLHRhYmxlSWQ6VEFCTEUuaWQsdGFibGVSZXZpc2lvbjpUQUJMRS5yZXZpc2lvbiwKICAgICAgICBzaW11bGF0aW9uOntoejpIWixzdWJzdGVwczpTVUJTVEVQU30sc2VlZCxpbnB1dHM6aW5wdXRzLm1hcChwPT5wLnNsaWNlKCkpLHRpY2tzOnN0YXRlLnRpY2ssCiAgICAgICAgZmluYWxTY29yZTpzdGF0ZS5zY29yZSxmaW5hbERpZ2VzdDpzdGF0ZURpZ2VzdChzdGF0ZSl9OwogICAgfSwKICB9Owp9CmV4cG9ydCBmdW5jdGlvbiB2YWxpZGF0ZVJlcGxheShyKSB7CiAgaWYgKCFyIHx8IHIuc2NoZW1hVmVyc2lvbiAhPT0gMSB8fCByLmdhbWVWZXJzaW9uICE9PSBWRVJTSU9OIHx8IHIudGFibGVJZCAhPT0gVEFCTEUuaWQKICAgICAgfHwgci50YWJsZVJldmlzaW9uICE9PSBUQUJMRS5yZXZpc2lvbiB8fCByLnNpbXVsYXRpb24/Lmh6ICE9PSBIWiB8fCByLnNpbXVsYXRpb24/LnN1YnN0ZXBzICE9PSBTVUJTVEVQUwogICAgICB8fCAhTnVtYmVyLmlzSW50ZWdlcihyLnNlZWQpIHx8IHIuc2VlZCA8IDAgfHwgci5zZWVkID4gMHhmZmZmZmZmZgogICAgICB8fCAhTnVtYmVyLmlzU2FmZUludGVnZXIoci50aWNrcykgfHwgci50aWNrcyA8IDAgfHwgci50aWNrcyA+IE1BWF9USUNLUwogICAgICB8fCAhTnVtYmVyLmlzU2FmZUludGVnZXIoci5maW5hbFNjb3JlKSB8fCByLmZpbmFsU2NvcmUgPCAwCiAgICAgIHx8IHR5cGVvZiByLmZpbmFsRGlnZXN0ICE9PSAnc3RyaW5nJyB8fCAhL15bMC05YS1mXXs4fSQvLnRlc3Qoci5maW5hbERpZ2VzdCkKICAgICAgfHwgIUFycmF5LmlzQXJyYXkoci5pbnB1dHMpIHx8IHIuaW5wdXRzLmxlbmd0aCA+IHIudGlja3MpIHRocm93IG5ldyBFcnJvcignSW52YWxpZCByZXBsYXkgaGVhZGVyJyk7CiAgbGV0IHByZXZpb3VzID0gLTEsIHByZXZpb3VzTWFzayA9IDA7CiAgZm9yIChjb25zdCBwYWlyIG9mIHIuaW5wdXRzKSB7CiAgICBpZiAoIUFycmF5LmlzQXJyYXkocGFpcikgfHwgcGFpci5sZW5ndGggIT09IDIgfHwgIU51bWJlci5pc0ludGVnZXIocGFpclswXSkKICAgICAgICB8fCBwYWlyWzBdIDw9IHByZXZpb3VzIHx8IHBhaXJbMF0gPj0gci50aWNrcyB8fCAhTnVtYmVyLmlzSW50ZWdlcihwYWlyWzFdKQogICAgICAgIHx8IHBhaXJbMV0gPCAwIHx8IHBhaXJbMV0gPiA2MyB8fCBwYWlyWzFdID09PSBwcmV2aW91c01hc2spIHRocm93IG5ldyBFcnJvcignSW52YWxpZCByZXBsYXkgaW5wdXRzJyk7CiAgICBbcHJldmlvdXMscHJldmlvdXNNYXNrXSA9IHBhaXI7CiAgfQogIHJldHVybiByOwp9CmV4cG9ydCBmdW5jdGlvbiBwbGF5UmVwbGF5KHJhdykgewogIGNvbnN0IHIgPSB2YWxpZGF0ZVJlcGxheShyYXcpOwogIGNvbnN0IHN0YXRlID0gY3JlYXRlR2FtZShyLnNlZWQpOwogIGxldCBpbmRleCA9IDAsIG1hc2sgPSAwOwogIGZvciAobGV0IHRpY2s9MDsgdGljazxyLnRpY2tzOyB0aWNrKyspIHsKICAgIGlmIChzdGF0ZS5waGFzZSA9PT0gJ292ZXInKSB0aHJvdyBuZXcgRXJyb3IoJ1JlcGxheSBleHRlbmRzIHBhc3QgZ2FtZSBvdmVyJyk7CiAgICBpZiAoaW5kZXggPCByLmlucHV0cy5sZW5ndGggJiYgci5pbnB1dHNbaW5kZXhdWzBdID09PSB0aWNrKSBtYXNrID0gci5pbnB1dHNbaW5kZXgrK11bMV07CiAgICBzdGVwR2FtZShzdGF0ZSxtYXNrKTsKICB9CiAgaWYgKHN0YXRlLnNjb3JlICE9PSByLmZpbmFsU2NvcmUgfHwgc3RhdGVEaWdlc3Qoc3RhdGUpICE9PSByLmZpbmFsRGlnZXN0KSB0aHJvdyBuZXcgRXJyb3IoJ1JlcGxheSBkaXZlcmdlZCcpOwogIHJldHVybiBzdGF0ZTsKfQo=","e8/game/render.js":"data:text/javascript;base64,Ly8gU1BEWC1MaWNlbnNlLUlkZW50aWZpZXI6IEFwYWNoZS0yLjAKLy8gR2VvbWV0cnkgTWFjaGluZSdzIG9yaWdpbmFsIHBsYXlmaWVsZCBwcmludCBhbmQgcGh5c2ljYWwgaGFyZHdhcmUsIGluIHRhYmxlIHVuaXRzLgovLyBDYWNoZSB0aGUgcHJpbnRlZCBmaWVsZCwgc3RhdGljIHJhaWxzIGFuZCBkb3JtYW50IGNhcHMgdG9nZXRoZXIgYXQgZGlzcGxheSByZXNvbHV0aW9uLgpjb25zdCBUQVUgPSAyICogTWF0aC5QSTsKCmZ1bmN0aW9uIGxpbmUoY3R4LCBwb2ludHMsIGNvbG9yLCB3aWR0aCA9IDEsIGNsb3NlID0gZmFsc2UpIHsKICBjdHguYmVnaW5QYXRoKCk7CiAgY3R4Lm1vdmVUbyguLi5wb2ludHNbMF0pOwogIGZvciAobGV0IGkgPSAxOyBpIDwgcG9pbnRzLmxlbmd0aDsgaSsrKSBjdHgubGluZVRvKC4uLnBvaW50c1tpXSk7CiAgaWYgKGNsb3NlKSBjdHguY2xvc2VQYXRoKCk7CiAgY3R4LnN0cm9rZVN0eWxlID0gY29sb3I7CiAgY3R4LmxpbmVXaWR0aCA9IHdpZHRoOwogIGN0eC5zdHJva2UoKTsKfQpmdW5jdGlvbiBwb2x5Z29uKGN0eCwgcG9pbnRzLCBmaWxsKSB7CiAgY3R4LmJlZ2luUGF0aCgpOwogIGN0eC5tb3ZlVG8oLi4ucG9pbnRzWzBdKTsKICBmb3IgKGxldCBpID0gMTsgaSA8IHBvaW50cy5sZW5ndGg7IGkrKykgY3R4LmxpbmVUbyguLi5wb2ludHNbaV0pOwogIGN0eC5jbG9zZVBhdGgoKTsKICBjdHguZmlsbFN0eWxlID0gZmlsbDsKICBjdHguZmlsbCgpOwp9CmZ1bmN0aW9uIGRpc2MoY3R4LCB4LCB5LCByLCBmaWxsLCBib3JkZXIsIHdpZHRoID0gMSkgewogIGN0eC5iZWdpblBhdGgoKTsKICBjdHguYXJjKHgsIHksIHIsIDAsIFRBVSk7CiAgaWYgKGZpbGwpIHsgY3R4LmZpbGxTdHlsZSA9IGZpbGw7IGN0eC5maWxsKCk7IH0KICBpZiAoYm9yZGVyKSB7IGN0eC5zdHJva2VTdHlsZSA9IGJvcmRlcjsgY3R4LmxpbmVXaWR0aCA9IHdpZHRoOyBjdHguc3Ryb2tlKCk7IH0KfQpmdW5jdGlvbiBlbGxpcHNlKGN0eCwgeCwgeSwgcngsIHJ5LCB0aWx0LCBjb2xvciwgd2lkdGgpIHsKICBjdHguYmVnaW5QYXRoKCk7CiAgY3R4LmVsbGlwc2UoeCwgeSwgcngsIHJ5LCB0aWx0LCAwLCBUQVUpOwogIGN0eC5saW5lV2lkdGggPSB3aWR0aDsKICBjdHguc3Ryb2tlU3R5bGUgPSBjb2xvcjsKICBjdHguc3Ryb2tlKCk7Cn0KZnVuY3Rpb24gcHJpbnQoY3R4LCB2YWx1ZSwgeCwgeSwgc2l6ZSwgZmlsbCwgZmFjZSA9ICdib2xkIG1vbm9zcGFjZScsIGFsaWduID0gJ2NlbnRlcicpIHsKICBjb25zdCBzcGxpdCA9IGZhY2UubGFzdEluZGV4T2YoJyAnKTsKICBjdHguZm9udCA9IGZhY2Uuc2xpY2UoMCxzcGxpdCkgKyAnICcgKyBzaXplICsgJ3B4ICcgKyBmYWNlLnNsaWNlKHNwbGl0KzEpOwogIGN0eC50ZXh0QWxpZ24gPSBhbGlnbjsKICBjdHguZmlsbFN0eWxlID0gZmlsbDsKICBjdHguZmlsbFRleHQodmFsdWUsIHgsIHkpOwp9CmZ1bmN0aW9uIGZpbGxCb3goY3R4LCB4LCB5LCB3LCBoLCBmaWxsKSB7CiAgY3R4LmZpbGxTdHlsZSA9IGZpbGw7CiAgY3R4LmZpbGxSZWN0KHgseSx3LGgpOwp9CmZ1bmN0aW9uIGxpbmVhcihjdHgsIHgxLCB5MSwgeDIsIHkyLCBzdG9wcykgewogIGNvbnN0IGdyYWQgPSBjdHguY3JlYXRlTGluZWFyR3JhZGllbnQoeDEseTEseDIseTIpOwogIGZvciAoY29uc3QgW3Bvcyxjb2xvcl0gb2Ygc3RvcHMpIGdyYWQuYWRkQ29sb3JTdG9wKHBvcyxjb2xvcik7CiAgcmV0dXJuIGdyYWQ7Cn0KZnVuY3Rpb24gcmFkaWFsKGN0eCwgeCwgeSwgcmFkaXVzLCBzdG9wcykgewogIGNvbnN0IGdyYWQgPSBjdHguY3JlYXRlUmFkaWFsR3JhZGllbnQoeCx5LDAseCx5LHJhZGl1cyk7CiAgZm9yIChjb25zdCBbcG9zLGNvbG9yXSBvZiBzdG9wcykgZ3JhZC5hZGRDb2xvclN0b3AocG9zLGNvbG9yKTsKICByZXR1cm4gZ3JhZDsKfQpmdW5jdGlvbiBib2x0KGN0eCwgeCwgeSwgciA9IDIuNSkgewogIGRpc2MoY3R4LHgrLjUseSsxLHIrLjYsJyMxMTE4MTcnKTsKICBkaXNjKGN0eCx4LHkscixsaW5lYXIoY3R4LHgtcix5LXIseCtyLHkrcixbWzAsJyNmNmVjZDMnXSxbLjM1LCcjYWZiMWEwJ10sWy42LCcjNGQ1ODRlJ10sWzEsJyNiYmJiYWInXV0pKTsKICBsaW5lKGN0eCxbW3gtciouNTUseStyKi41NV0sW3grciouNTUseS1yKi41NV1dLCcjMzAzNzMzJyxyKi40Nik7Cn0KZnVuY3Rpb24gY3Jlc3QoY3R4LHgseSxzY2FsZSxjb2xvcikgewogIC8vIFR3byBzdGVuY2lsbGVkIGNoYXJhY3RlcnMgc2hhcmUgdGhlIHNhbWUgY3V0cyBhcyB0aGUgY2FiaW5ldCBuYW1lcGxhdGUuCiAgY3R4LnNhdmUoKTtjdHgudHJhbnNsYXRlKHgseSk7Y3R4LnNjYWxlKHNjYWxlLHNjYWxlKTtjdHgudHJhbnNmb3JtKDEsMCwtLjE5LDEsMCwwKTsKICBwb2x5Z29uKGN0eCxbWy0yNSwtMTJdLFstNSwtMTJdLFstNSwtN10sWy0xOSwtN10sWy0xOSwtM10sWy04LC0zXSxbLTgsMl0sWy0xOSwyXSxbLTE5LDddLFstNSw3XSxbLTUsMTJdLFstMjUsMTJdXSxjb2xvcik7CiAgY29uc3Qgb3V0bGluZSA9IG5ldyBQYXRoMkQoJ00xIC0xMkgxOUwyMyAtOFYtM0wyMCAwTDIzIDNWOEwxOSAxMkgxTC0yIDlWM0wxIDBMLTIgLTNWLTlaTTQgLTdWLTNIMTdWLTdaTTQgM1Y3SDE3VjNaJyk7CiAgY3R4LmZpbGxTdHlsZT1jb2xvcjtjdHguZmlsbChvdXRsaW5lLCdldmVub2RkJyk7Y3R4LnJlc3RvcmUoKTsKfQpmdW5jdGlvbiBhcnJvdyhjdHgseCx5LGFuZ2xlLGNvbG9yLHNjYWxlID0gMSkgewogIGN0eC5zYXZlKCk7Y3R4LnRyYW5zbGF0ZSh4LHkpO2N0eC5yb3RhdGUoYW5nbGUpO2N0eC5zY2FsZShzY2FsZSxzY2FsZSk7CiAgcG9seWdvbihjdHgsW1stNSw0XSxbMCwtNV0sWzUsNF0sWzAsMV1dLGNvbG9yKTsKICBjdHgucmVzdG9yZSgpOwp9CgpmdW5jdGlvbiBjZW50cmFsUGxhdGUoY3R4KSB7CiAgY29uc3QgeD0xNjAseT0yNDY7CiAgY3R4LnNhdmUoKTtjdHgudHJhbnNsYXRlKHgseSk7CiAgZm9yKGNvbnN0IFtzaXplLGNvbG9yLHdpZHRoXSBvZiBbWzg1LCcjMTgyNDJhJyw3XSxbODAsJyM5Yjg3NjQnLDFdLFs3NSwnIzZjODc3YycsMV0sWzY5LCcjYzJhYjc2JywxLjZdXSkgewogICAgZGlzYyhjdHgsMCwwLHNpemUsbnVsbCxjb2xvcix3aWR0aCk7CiAgfQogIGZvcihsZXQgaT0wO2k8MTIwO2krKykgewogICAgY29uc3QgYT1pKlRBVS8xMjAsIG91dGVyPTc5LCBpbm5lcj1pJTEwPT09MD83MTppJTU9PT0wPzc0Ojc3OwogICAgbGluZShjdHgsW1tNYXRoLmNvcyhhKSppbm5lcixNYXRoLnNpbihhKSppbm5lcl0sW01hdGguY29zKGEpKm91dGVyLE1hdGguc2luKGEpKm91dGVyXV0saSU1PT09MD8nI2NmYjk4Yyc6JyM5M2EyOTcnLC44KTsKICB9CiAgY29uc3Qgcm9zZXR0ZSA9IEFycmF5LmZyb20oe2xlbmd0aDoyNH0sKF8saSk9PltNYXRoLmNvcyhpKlRBVS8yNCkqNjEsTWF0aC5zaW4oaSpUQVUvMjQpKjYxXSk7CiAgcG9seWdvbihjdHgscm9zZXR0ZSxyYWRpYWwoY3R4LC0xMSwtMTUsODYsW1swLCcjNDY3NjZkJ10sWy41NSwnIzI0NGU1MyddLFsxLCcjMTIyZDM5J11dKSk7CiAgZm9yKGxldCBpPTA7aTwyNDtpKyspewogICAgZm9yKGNvbnN0IGsgb2YgWzQsNywxMF0pIGxpbmUoY3R4LFtyb3NldHRlW2ldLHJvc2V0dGVbKGkrayklMjRdXSxrPT09Nz8nI2Q1YmE4MmE2JzonIzlhYzFhZDc3JywuNTcpOwogICAgZGlzYyhjdHgsLi4ucm9zZXR0ZVtpXSwxLjMsJyNlMmNhOTcnKTsKICB9CiAgZWxsaXBzZShjdHgsLTEsMSw5MSwyNiwtLjQ4LCcjYjlhNzcxJywxLjIpOwogIGVsbGlwc2UoY3R4LC0xLDEsOTMsMjgsLS40OCwnIzY5N2U3MScsLjcpOwogIGRpc2MoY3R4LDAsMCwzNiwnIzE2MmUzMycsJyNkOGM1OTQnLDEuMSk7CiAgZGlzYyhjdHgsMCwwLDMyLG51bGwsJyM2NjhlODAnLC42KTsKICBjcmVzdChjdHgsMSwwLDEuMDIsJyNmNmRmYWMnKTsKICBwcmludChjdHgsJ0wgQSBUIFQgSSBDIEUnLDAsMjAsNCwnI2M0YmM5ZCcpOwogIGN0eC5yZXN0b3JlKCk7CiAgY29uc3QgcmliYm9uPVsgWzY0LDI5M10sWzEwNiwyODldLFsyMDcsMjg5XSxbMjU1LDI5M10sWzIzOCwzMDJdLFsyNDcsMzA4XSxbMTk4LDMwM10sWzEyMSwzMDNdLFs3NCwzMDldLFs4MSwzMDFdIF07CiAgcG9seWdvbihjdHgscmliYm9uLCcjMTUyYjJkJyk7bGluZShjdHgscmliYm9uLCcjYjU5YzcyJywxLHRydWUpOwogIHByaW50KGN0eCwnRyBFIE8gTSBFIFQgUiBZICAgTSBBIEMgSCBJIE4gRScsMTU5LDI5OS43LDcuNCwnI2VmZDhhNycpOwp9CgpmdW5jdGlvbiBwYWludEZpZWxkKGN0eCwgdGFibGUpIHsKICBjb25zdCB7d2lkdGg6dyxoZWlnaHQ6aH09dGFibGU7CiAgZmlsbEJveChjdHgsMCwwLHcsaCxsaW5lYXIoY3R4LDAsMCx3LGgsW1swLCcjMTIxYjJmJ10sWy4xOCwnIzIzM2U0YSddLFsuNDYsJyMxYzM3NDcnXSxbLjc4LCcjMWEyOTNiJ10sWzEsJyMxMTFlMjInXV0pKTsKICAvLyBEZWxpYmVyYXRlbHkgcmVwZWF0YWJsZSBpbmsgc3BlY2tsZS4gVGhpcyBzZXF1ZW5jZSBiZWxvbmdzIG9ubHkgdG8gdGhlIHByaW50LgogIGxldCBncmFpbj03MDc7CiAgZnVuY3Rpb24gcmFuZG9tKCl7Z3JhaW49KE1hdGguaW11bChncmFpbiwxNjY0NTI1KSsxMDEzOTA0MjIzKT4+PjA7cmV0dXJuIGdyYWluLzQyOTQ5NjcyOTY7fQogIGZvcihsZXQgaT0wO2k8NzYwMDtpKyspewogICAgY29uc3QgeD1yYW5kb20oKSp3LHk9cmFuZG9tKCkqaDsKICAgIGZpbGxCb3goY3R4LHgseSwuMytyYW5kb20oKSouOCwuNSxyYW5kb20oKT4uNT8nI2U1ZGRhZDI0JzonIzAzMGQxYzJiJyk7CiAgfQogIC8vIEJyb2FkIGVuYW1lbCBvcmJpdHMgY3VydmUgdGhyb3VnaCB0aGUgdGhyZWUgcG93ZXJlZCBwb3BzLgogIGN0eC5zYXZlKCk7Y3R4LmJlZ2luUGF0aCgpO2N0eC5yZWN0KDEzLDE5LDI5NCwzNzYpO2N0eC5jbGlwKCk7CiAgY29uc3QgY29sb3JzPVsnI2FhNzU0YycsJyNjOWFhNzInLCcjMTIyYTMyJywnIzkwYTY5NycsJyM1NTdjNzgnLCcjMjM0MzQ4JywnI2I4OTU2NiddOwogIGZvcihsZXQgaT0wO2k8NztpKyspewogICAgY3R4LmJlZ2luUGF0aCgpO2N0eC5tb3ZlVG8oOCwyMzYraSo0KTtjdHguYmV6aWVyQ3VydmVUbyg1NywyMDEsNDIsMzIraSozLDE1OCwzNitpKjEuOCk7CiAgICBjdHguYmV6aWVyQ3VydmVUbygyNjEsMzUraSozLDI2NSw5OSwzMDYsMTM5K2kqNSk7CiAgICBjdHguc3Ryb2tlU3R5bGU9Y29sb3JzW2ldO2N0eC5saW5lV2lkdGg9aT09PTA/NjoyO2N0eC5zdHJva2UoKTsKICB9CiAgZm9yKGNvbnN0IHNpZGUgb2YgWy0xLDFdKSB7CiAgICBjdHguc2F2ZSgpO2N0eC50cmFuc2xhdGUoMTYwLDApO2N0eC5zY2FsZShzaWRlLDEpOwogICAgY29uc3Qgd2luZz1bWzE0MSwxMjddLFsxMjksMTQ4XSxbMTA1LDE3NV0sWzc1LDIwN10sWzY5LDIzMl0sWzk0LDIxNF0sWzEyMiwxODhdLFsxNDAsMTgxXV07CiAgICBwb2x5Z29uKGN0eCx3aW5nLCcjMzI2MDVlJyk7bGluZShjdHgsd2luZywnI2ExOTA2OScsMSx0cnVlKTsKICAgIGZvcihsZXQgaT0wO2k8NztpKyspbGluZShjdHgsW1sxMzgsMTQ1K2kqNl0sWzk0LDE5NStpKjRdLFs3NiwyMjAraSozXV0saSUyPycjZGVjMjk0JzonIzZhOTY4OScsaSUyPy45OjEuNSk7CiAgICBmb3IobGV0IGo9MDtqPDM7aisrKXsKICAgICAgY3R4LmJlZ2luUGF0aCgpO2N0eC5tb3ZlVG8oNDEraio0LDE4Mik7Y3R4LmJlemllckN1cnZlVG8oMTMzK2oqMywyMzUsMTUxLDI4NiwxMDcraiozLDMzMyk7CiAgICAgIGN0eC5zdHJva2VTdHlsZT1qPT09MD8nI2JmYWE3Yyc6JyM3Nzk4OGMnO2N0eC5saW5lV2lkdGg9aj09PTA/Mi4yOjE7Y3R4LnN0cm9rZSgpOwogICAgfQogICAgY3R4LnJlc3RvcmUoKTsKICB9CiAgLy8gTG93ZXIgZmllbGQgZ3JpZCBjb252ZXJnZXMgdG93YXJkIHRoZSBjZW50cmFsIGluc2VydC4KICBmb3IobGV0IHg9LTE1MDt4PDUwMDt4Kz0yMClsaW5lKGN0eCxbWzE2MCwyOTRdLFt4LDQ0NV1dLCcjNjk4Nzc4NzcnLC42KTsKICBmb3IobGV0IGk9MDtpPDExO2krKyl7CiAgICBjb25zdCB5PTMwNitpKjcraSppKi42NTsKICAgIGxpbmUoY3R4LFtbMTAseV0sWzMxMCx5XV0sJyM2OTg3Nzg3NycsLjYpOwogIH0KICBjdHgucmVzdG9yZSgpOwogIC8vIEhlYWRlciBiYWRnZSBhbmQgc3VuYnVyc3QgYmVoaW5kIHRvcCBoYWlycGluLgogIHBvbHlnb24oY3R4LFtbNjYsMjhdLFsxMTksNV0sWzI1Nyw1XSxbMjkyLDI0XSxbMjU1LDMyXSxbMTI2LDMyXV0sJyMxNTI2MjknKTsKICBsaW5lKGN0eCxbWzU5LDI4XSxbMTE4LDldLFsyNTQsOV0sWzI4NywyMl1dLCcjYmRhNjc1JywuOCk7CiAgcHJpbnQoY3R4LCdHIE8gUyBTIEUgVCAgIE8gUiBCIEkgVCcsMTkwLDEzLDYuNywnI2YyZDdhMScpOwogIGZvcihsZXQgaT0wO2k8Mzg7aSsrKXsKICAgIGNvbnN0IHg9MzkrKGkqNzMpJTI0NCx5PTUxKyhpKjEwMyklMzI0OwogICAgaWYoaSU0PT09MCl7bGluZShjdHgsW1t4LTIseV0sW3grMix5XV0sJyNlMmQ3YWYnLC42NSk7bGluZShjdHgsW1t4LHktMl0sW3gseSsyXV0sJyNlMmQ3YWYnLC42NSk7fQogICAgZWxzZSBkaXNjKGN0eCx4LHksLjcsJyNkM2NkYWMnKTsKICB9CiAgLy8gT3ZlcnByaW50ZWQgdHJhamVjdG9yeSBjaGFydHM6IGZsYXQgaW5rIGJlbmVhdGggdGhlIHN0ZWVsLCB3aXRoIHJlZ2lzdHJhdGlvbiB0aWNrcy4KICBmb3IoY29uc3QgW2N4LGN5LHJvdF0gb2YgW1sxMDUsMTEzLC0uMzVdLFsyMTQsMTEzLC4zNV1dKSB7CiAgICBjdHguc2F2ZSgpO2N0eC50cmFuc2xhdGUoY3gsY3kpO2N0eC5yb3RhdGUocm90KTsKICAgIGVsbGlwc2UoY3R4LDAsMCw0MywyOSwwLCcjY2NiNDg2JywuOCk7CiAgICBlbGxpcHNlKGN0eCwwLDAsNDYsMzEsMCwnIzhhYTU5YScsLjYpOwogICAgZm9yKGxldCBpPTA7aTw0NDtpKyspIHsKICAgICAgY29uc3QgYT1pKlRBVS80NDsKICAgICAgbGluZShjdHgsW1tNYXRoLmNvcyhhKSo1MCxNYXRoLnNpbihhKSozNV0sW01hdGguY29zKGEpKihpJTQ/NDg6NDUpLE1hdGguc2luKGEpKihpJTQ/MzM6MzApXV0saSU0PycjN2Y5OThmJzonI2UxYzM5NycsaSU0Py42OjEuMSk7CiAgICB9CiAgICBjdHgucmVzdG9yZSgpOwogIH0KICBmb3IoY29uc3Qgc2lkZSBvZiBbLTEsMV0pewogICAgY3R4LnNhdmUoKTtjdHgudHJhbnNsYXRlKDE2MCwwKTtjdHguc2NhbGUoc2lkZSwxKTsKICAgIHBvbHlnb24oY3R4LFtbMywxNTJdLFsxNywxMjddLFs2NCw3OV0sWzY5LDc3XSxbNDYsMTExXV0sJyNhYjc5NTYnKTsKICAgIGxpbmUoY3R4LFtbNSwxNDldLFsyMCwxMjddLFs2Niw4MF1dLCcjZWZkMmEwJywxLjEpOwogICAgbGluZShjdHgsW1sxMCwxNTBdLFszMSwxMjBdLFs2OCw4Ml1dLCcjNmQ4YzgwJywxLjIpOwogICAgY3R4LnJlc3RvcmUoKTsKICB9CiAgY2VudHJhbFBsYXRlKGN0eCk7CiAgZm9yKGNvbnN0IFt4LGFuZ2xlXSBvZiBbWzQ4LC0uNTJdLFsyNjcsLjQ4XV0pIHsKICAgIGZvcihsZXQgaT0wO2k8MztpKyspYXJyb3coY3R4LHgraSooeDwxNTA/MjotMiksMjYxLWkqOCxhbmdsZSwnI2I4OTA1YicsLjc4KTsKICB9CiAgLy8gU2hvb3RlciB3ZWxsLCBncmFkdWF0ZWQgcG93ZXIgc3RyaXAsIHNwcmluZyBiZWQgYW5kIHJldHVybiBsYW5lcy4KICBmaWxsQm94KGN0eCwzMTIsMTEwLDM2LDM2OCxsaW5lYXIoY3R4LDMxMiwwLDM0OSwwLFtbMCwnIzEwMWIxYyddLFsuMTYsJyM0ODU5NTInXSxbLjI4LCcjMjczODNhJ10sWy42NSwnIzFhMmMzMCddLFsuODcsJyM2MTcxNmEnXSxbMSwnIzE1MjQyOSddXSkpOwogIGZvcihsZXQgaT0wO2k8NztpKyspYXJyb3coY3R4LDMzMSwxMjUraSoxNSwwLCcjOTFhMzkyJywuNyk7CiAgY3R4LnNhdmUoKTtjdHgudHJhbnNsYXRlKDMzMywyNjQpO2N0eC5yb3RhdGUoLU1hdGguUEkvMik7cHJpbnQoY3R4LCdTIEsgSSBMIEwgICBTIEggTyBUJywwLDAsNywnI2MxYmE5OScpO2N0eC5yZXN0b3JlKCk7CiAgZm9yKGNvbnN0IFt4LGFdIG9mIFtbMjksLS4xNl0sWzI5MiwuMTNdXSl7CiAgICBjdHguc2F2ZSgpO2N0eC50cmFuc2xhdGUoeCwzNjkpO2N0eC5yb3RhdGUoYSk7cHJpbnQoY3R4LCdPVVQnLDAsMCw1LCcjZDFiNTgzJyk7Y3R4LnJlc3RvcmUoKTsKICB9CiAgZm9yKGNvbnN0IFtzeCxkaXJdIG9mIFtbNDMsMV0sWzI3OSwtMV1dKXsKICAgIGN0eC5zYXZlKCk7Y3R4LnRyYW5zbGF0ZShzeCwyODkpO2N0eC5zY2FsZShkaXIsMSk7CiAgICBjb25zdCBmYWNlPVtbMCwwXSxbNDUsNjZdLFsxMSw0M11dOwogICAgcG9seWdvbihjdHgsZmFjZSwnI2I5ODA0ZScpO2xpbmUoY3R4LGZhY2UsJyNlYWQ2YWUnLDEsdHJ1ZSk7CiAgICBwb2x5Z29uKGN0eCxbWzUsMTJdLFszMyw1M10sWzE1LDQwXV0sJyM0MDViNTInKTsKICAgIGZvcihsZXQgaT0wO2k8MztpKyspbGluZShjdHgsW1sxMCtpKjQsMjUraSo1XSxbMTUraSo1LDM4K2kqNF1dLCcjZWRjNThlJywuOCk7CiAgICBjdHgucmVzdG9yZSgpOwogIH0KICAvLyBDcmVkaXRlZCB0eXBvZ3JhcGh5IGlzIHByaW50ZWQgb24gdGhlIHJldHVybiBhcHJvbiwgY2xlYXIgb2YgdGhlIGZsaXBwZXJzLgogIHBvbHlnb24oY3R4LFtbMCw0MTNdLFs0Myw0NDVdLFsxMTYsNDYwXSxbMTc2LDQ2Ml0sWzI1Miw0NThdLFszMDcsNDM3XSxbMzA3LDQ5NF0sWzAsNDk0XV0sJyMxNzI4MjUnKTsKICBsaW5lKGN0eCxbWzEsNDE1XSxbNDQsNDQ3XSxbMTE2LDQ2Ml0sWzE3Niw0NjRdLFsyNTMsNDYwXSxbMzA3LDQzOV1dLCcjYmNhODdjJywyKTsKICBmb3IobGV0IGk9MDtpPDEwO2krKylsaW5lKGN0eCxbWzgraSozLDQ0NitpKi43XSxbOCtpKjMsNDgyXV0sJyM0NzUyNDYnLDEpOwogIGZvcihsZXQgaT0wO2k8MTA7aSsrKWxpbmUoY3R4LFtbMjk1LWkqMyw0NTYraSouNV0sWzI5NS1pKjMsNDgyXV0sJyM0NzUyNDYnLDEpOwogIGZpbGxCb3goY3R4LDEwNCw0NzgsMTExLDExLCcjYWY5Yzc1Jyk7ZmlsbEJveChjdHgsMTA1LDQ3OSwxMDksOSwnIzI1MzgzMicpOwogIHByaW50KGN0eCwnUSBTIE8gTCAgIOKAoiAgIEkgTSBDJywxNjAsNDg2LDUuOCwnI2Q2YzdhMScpOwogIGZvcihjb25zdCBbeCx5XSBvZiBbWzcsOF0sWzM1MCw4XSxbNyw0ODZdLFszNTAsNDg2XSxbNDUsNDY1XSxbMjczLDQ2Nl1dKWJvbHQoY3R4LHgseSk7Cn0KZnVuY3Rpb24gcmFpbChjdHgsc2VnbWVudCkgewogIGNvbnN0IFt4LHldPXNlZ21lbnQuYSxbeHgseXldPXNlZ21lbnQuYjsKICBjb25zdCBub3JtPU1hdGguaHlwb3QoeHgteCx5eS15KSxueD0oeXkteSkvbm9ybSxueT0oeC14eCkvbm9ybTsKICBjb25zdCBzdHJva2U9KG9mZnNldCxkeSxjb2xvcix3aWR0aCk9PmxpbmUoY3R4LFtbeCtvZmZzZXQqbngseStvZmZzZXQqbnkrZHldLFt4eCtvZmZzZXQqbngseXkrb2Zmc2V0Km55K2R5XV0sY29sb3Isd2lkdGgpOwogIGN0eC5saW5lQ2FwPSdyb3VuZCc7CiAgc3Ryb2tlKDAsMywnIzA3MTExM2NiJyxzZWdtZW50LnIqMisyLjgpOwogIHN0cm9rZSgwLDAsJyMwOTE1MTgnLHNlZ21lbnQucioyKzIpOwogIGNvbnN0IHJ1YmJlcj1zZWdtZW50LmtpbmQ9PT0nc2xpbmcnOwogIHN0cm9rZSgwLDAscnViYmVyPycjYWI2MjJmJzonIzUyNjM1Yycsc2VnbWVudC5yKjIrLjUpOwogIHN0cm9rZSgtLjgsLS40LHJ1YmJlcj8nI2ZmZDI5Yyc6JyNlNmU4YzknLDEuNSk7CiAgc3Ryb2tlKDEuMSwuMyxydWJiZXI/JyNiYzgwNGMnOicjODk5OThkJywuNjUpOwp9CgpmdW5jdGlvbiBjYXAoY3R4LHBhcnQsaG90ID0gZmFsc2UpIHsKICBjb25zdCB7eCx5LHIsbGFiZWx9PXBhcnQ7CiAgZGlzYyhjdHgseCsxLjcseSs0LHIrNSwnIzA3MTQxOWFjJyk7CiAgZGlzYyhjdHgseCx5KzEsciszLjYsJyM3ZTcyNWQnLCcjMTExYjFjJywxLjgpOwogIGRpc2MoY3R4LHgseSxyKzEuNCxsaW5lYXIoY3R4LHgtcix5LXIseCtyLHkrcixbWzAsJyNmNmVkYzknXSxbLjMxLCcjN2U5MTg1J10sWy41NCwnIzQxNTA0YiddLFsuODEsJyNiNGI4YTUnXSxbMSwnIzY2NmY2MSddXSkpOwogIGRpc2MoY3R4LHgseSxyLTEsJyMzMjNkMzUnKTsKICBjb25zdCBnb2xkPXBhcnQuaWQ9PT0xOwogIGNvbnN0IGNvbG9ycz1ob3Q/WycjZmZmOWQ2JywnI2ZmZTg5OCcsJyNmNGI5NWMnXTpnb2xkP1snI2ZhZTdhZCcsJyNkZWI3NzMnLCcjYTk3ODRmJ106WycjZmZkM2EzJywnI2U4YWQ3OScsJyNhZjcwNGUnXTsKICBkaXNjKGN0eCx4LHksci0yLjcscmFkaWFsKGN0eCx4LXIqLjMseS1yKi40MixyKjEuNjUsW1swLGNvbG9yc1swXV0sWy41OCxjb2xvcnNbMV1dLFsuODMsY29sb3JzWzJdXSxbMSwnIzU2NDkzNyddXSksJyNhZTdlNTEnLDEpOwogIGZvcihsZXQgaT0wO2k8MTI7aSsrKXsKICAgIGNvbnN0IGFuZ2xlPWkqVEFVLzEyOwogICAgY3R4LnNhdmUoKTtjdHgudHJhbnNsYXRlKHgseSk7Y3R4LnJvdGF0ZShhbmdsZSk7CiAgICBwb2x5Z29uKGN0eCxbWy0xLjIsLXIrNF0sWzAsLXIrNy44XSxbMS4yLC1yKzRdXSwnIzc4NWM0NScpOwogICAgY3R4LnJlc3RvcmUoKTsKICB9CiAgZGlzYyhjdHgseCx5LHIqLjYxLCcjMjk0MzNmJywnI2Y0ZTNhZCcsMS4xKTsKICBkaXNjKGN0eCx4LHksciouNDgsbnVsbCwnIzlhYWI5MScsLjcpOwogIHByaW50KGN0eCxsYWJlbCx4LHkrMy45LDEwLjUsJyNmYmViYzYnLCdib2xkIEdlb3JnaWEnKTsKICBsaW5lKGN0eCxbW3gtciouNjUseS1yKi41Ml0sW3gtciouNDUseS1yKi43MF0sW3gtciouMTUseS1yKi44XV0sJyNmZmYwYmQnLDEuMyk7Cn0KZnVuY3Rpb24gdGFyZ2V0KGN0eCxwLG9uKSB7CiAgY29uc3QgbWlycm9yPXAueD4xODA/LTE6MTsKICBjdHguc2F2ZSgpO2N0eC50cmFuc2xhdGUocC54LHAueSk7Y3R4LnNjYWxlKG1pcnJvciwxKTsKICBmaWxsQm94KGN0eCwtNSwtcC5yLTEsMTAsMipwLnIrMywnIzEwMWUyMicpOwogIGZpbGxCb3goY3R4LC00LC1wLnIsOCwyKnAucixvbj8nI2Y0YzU3OCc6JyNjOGFhN2EnKTsKICBmaWxsQm94KGN0eCwzLC1wLnIsMiwyKnAucixvbj8nI2ZmZjVjMSc6JyNmMWRiYzEnKTsKICBjb25zdCBzaGFwZT1bWzksMF0sWzE1LC02XSxbMjQsLTZdLFsyNywwXSxbMjQsNl0sWzE1LDZdXTsKICBwb2x5Z29uKGN0eCxzaGFwZSxvbj8nI2VjZDA5OSc6JyMzNTU1NTcnKTtsaW5lKGN0eCxzaGFwZSxvbj8nI2ZjZjJiOSc6JyNhNWE1OGEnLC44LHRydWUpOwogIGN0eC5zY2FsZShtaXJyb3IsMSk7CiAgcHJpbnQoY3R4LHAubGFiZWwsbWlycm9yKjE4LjQsMi44LDgsb24/JyMyMDJmMmInOicjZWZlNWM4Jyk7CiAgY3R4LnJlc3RvcmUoKTsKfQpmdW5jdGlvbiBpbnNlcnQoY3R4LHgseSxvbixudW1iZXIpIHsKICBkaXNjKGN0eCx4LHksNS44LCcjMTgyNjI2JywnI2FiOWU3ZCcsLjgpOwogIGRpc2MoY3R4LHgseSw0LjYsb24/JyNlZGM0ODEnOicjNDA1OTRlJyk7CiAgcHJpbnQoY3R4LFN0cmluZyhudW1iZXIpLHgseSsyLDUuNCxvbj8nIzM1MmYyMyc6JyNiOWM0YTMnKTsKfQpmdW5jdGlvbiBwcmludEhhcmR3YXJlKGN0eCx0KXsKICBmb3IoY29uc3QgcCBvZiB0LnJvbGxvdmVycyl7CiAgICBkaXNjKGN0eCxwLngscC55LDkuMiwnIzE3MmUzMScsJyNhNmE4OGMnLC45KTsKICAgIGRpc2MoY3R4LHAueCxwLnksNy4xLCcjNTQ3OTZiJywnI2M2YjU4YicsLjYpOwogICAgcHJpbnQoY3R4LHAubGFiZWwscC54LHAueSszLDgsJyNmM2UyYjUnKTsKICAgIGZvcihjb25zdCBvZmYgb2YgWy0xLDFdKWxpbmUoY3R4LFtbcC54K29mZioxMixwLnktNF0sW3AueCtvZmYqMTIscC55KzRdXSwnI2QzYzhhNCcsMSk7CiAgfQogIGZvcihjb25zdCBzIG9mIHQucmFpbHMpcmFpbChjdHgscyk7CiAgY29uc3QgZz10LnNob290ZXIuZ2F0ZTsKICBjdHguc2F2ZSgpO2N0eC5zZXRMaW5lRGFzaChbMywxXSk7bGluZShjdHgsW2cuYSxnLmJdLCcjYTliOWEzOTEnLDEpO2N0eC5yZXN0b3JlKCk7CiAgZm9yKGNvbnN0IFt4LHldIG9mIFtbMTIsMTI5XSxbMzA5LDExMl0sWzQ0LDM5Ml0sWzI4MCwzOTFdLFs0MywyODldLFs4OCwzNTVdLFsyNzksMjg5XSxbMjM3LDM1NV0sWzMzLDM0M10sWzI4OSwzNDNdXSlib2x0KGN0eCx4LHksMy40KTsKICBmb3IoY29uc3QgcCBvZiB0LnRhcmdldHMpdGFyZ2V0KGN0eCxwLGZhbHNlKTsKICBmb3IoY29uc3QgcCBvZiB0LmJ1bXBlcnMpY2FwKGN0eCxwKTsKICBwcmludChjdHgsJ0QgSSBNIEUgTiBTIEkgTyBOIFMnLDE2MSwzMzIsNS43LCcjZTRkMGExJyk7CiAgZm9yKGxldCBpPTA7aTw4O2krKyl7CiAgICBjb25zdCBhPShpLTMuNSkqLjI2OwogICAgaW5zZXJ0KGN0eCwxNjErTWF0aC5zaW4oYSkqNzAsMzQ1KygxLU1hdGguY29zKGEpKSozOSxmYWxzZSxpKzEpOwogIH0KICBmb3IobGV0IGk9MDtpPDM7aSsrKWFycm93KGN0eCwxNjEsMzY3K2kqNywwLCcjZDVhZTcxJywuNTUpOwogIHByaW50KGN0eCwnUyBIIE8gTyBUICAgQSBHIEEgSSBOJywxNjEsMzk2LDUuMiwnI2M2YzU5ZScpOwogIC8vIFBhaXJlZCByZWQvZ3JlZW4gbWV0ZXIgdGlja3MgYW5kIGJyYWNrZXRzIGFyZSByZWFkYWJsZSB3aXRob3V0IGh1ZSBhbG9uZS4KICBmaWxsQm94KGN0eCwzMjIsMzE0LDE3LDk2LCcjMTEyMDI2Jyk7CiAgZm9yKGxldCBpPTA7aTwyMDtpKyspewogICAgY29uc3QgaW5CYW5kPWk+PTgmJmk8PTEyOwogICAgZmlsbEJveChjdHgsMzIzLDQwNi1pKjQuNTUsaW5CYW5kPzEzOmklNT09PTA/MTE6OCwyLGluQmFuZD8nI2E3ZDViMyc6JyNhNTkzNzMnKTsKICB9CiAgY29uc3QgdG9wPTQwNy0uNjIqOTEsYm90dG9tPTQwNy0uNDIqOTE7CiAgbGluZShjdHgsW1szMzgsdG9wXSxbMzQxLHRvcF0sWzM0MSxib3R0b21dLFszMzgsYm90dG9tXV0sJyNkNmVlY2EnLDEuMik7CiAgcHJpbnQoY3R4LCdQT1dFUicsMzMwLDQyMCw1LCcjZGVjODlmJyk7CiAgZm9yKGNvbnN0IFt4LHldIG9mIFtbOTgsNDQ3XSxbMjQxLDQ0N11dKXsKICAgIGN0eC5zYXZlKCk7Y3R4LnRyYW5zbGF0ZSh4LHkpO2N0eC5yb3RhdGUoeDwxNjA/LjE3Oi0uMTcpOwogICAgZmlsbEJveChjdHgsLTE4LC00LDM2LDksJyMyMjNhMzknKTtjdHguc3Ryb2tlU3R5bGU9JyNhMjk4NzYnO2N0eC5saW5lV2lkdGg9LjY7Y3R4LnN0cm9rZVJlY3QoLTE4LC00LDM2LDkpOwogICAgcHJpbnQoY3R4LHg8MTYwPydCQUxMIFJFVFVSTic6J0U4IOKAoiAwMDEnLDAsMiw0LjgsJyNkMWMyYTEnKTtjdHgucmVzdG9yZSgpOwogIH0KfQoKZnVuY3Rpb24gcGFkZGxlKGN0eCxmKSB7CiAgY29uc3QgTD1mLmxlbmd0aCxyPWYucjsKICBjdHguc2F2ZSgpO2N0eC50cmFuc2xhdGUoZi54LGYueSk7Y3R4LnJvdGF0ZShmLmFuZ2xlKTsKICBjb25zdCBib2R5PSgpPT57CiAgICBjdHguYmVnaW5QYXRoKCk7Y3R4Lm1vdmVUbygwLC1yKjEuMik7Y3R4LmxpbmVUbyhMLC1yKi44Myk7Y3R4LmFyYyhMLDAsciouODMsLU1hdGguUEkvMixNYXRoLlBJLzIpOwogICAgY3R4LmxpbmVUbygwLHIqMS4yKTtjdHguYXJjKDAsMCxyKjEuMixNYXRoLlBJLzIsMypNYXRoLlBJLzIpO2N0eC5jbG9zZVBhdGgoKTsKICB9OwogIGN0eC5zYXZlKCk7Y3R4LnRyYW5zbGF0ZSgxLjIsMi44KTtib2R5KCk7Y3R4LmZpbGxTdHlsZT0nIzBhMTcxYmUwJztjdHguZmlsbCgpO2N0eC5yZXN0b3JlKCk7CiAgYm9keSgpO2N0eC5maWxsU3R5bGU9bGluZWFyKGN0eCwwLC1yLDAscixbWzAsJyNmZmY1ZGMnXSxbLjI4LCcjZTNkNWFkJ10sWy43MiwnI2M1YWE3YyddLFsxLCcjODk3NTU0J11dKTtjdHguZmlsbCgpO2N0eC5zdHJva2VTdHlsZT0nIzQzM2MzMCc7Y3R4LmxpbmVXaWR0aD0xO2N0eC5zdHJva2UoKTsKICBsaW5lKGN0eCxbW3IqLjYsMF0sW0wsMF1dLCcjOWU0OTJlJyxyKi45Nik7CiAgbGluZShjdHgsW1tyKjEuNSwtLjddLFtMLTEsLS43XV0sJyNkNTg0NTMnLHIqLjMyKTsKICBib2x0KGN0eCwwLDAsciouNjYpO2N0eC5yZXN0b3JlKCk7Cn0KCmZ1bmN0aW9uIHN0ZWVsQmFsbChjdHgsYikgewogIGNvbnN0IHt4LHkscn09YjsKICBkaXNjKGN0eCx4KzIseSsyLjgscisuNSwnIzA0MTMxOGM5Jyk7CiAgY29uc3QgbWV0YWw9bGluZWFyKGN0eCx4LXIqLjcseS1yLHgrciouNSx5K3IsW1swLCcjZmZmZmZmJ10sWy4yMSwnI2ZhZjdkYyddLFsuNDgsJyNhZmJjYjcnXSxbLjUzLCcjNTk2OTY5J10sWy42MywnIzI0Mzc0MSddLFsuODYsJyM4NDljOWUnXSxbMSwnI2U2ZTVkMyddXSk7CiAgZGlzYyhjdHgseCx5LHIsbWV0YWwsJyNmOGY5ZTMnLC42NSk7CiAgZGlzYyhjdHgseC1yKi4zMyx5LXIqLjQyLHIqLjI1LCcjZmZmZmZmJyk7Cn0KCmV4cG9ydCBmdW5jdGlvbiBjcmVhdGVSZW5kZXJlcihjYW52YXMsdGFibGUpIHsKICBjb25zdCBjdHg9Y2FudmFzLmdldENvbnRleHQoJzJkJyx7YWxwaGE6ZmFsc2V9KTsKICBjb25zdCBiYWNrPWRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2NhbnZhcycpOwogIGJhY2sud2lkdGg9Y2FudmFzLndpZHRoO2JhY2suaGVpZ2h0PWNhbnZhcy5oZWlnaHQ7CiAgY29uc3QgaW5rPWJhY2suZ2V0Q29udGV4dCgnMmQnLHthbHBoYTpmYWxzZX0pOwogIGluay5zY2FsZShiYWNrLndpZHRoL3RhYmxlLndpZHRoLGJhY2suaGVpZ2h0L3RhYmxlLmhlaWdodCk7CiAgcGFpbnRGaWVsZChpbmssdGFibGUpOwogIHByaW50SGFyZHdhcmUoaW5rLHRhYmxlKTsKICByZXR1cm4ge2RyYXcoc3RhdGUsb3B0aW9ucz17fSl7CiAgICBjdHguc2V0VHJhbnNmb3JtKDEsMCwwLDEsMCwwKTsKICAgIGN0eC5kcmF3SW1hZ2UoYmFjaywwLDAsY2FudmFzLndpZHRoLGNhbnZhcy5oZWlnaHQpOwogICAgY3R4LnNjYWxlKGNhbnZhcy53aWR0aC90YWJsZS53aWR0aCxjYW52YXMuaGVpZ2h0L3RhYmxlLmhlaWdodCk7CiAgICBjdHgubGluZUNhcD0ncm91bmQnO2N0eC5saW5lSm9pbj0ncm91bmQnOwogICAgY29uc3QgY2hhc2U9b3B0aW9ucy5hdHRyYWN0ICYmICFvcHRpb25zLnJlZHVjZWRNb3Rpb24gPyBNYXRoLmZsb29yKChvcHRpb25zLm5vd3x8MCkvMjcwKSU4IDogLTE7CiAgICBmb3IoY29uc3QgdCBvZiB0YWJsZS50YXJnZXRzKXsKICAgICAgaWYoKHN0YXRlLmxpdE1hc2smKDE8PHQuaWQpKSB8fCB0LmlkPT09Y2hhc2UpIHsKICAgICAgICB0YXJnZXQoY3R4LHQsdHJ1ZSk7CiAgICAgICAgY29uc3QgYT0odC5pZC0zLjUpKi4yNjsKICAgICAgICBpbnNlcnQoY3R4LDE2MStNYXRoLnNpbihhKSo3MCwzNDUrKDEtTWF0aC5jb3MoYSkpKjM5LHRydWUsdC5pZCsxKTsKICAgICAgfQogICAgfQogICAgZm9yKGNvbnN0IHAgb2YgdGFibGUuYnVtcGVycyl7CiAgICAgIGlmKHN0YXRlLnRpY2stc3RhdGUuYnVtcGVyVGlja3NbcC5pZF08MTMpIGNhcChjdHgscCx0cnVlKTsKICAgIH0KICAgIGlmKHN0YXRlLnNhdmVUaWNrcz4wKXByaW50KGN0eCwnUyBIIE8gTyBUICAgQSBHIEEgSSBOJywxNjEsMzk2LDUuMiwnI2ZjZTNhMicpOwogICAgZm9yKGNvbnN0IGYgb2Ygc3RhdGUuZmxpcHBlcnMpcGFkZGxlKGN0eCxmKTsKICAgIGNvbnN0IHM9dGFibGUuc2hvb3RlciwgcHVsbD1zdGF0ZS5jaGFyZ2UqOTsKICAgIGxpbmUoY3R4LFtbcy54LDQ4Nl0sW3MueCxzLnkrNytwdWxsXV0sJyNjNWM3YWMnLDMpOwogICAgZm9yKGxldCBpPTA7aTw2O2krKyl7CiAgICAgIGNvbnN0IHk9cy55KzEwK3B1bGwraSooMy41LXB1bGwvNyk7CiAgICAgIGxpbmUoY3R4LFtbcy54LTUseSsxLjJdLFtzLngrNSx5LTEuMl1dLCcjN2U3NDVkJywyLjQpOwogICAgICBsaW5lKGN0eCxbW3MueC01LHkrLjRdLFtzLngrNSx5LTJdXSwnI2UyZDJhNCcsMS4xKTsKICAgIH0KICAgIGxpbmUoY3R4LFtbcy54LTUscy55KzcrcHVsbF0sW3MueCs1LHMueSs3K3B1bGxdXSwnI2Q2YzZhNScsMi4yKTsKICAgIGlmKHN0YXRlLnBoYXNlPT09J3Nob290ZXInKXsKICAgICAgY29uc3QgeT00MDctOTEqc3RhdGUuY2hhcmdlOwogICAgICBjb25zdCBpbkJhbmQ9c3RhdGUuY2hhcmdlPj0uNDImJnN0YXRlLmNoYXJnZTw9LjYyOwogICAgICBwb2x5Z29uKGN0eCxbWzMzMSx5XSxbMzQwLHktM10sWzM0MCx5KzNdXSxpbkJhbmQ/JyNjNmY1Y2UnOicjZmZjOTg5Jyk7CiAgICAgIHByaW50KGN0eCxNYXRoLnJvdW5kKHN0YXRlLmNoYXJnZSoxMDApKyclJywzMzEsNDMxLDcsaW5CYW5kPycjYzZmNWNlJzonI2ZmZGFhNicpOwogICAgfQogICAgaWYoc3RhdGUucGhhc2UhPT0nb3Zlcicpc3RlZWxCYWxsKGN0eCxzdGF0ZS5iYWxsKTsKICB9fTsKfQo=","e8/game/input.js":"data:text/javascript;base64,Ly8gU1BEWC1MaWNlbnNlLUlkZW50aWZpZXI6IEFwYWNoZS0yLjAKLy8gQWRhcHRlZCBmcm9tIFFTT0xLQ0IvR2FtZXMyIHBpbmJhbGwvc3JjL2FwcC5qcy4gU2VlIHZlbmRvci9FTkdJTkVfUElOLmpzb24uCmltcG9ydCB7Y3JlYXRlR2FtZXBhZE1hcHBlciwgZGVmYXVsdEdhbWVwYWRQcm9maWxlfSBmcm9tICdlOC92ZW5kb3IvdmFuaWxsYWpzL21vZHVsZXMvZ2FtZXBhZC9pbmRleC5qcyc7Cgpjb25zdCBhY3Rpb25zID0gT2JqZWN0LmZyZWV6ZSh7bGVmdDogMSwgcmlnaHQ6IDIsIHBsdW5nZXI6IDQsIG51ZGdlTGVmdDogOCwgbnVkZ2VSaWdodDogMTZ9KTsKY29uc3QgY2FuY2VsQ2hhcmdlID0gMzI7CmNvbnN0IGJpbmRpbmdzID0gewogIFNoaWZ0TGVmdDogJ2xlZnQnLCBLZXlBOiAnbGVmdCcsIEFycm93TGVmdDogJ2xlZnQnLAogIFNoaWZ0UmlnaHQ6ICdyaWdodCcsIEtleUQ6ICdyaWdodCcsIEFycm93UmlnaHQ6ICdyaWdodCcsCiAgU3BhY2U6ICdwbHVuZ2VyJywgS2V5WjogJ251ZGdlTGVmdCcsIEtleVg6ICdudWRnZVJpZ2h0JywgS2V5TjogJ251ZGdlUmlnaHQnCn07CmNvbnN0IG1hcHBlciA9IGNyZWF0ZUdhbWVwYWRNYXBwZXIoZGVmYXVsdEdhbWVwYWRQcm9maWxlKHsKICBsZWZ0RmxpcDogNCwgcmlnaHRGbGlwOiA1LCBwbHVuZ2VyOiAwLCBudWRnZUxlZnQ6IDIsIG51ZGdlUmlnaHQ6IDEsIHN0YXJ0OiA5Cn0pKTsKCmV4cG9ydCBmdW5jdGlvbiBjcmVhdGVJbnB1dCh7CiAgd2luZG93OiB3aW4gPSBnbG9iYWxUaGlzLndpbmRvdywgZG9jdW1lbnQ6IGRvYyA9IGdsb2JhbFRoaXMuZG9jdW1lbnQsCiAgb25BY3RpdmF0ZSA9ICgpID0+IHt9LCBvblN0YXJ0ID0gKCkgPT4ge30sIG9uUGF1c2UgPSAoKSA9PiB7fSwgb25CbHVyID0gKCkgPT4ge30KfSA9IHt9KSB7CiAgY29uc3QgaGVsZCA9IG5ldyBNYXAoKTsKICBjb25zdCB0YXBzID0gbmV3IFNldCgpOwogIGNvbnN0IGxpc3RlbmVycyA9IFtdOwogIGNvbnN0IGNvbnRyb2xzID0gQXJyYXkuZnJvbShkb2MucXVlcnlTZWxlY3RvckFsbCgnW2RhdGEtYWN0aW9uXScpKQogICAgLmZpbHRlcihidXR0b24gPT4gT2JqZWN0Lmhhc093bihhY3Rpb25zLCBidXR0b24uZGF0YXNldC5hY3Rpb24pKTsKICBsZXQgY2FuY2VsID0gZmFsc2U7CiAgbGV0IHBhZE1hc2sgPSAwOwogIGxldCBwcmV2aW91c1N0YXJ0ID0gZmFsc2U7CiAgbGV0IHN1cHByZXNzUGFkID0gZmFsc2U7CiAgbGV0IGN1cnJlbnRQYWQgPSAtMTsKICBsZXQgZm9jdXNlZCA9IHRydWU7CgogIGZ1bmN0aW9uIGxpc3Rlbih0YXJnZXQsIGV2ZW50LCBsaXN0ZW5lcikgewogICAgdGFyZ2V0LmFkZEV2ZW50TGlzdGVuZXIoZXZlbnQsIGxpc3RlbmVyKTsKICAgIGxpc3RlbmVycy5wdXNoKCgpID0+IHRhcmdldC5yZW1vdmVFdmVudExpc3RlbmVyKGV2ZW50LCBsaXN0ZW5lcikpOwogIH0KICBmdW5jdGlvbiBoZWxkTWFzaygpIHsKICAgIGxldCB2YWx1ZSA9IHBhZE1hc2s7CiAgICBmb3IgKGNvbnN0IGFjdGlvbiBvZiBoZWxkLnZhbHVlcygpKSB2YWx1ZSB8PSBhY3Rpb25zW2FjdGlvbl07CiAgICByZXR1cm4gdmFsdWU7CiAgfQogIGZ1bmN0aW9uIHBhaW50Q29udHJvbHMoKSB7CiAgICBjb25zdCBtYXNrID0gaGVsZE1hc2soKTsKICAgIGZvciAoY29uc3QgYnV0dG9uIG9mIGNvbnRyb2xzKSBidXR0b24uY2xhc3NMaXN0LnRvZ2dsZSgnaGVsZCcsIEJvb2xlYW4obWFzayAmIGFjdGlvbnNbYnV0dG9uLmRhdGFzZXQuYWN0aW9uXSkpOwogIH0KICBmdW5jdGlvbiBwcmVzcyhzb3VyY2UsIGFjdGlvbikgewogICAgaWYgKGhlbGQuaGFzKHNvdXJjZSkpIHJldHVybjsKICAgIG9uQWN0aXZhdGUoYWN0aW9uKTsKICAgIGhlbGQuc2V0KHNvdXJjZSwgYWN0aW9uKTsKICAgIHRhcHMuYWRkKGFjdGlvbik7CiAgICBwYWludENvbnRyb2xzKCk7CiAgfQogIGZ1bmN0aW9uIGxpZnQoc291cmNlLCBjYW5jZWxsZWQgPSBmYWxzZSkgewogICAgY29uc3QgYWN0aW9uID0gaGVsZC5nZXQoc291cmNlKTsKICAgIGlmICghaGVsZC5kZWxldGUoc291cmNlKSkgcmV0dXJuOwogICAgaWYgKGNhbmNlbGxlZCAmJiAhKGhlbGRNYXNrKCkgJiBhY3Rpb25zW2FjdGlvbl0pKSB7CiAgICAgIHRhcHMuZGVsZXRlKGFjdGlvbik7CiAgICAgIGlmIChhY3Rpb24gPT09ICdwbHVuZ2VyJykgY2FuY2VsID0gdHJ1ZTsKICAgIH0KICAgIHBhaW50Q29udHJvbHMoKTsKICB9CiAgZnVuY3Rpb24gcmVsZWFzZSgpIHsKICAgIGNhbmNlbCB8fD0gQm9vbGVhbihoZWxkTWFzaygpICYgYWN0aW9ucy5wbHVuZ2VyKTsKICAgIGhlbGQuY2xlYXIoKTsKICAgIHRhcHMuY2xlYXIoKTsKICAgIHN1cHByZXNzUGFkIHx8PSBCb29sZWFuKHBhZE1hc2sgfHwgcHJldmlvdXNTdGFydCk7CiAgICBwYWRNYXNrID0gMDsKICAgIHBhaW50Q29udHJvbHMoKTsKICB9CiAgZnVuY3Rpb24gbG9zZUZvY3VzKCkgewogICAgZm9jdXNlZCA9IGZhbHNlOwogICAgc3VwcHJlc3NQYWQgPSB0cnVlOwogICAgcmVsZWFzZSgpOwogICAgb25CbHVyKCk7CiAgfQogIGNvbnN0IG1vZGFsID0gKCkgPT4gISFkb2MucXVlcnlTZWxlY3RvcignZGlhbG9nW29wZW5dLCBbcm9sZT0iZGlhbG9nIl06bm90KFtoaWRkZW5dKScpOwogIGxpc3Rlbih3aW4sICdibHVyJywgbG9zZUZvY3VzKTsKICBsaXN0ZW4od2luLCAnZm9jdXMnLCAoKSA9PiB7IGZvY3VzZWQgPSB0cnVlOyB9KTsKICBsaXN0ZW4od2luLCAncGFnZXNob3cnLCAoKSA9PiB7IGZvY3VzZWQgPSBkb2MuaGFzRm9jdXMoKTsgfSk7CiAgbGlzdGVuKHdpbiwgJ3BhZ2VoaWRlJywgbG9zZUZvY3VzKTsKICBsaXN0ZW4oZG9jLCAndmlzaWJpbGl0eWNoYW5nZScsICgpID0+IHsKICAgIGlmIChkb2MuaGlkZGVuKSBsb3NlRm9jdXMoKTsKICAgIGVsc2UgZm9jdXNlZCA9IGRvYy5oYXNGb2N1cygpOwogIH0pOwogIGxpc3Rlbih3aW4sICdrZXlkb3duJywgZXZlbnQgPT4gewogICAgaWYgKCFmb2N1c2VkIHx8IGRvYy5oaWRkZW4gfHwgZXZlbnQuZGVmYXVsdFByZXZlbnRlZCB8fCBldmVudC5hbHRLZXkgfHwgZXZlbnQubWV0YUtleSB8fCBldmVudC5jdHJsS2V5IHx8IG1vZGFsKCkpIHJldHVybjsKICAgIGlmIChldmVudC50YXJnZXQ/LmNsb3Nlc3Q/LignaW5wdXQsIHNlbGVjdCwgdGV4dGFyZWEsIFtjb250ZW50ZWRpdGFibGU9InRydWUiXScpKSByZXR1cm47CiAgICBpZiAoKGV2ZW50LmNvZGUgPT09ICdFbnRlcicgfHwgZXZlbnQuY29kZSA9PT0gJ1NwYWNlJykgJiYgZXZlbnQudGFyZ2V0Py5jbG9zZXN0Py4oJ2J1dHRvbiwgYSwgc3VtbWFyeScpKSByZXR1cm47CiAgICBpZiAoZXZlbnQuY29kZSA9PT0gJ0VudGVyJyB8fCBldmVudC5jb2RlID09PSAnRXNjYXBlJyB8fCBldmVudC5jb2RlID09PSAnS2V5UCcpIHsKICAgICAgZXZlbnQucHJldmVudERlZmF1bHQoKTsKICAgICAgaWYgKCFldmVudC5yZXBlYXQpIHsKICAgICAgICBvbkFjdGl2YXRlKCk7CiAgICAgICAgaWYgKGV2ZW50LmNvZGUgPT09ICdFbnRlcicpIG9uU3RhcnQoJ2tleWJvYXJkJyk7CiAgICAgICAgZWxzZSBvblBhdXNlKCk7CiAgICAgIH0KICAgIH0gZWxzZSBpZiAoT2JqZWN0Lmhhc093bihiaW5kaW5ncywgZXZlbnQuY29kZSkpIHsKICAgICAgZXZlbnQucHJldmVudERlZmF1bHQoKTsKICAgICAgaWYgKCFldmVudC5yZXBlYXQpIHByZXNzKGV2ZW50LmNvZGUsIGJpbmRpbmdzW2V2ZW50LmNvZGVdKTsKICAgIH0KICB9KTsKICBsaXN0ZW4od2luLCAna2V5dXAnLCBldmVudCA9PiBsaWZ0KGV2ZW50LmNvZGUpKTsKCiAgZm9yIChjb25zdCBidXR0b24gb2YgY29udHJvbHMpIHsKICAgIGNvbnN0IGFjdGlvbiA9IGJ1dHRvbi5kYXRhc2V0LmFjdGlvbjsKICAgIGxpc3RlbihidXR0b24sICdwb2ludGVyZG93bicsIGV2ZW50ID0+IHsKICAgICAgaWYgKGV2ZW50LmJ1dHRvbiAhPT0gMCB8fCBtb2RhbCgpKSByZXR1cm47CiAgICAgIGV2ZW50LnByZXZlbnREZWZhdWx0KCk7CiAgICAgIGJ1dHRvbi5zZXRQb2ludGVyQ2FwdHVyZShldmVudC5wb2ludGVySWQpOwogICAgICBwcmVzcyhldmVudC5wb2ludGVySWQsIGFjdGlvbik7CiAgICB9KTsKICAgIGxpc3RlbihidXR0b24sICdwb2ludGVydXAnLCBldmVudCA9PiBsaWZ0KGV2ZW50LnBvaW50ZXJJZCkpOwogICAgbGlzdGVuKGJ1dHRvbiwgJ3BvaW50ZXJjYW5jZWwnLCBldmVudCA9PiBsaWZ0KGV2ZW50LnBvaW50ZXJJZCwgdHJ1ZSkpOwogICAgbGlzdGVuKGJ1dHRvbiwgJ2xvc3Rwb2ludGVyY2FwdHVyZScsIGV2ZW50ID0+IGxpZnQoZXZlbnQucG9pbnRlcklkLCB0cnVlKSk7CiAgICBsaXN0ZW4oYnV0dG9uLCAnY2xpY2snLCBldmVudCA9PiB7CiAgICAgIGlmIChldmVudC5kZXRhaWwgPT09IDAgJiYgIW1vZGFsKCkpIHsKICAgICAgICBvbkFjdGl2YXRlKGFjdGlvbik7CiAgICAgICAgdGFwcy5hZGQoYWN0aW9uKTsKICAgICAgfQogICAgfSk7CiAgfQoKICBmdW5jdGlvbiBmb3JnZXRQYWQoKSB7CiAgICBjb25zdCBsb3N0Q2hhcmdlID0gQm9vbGVhbihwYWRNYXNrICYgYWN0aW9ucy5wbHVuZ2VyKTsKICAgIHBhZE1hc2sgPSAwOwogICAgaWYgKGxvc3RDaGFyZ2UgJiYgIShoZWxkTWFzaygpICYgYWN0aW9ucy5wbHVuZ2VyKSkgewogICAgICB0YXBzLmRlbGV0ZSgncGx1bmdlcicpOwogICAgICBjYW5jZWwgPSB0cnVlOwogICAgfQogICAgcHJldmlvdXNTdGFydCA9IGZhbHNlOwogICAgY3VycmVudFBhZCA9IC0xOwogICAgcGFpbnRDb250cm9scygpOwogIH0KICBsaXN0ZW4od2luLCAnZ2FtZXBhZGRpc2Nvbm5lY3RlZCcsIGV2ZW50ID0+IHsKICAgIGlmIChldmVudC5nYW1lcGFkLmluZGV4ID09PSBjdXJyZW50UGFkKSBmb3JnZXRQYWQoKTsKICB9KTsKICBmdW5jdGlvbiBwb2xsKCkgewogICAgaWYgKCFmb2N1c2VkIHx8IGRvYy5oaWRkZW4gfHwgbW9kYWwoKSB8fCAhd2luLm5hdmlnYXRvcj8uZ2V0R2FtZXBhZHMpIHJldHVybjsKICAgIGxldCBwYWRzOwogICAgdHJ5IHsgcGFkcyA9IHdpbi5uYXZpZ2F0b3IuZ2V0R2FtZXBhZHMoKTsgfSBjYXRjaCB7IGZvcmdldFBhZCgpOyByZXR1cm47IH0KICAgIGNvbnN0IHBhZCA9IEFycmF5LmZyb20ocGFkcykuZmluZChwID0+IHA/LmNvbm5lY3RlZCAmJiBwLm1hcHBpbmcgPT09ICdzdGFuZGFyZCcpOwogICAgaWYgKGN1cnJlbnRQYWQgIT09IC0xICYmIGN1cnJlbnRQYWQgIT09IHBhZD8uaW5kZXgpIGZvcmdldFBhZCgpOwogICAgaWYgKCFwYWQpIHsgc3VwcHJlc3NQYWQgPSBmYWxzZTsgcmV0dXJuOyB9CiAgICBjdXJyZW50UGFkID0gcGFkLmluZGV4OwogICAgY29uc3Qgc2FtcGxlID0gbWFwcGVyLnJlYWQocGFkKTsKICAgIGNvbnN0IG5leHRNYXNrID0gKHNhbXBsZS5sZWZ0RmxpcCA/IDEgOiAwKSB8IChzYW1wbGUucmlnaHRGbGlwID8gMiA6IDApIHwKICAgICAgKHNhbXBsZS5wbHVuZ2VyID8gNCA6IDApIHwgKHNhbXBsZS5udWRnZUxlZnQgPyA4IDogMCkgfCAoc2FtcGxlLm51ZGdlUmlnaHQgPyAxNiA6IDApOwogICAgaWYgKHN1cHByZXNzUGFkKSB7CiAgICAgIHN1cHByZXNzUGFkID0gQm9vbGVhbihuZXh0TWFzayB8fCBzYW1wbGUuc3RhcnQpOwogICAgICBwcmV2aW91c1N0YXJ0ID0gc2FtcGxlLnN0YXJ0OwogICAgICByZXR1cm47CiAgICB9CiAgICBjb25zdCByaXNpbmcgPSBuZXh0TWFzayAmIH5wYWRNYXNrOwogICAgaWYgKHNhbXBsZS5zdGFydCAmJiAhcHJldmlvdXNTdGFydCkgeyBvbkFjdGl2YXRlKCk7IG9uU3RhcnQoJ2dhbWVwYWQnKTsgfQogICAgcHJldmlvdXNTdGFydCA9IHNhbXBsZS5zdGFydDsKICAgIGZvciAoY29uc3QgW2FjdGlvbiwgYml0XSBvZiBPYmplY3QuZW50cmllcyhhY3Rpb25zKSkgewogICAgICBpZiAocmlzaW5nICYgYml0KSB7IG9uQWN0aXZhdGUoYWN0aW9uKTsgdGFwcy5hZGQoYWN0aW9uKTsgfQogICAgfQogICAgLy8gQSBnYW1lLXN0YXJ0IGNhbGxiYWNrIG1heSBoYXZlIHJlc2V0IGlucHV0LiBUaGUgZWRnZSB0aGF0IHN0YXJ0ZWQKICAgIC8vIHBsYXkgc3RpbGwgYmVsb25ncyB0byB0aGlzIHRpY2suCiAgICBpZiAocmlzaW5nKSBzdXBwcmVzc1BhZCA9IGZhbHNlOwogICAgaWYgKHBhZE1hc2sgIT09IG5leHRNYXNrKSB7IHBhZE1hc2sgPSBuZXh0TWFzazsgcGFpbnRDb250cm9scygpOyB9CiAgfQogIGZ1bmN0aW9uIHNhbXBsZSgpIHsKICAgIHBvbGwoKTsKICAgIGxldCBtYXNrID0gaGVsZE1hc2soKTsKICAgIGZvciAoY29uc3QgYWN0aW9uIG9mIHRhcHMpIG1hc2sgfD0gYWN0aW9uc1thY3Rpb25dOwogICAgdGFwcy5jbGVhcigpOwogICAgaWYgKGNhbmNlbCkgeyBtYXNrIHw9IGNhbmNlbENoYXJnZTsgY2FuY2VsID0gZmFsc2U7IH0KICAgIHJldHVybiBtYXNrOwogIH0KICByZXR1cm4ge3NhbXBsZSwgcG9sbCwgcmVsZWFzZSwgZGVzdHJveSgpIHsKICAgIHJlbGVhc2UoKTsKICAgIGZvciAoY29uc3QgcmVtb3ZlIG9mIGxpc3RlbmVycykgcmVtb3ZlKCk7CiAgfX07Cn0K","e8/vendor/vanillajs/modules/gamepad/index.js":"data:text/javascript;base64,Ly8gU1BEWC1MaWNlbnNlLUlkZW50aWZpZXI6IEFwYWNoZS0yLjAKLy8gQWRhcHRlZCBmcm9tIFFTT0xLQ0IvU3ViSHVudCB2MC4xLjA7IHByb3ZlbmFuY2U6IGRvY3MvU1VCSFVOVF9JTlRFR1JBVElPTi5tZC4KLy8gUHVyZSBtYXBwaW5nL2NhbGlicmF0aW9uIG92ZXIgc3VwcGxpZWQgc2FtcGxlcy4gQXBwbGljYXRpb25zIG93biBwb2xsaW5nIGFuZCBmb2N1cy4KZXhwb3J0IGNvbnN0IEdBTUVQQURfRElSRUNUSU9OUz1PYmplY3QuZnJlZXplKFsnbGVmdCcsJ3JpZ2h0JywndXAnLCdkb3duJ10pOwpjb25zdCBmaW5pdGU9bj0+TnVtYmVyLmlzRmluaXRlKG4pJiZNYXRoLmFicyhuKTw9MTY7CmNvbnN0IGluZGV4PShuLG1heCk9Pk51bWJlci5pc0ludGVnZXIobikmJm4+PTAmJm48bWF4OwpmdW5jdGlvbiByZWNvcmQodmFsdWUsbGFiZWwpewogIGlmKCF2YWx1ZXx8dHlwZW9mIHZhbHVlIT09J29iamVjdCd8fEFycmF5LmlzQXJyYXkodmFsdWUpfHwhW09iamVjdC5wcm90b3R5cGUsbnVsbF0uaW5jbHVkZXMoT2JqZWN0LmdldFByb3RvdHlwZU9mKHZhbHVlKSkpdGhyb3cgbmV3IFR5cGVFcnJvcihsYWJlbCsnIG11c3QgYmUgYSBwbGFpbiByZWNvcmQnKTsKICBjb25zdCBvdXQ9T2JqZWN0LmNyZWF0ZShudWxsKTsKICBmb3IoY29uc3Qga2V5IG9mIFJlZmxlY3Qub3duS2V5cyh2YWx1ZSkpewogICAgY29uc3QgZGVzY3JpcHRvcj1PYmplY3QuZ2V0T3duUHJvcGVydHlEZXNjcmlwdG9yKHZhbHVlLGtleSk7CiAgICBpZih0eXBlb2Yga2V5IT09J3N0cmluZyd8fCFPYmplY3QuaGFzT3duKGRlc2NyaXB0b3IsJ3ZhbHVlJykpdGhyb3cgbmV3IFR5cGVFcnJvcihsYWJlbCsnIG11c3QgY29udGFpbiBkYXRhIGZpZWxkcycpOwogICAgb3V0W2tleV09ZGVzY3JpcHRvci52YWx1ZTsKICB9CiAgcmV0dXJuIG91dDsKfQpmdW5jdGlvbiBrZXlzKHZhbHVlLGFsbG93ZWQsbGFiZWwpe2lmKE9iamVjdC5rZXlzKHZhbHVlKS5zb21lKGs9PiFhbGxvd2VkLmluY2x1ZGVzKGspKSl0aHJvdyBuZXcgVHlwZUVycm9yKCd1bmV4cGVjdGVkICcrbGFiZWwrJyBmaWVsZCcpO30KLyoqIE93biBhbmQgZnJlZXplIGEgYm91bmRlZCBwcm9maWxlLiBBY3Rpb24gbmFtZXMgYmVsb25nIHRvIHRoZSBjb25zdW1pbmcgZ2FtZS4gKi8KZXhwb3J0IGZ1bmN0aW9uIHZhbGlkYXRlR2FtZXBhZFByb2ZpbGUoaW5wdXQpewogIGNvbnN0IHA9cmVjb3JkKGlucHV0LCdwcm9maWxlJyk7a2V5cyhwLFsndmVyc2lvbicsJ2J1dHRvbnMnLCdkaXJlY3Rpb25zJ10sJ3Byb2ZpbGUnKTsKICBpZihwLnZlcnNpb24hPT0xKXRocm93IG5ldyBUeXBlRXJyb3IoJ3Vuc3VwcG9ydGVkIGdhbWVwYWQgcHJvZmlsZScpOwogIGNvbnN0IGJ1dHRvbnM9cmVjb3JkKHAuYnV0dG9ucywnYnV0dG9ucycpLGRpcmVjdGlvbnM9cmVjb3JkKHAuZGlyZWN0aW9ucywnZGlyZWN0aW9ucycpOwogIGNvbnN0IG5hbWVzPU9iamVjdC5rZXlzKGJ1dHRvbnMpLHVzZWQ9bmV3IFNldCgpLGJpbmRpbmdzPW5ldyBTZXQoKTsKICBpZihuYW1lcy5sZW5ndGg8MXx8bmFtZXMubGVuZ3RoPjE2fHxuYW1lcy5zb21lKGs9PiEvXlthLXpdW2EtekEtWjAtOV17MCwyM30kLy50ZXN0KGspfHxbJ2NvbnN0cnVjdG9yJywncHJvdG90eXBlJywnX19wcm90b19fJywneCcsJ3knXS5pbmNsdWRlcyhrKSkpdGhyb3cgbmV3IFR5cGVFcnJvcignaW52YWxpZCBhY3Rpb24gbmFtZXMnKTsKICBmb3IoY29uc3Qga2V5IG9mIG5hbWVzKXtjb25zdCBuPWJ1dHRvbnNba2V5XTtpZighaW5kZXgobiwxMjgpfHx1c2VkLmhhcyhuKSl0aHJvdyBuZXcgUmFuZ2VFcnJvcignZHVwbGljYXRlL2ludmFsaWQgYWN0aW9uIGJ1dHRvbicpO3VzZWQuYWRkKG4pO30KICBrZXlzKGRpcmVjdGlvbnMsR0FNRVBBRF9ESVJFQ1RJT05TLCdkaXJlY3Rpb24nKTsKICBjb25zdCBvd25lZD17fTsKICBmb3IoY29uc3Qga2V5IG9mIEdBTUVQQURfRElSRUNUSU9OUyl7CiAgICBjb25zdCBiPXJlY29yZChkaXJlY3Rpb25zW2tleV0sJ2JpbmRpbmcnKTsKICAgIGtleXMoYixiLmtpbmQ9PT0nYnV0dG9uJz9bJ2tpbmQnLCdpbmRleCddOlsna2luZCcsJ2luZGV4JywndmFsdWUnLCduZXV0cmFsJywnYnV0dG9uJ10sJ2JpbmRpbmcnKTsKICAgIGlmKCFpbmRleChiLmluZGV4LGIua2luZD09PSdidXR0b24nPzEyODozMikpdGhyb3cgbmV3IFJhbmdlRXJyb3IoJ2JpbmRpbmcgaW5kZXgnKTsKICAgIGlmKGIua2luZD09PSdidXR0b24nKXtpZih1c2VkLmhhcyhiLmluZGV4KSl0aHJvdyBuZXcgUmFuZ2VFcnJvcignZHVwbGljYXRlIGJ1dHRvbicpO3VzZWQuYWRkKGIuaW5kZXgpO30KICAgIGVsc2UgewogICAgICBpZihiLmtpbmQhPT0nYXhpcyd8fCFmaW5pdGUoYi52YWx1ZSl8fCFmaW5pdGUoYi5uZXV0cmFsKXx8TWF0aC5hYnMoYi52YWx1ZS1iLm5ldXRyYWwpPC4zKXRocm93IG5ldyBSYW5nZUVycm9yKCdpbnZhbGlkIGxlYXJuZWQgYXhpcycpOwogICAgICBpZihiLmJ1dHRvbiE9PXVuZGVmaW5lZCl7aWYoIWluZGV4KGIuYnV0dG9uLDEyOCl8fHVzZWQuaGFzKGIuYnV0dG9uKSl0aHJvdyBuZXcgUmFuZ2VFcnJvcignZHVwbGljYXRlL2ludmFsaWQgZmFsbGJhY2snKTt1c2VkLmFkZChiLmJ1dHRvbik7fQogICAgfQogICAgY29uc3QgaWRlbnRpdHk9Yi5raW5kKyc6JytiLmluZGV4Kyc6JysoYi5raW5kPT09J2F4aXMnP2IudmFsdWU6JycpOwogICAgaWYoYmluZGluZ3MuaGFzKGlkZW50aXR5KSl0aHJvdyBuZXcgUmFuZ2VFcnJvcignZHVwbGljYXRlIGRpcmVjdGlvbicpO2JpbmRpbmdzLmFkZChpZGVudGl0eSk7CiAgICBvd25lZFtrZXldPU9iamVjdC5mcmVlemUoey4uLmJ9KTsKICB9CiAgLy8gQSBzaGFyZWQgcGh5c2ljYWwgYXhpcyBjYW5ub3QgaGF2ZSBjb250cmFkaWN0b3J5IHJlbGVhc2VkIHZhbHVlcy4KICBmb3IoY29uc3QgYSBvZiBPYmplY3QudmFsdWVzKG93bmVkKSlmb3IoY29uc3QgYiBvZiBPYmplY3QudmFsdWVzKG93bmVkKSlpZihhLmtpbmQ9PT0nYXhpcycmJmIua2luZD09PSdheGlzJyYmYS5pbmRleD09PWIuaW5kZXgmJmEubmV1dHJhbCE9PWIubmV1dHJhbCl0aHJvdyBuZXcgUmFuZ2VFcnJvcignaW5jb25zaXN0ZW50IGF4aXMgbmV1dHJhbCcpOwogIHJldHVybiBPYmplY3QuZnJlZXplKHt2ZXJzaW9uOjEsYnV0dG9uczpPYmplY3QuZnJlZXplKHsuLi5idXR0b25zfSksZGlyZWN0aW9uczpPYmplY3QuZnJlZXplKG93bmVkKX0pOwp9CmV4cG9ydCBmdW5jdGlvbiBkZWZhdWx0R2FtZXBhZFByb2ZpbGUoYnV0dG9ucz17cHJpbWFyeTowLHNlY29uZGFyeToxLHBhdXNlOjksbWVudTo4LHJlc3RhcnQ6Mn0pewogIGNvbnN0IGF4aXM9KGluZGV4LHZhbHVlLGJ1dHRvbik9Pih7a2luZDonYXhpcycsaW5kZXgsdmFsdWUsbmV1dHJhbDowLGJ1dHRvbn0pOwogIHJldHVybiB2YWxpZGF0ZUdhbWVwYWRQcm9maWxlKHt2ZXJzaW9uOjEsYnV0dG9ucyxkaXJlY3Rpb25zOntsZWZ0OmF4aXMoMCwtMSwxNCkscmlnaHQ6YXhpcygwLDEsMTUpLHVwOmF4aXMoMSwtMSwxMiksZG93bjpheGlzKDEsMSwxMyl9fSk7Cn0KZnVuY3Rpb24gc2FtcGxlKHBhZCl7cmV0dXJuICEhcGFkPy5jb25uZWN0ZWQmJkFycmF5LmlzQXJyYXkocGFkLmJ1dHRvbnMpJiZwYWQuYnV0dG9ucy5sZW5ndGg8PTEyOCYmQXJyYXkuaXNBcnJheShwYWQuYXhlcykmJnBhZC5heGVzLmxlbmd0aDw9MzI7fQovKiogQWNjZXB0IG9uZSB1bmFtYmlndW91cyBidXR0b24gb3IgYXhpcyBleGN1cnNpb24gYWdhaW5zdCBhbiBleHBsaWNpdGx5IGNvbmZpcm1lZCBjZW50cmUuICovCmV4cG9ydCBmdW5jdGlvbiBjYXB0dXJlR2FtZXBhZEJpbmRpbmcocGFkLGJhc2VsaW5lKXsKICBpZighc2FtcGxlKHBhZCl8fCFBcnJheS5pc0FycmF5KGJhc2VsaW5lKXx8YmFzZWxpbmUubGVuZ3RoIT09cGFkLmF4ZXMubGVuZ3RofHwhQXJyYXkuZnJvbShiYXNlbGluZSkuZXZlcnkoZmluaXRlKSlyZXR1cm4gbnVsbDsKICBjb25zdCBidXR0b25zPXBhZC5idXR0b25zLm1hcCgoYixpKT0+Yj8ucHJlc3NlZD9pOi0xKS5maWx0ZXIoaT0+aT49MCk7CiAgaWYoYnV0dG9ucy5sZW5ndGg9PT0xKXJldHVybiB7a2luZDonYnV0dG9uJyxpbmRleDpidXR0b25zWzBdfTtpZihidXR0b25zLmxlbmd0aD4xKXJldHVybiBudWxsOwogIGNvbnN0IGNoYW5nZWQ9cGFkLmF4ZXMubWFwKCh2YWx1ZSxpKT0+KHtraW5kOidheGlzJyxpbmRleDppLHZhbHVlLG5ldXRyYWw6YmFzZWxpbmVbaV19KSkuZmlsdGVyKGI9PmZpbml0ZShiLnZhbHVlKSYmTWF0aC5hYnMoYi52YWx1ZS1iLm5ldXRyYWwpPj0uNSk7CiAgcmV0dXJuIGNoYW5nZWQubGVuZ3RoPT09MT9jaGFuZ2VkWzBdOm51bGw7Cn0KZXhwb3J0IGZ1bmN0aW9uIGdhbWVwYWRSZWxlYXNlZChwYWQsYmFzZWxpbmUpewogIHJldHVybiBzYW1wbGUocGFkKSYmQXJyYXkuaXNBcnJheShiYXNlbGluZSkmJmJhc2VsaW5lLmxlbmd0aD09PXBhZC5heGVzLmxlbmd0aCYmQXJyYXkuZnJvbShiYXNlbGluZSkuZXZlcnkoZmluaXRlKSYmCiAgICAhcGFkLmJ1dHRvbnMuc29tZShiPT5iPy5wcmVzc2VkKSYmQXJyYXkuZnJvbShwYWQuYXhlcykuZXZlcnkoKHYsaSk9PmZpbml0ZSh2KSYmTWF0aC5hYnModi1iYXNlbGluZVtpXSk8LjE1KTsKfQovKiogQ29tcGlsZSBvbmNlLCB0aGVuIHJlYWQgbWFueSBzYW1wbGVzIHdpdGhvdXQgZXhwb3NpbmcgbXV0YWJsZSBjYWxsZXItb3duZWQgcHJvZmlsZSBkYXRhLiAqLwpleHBvcnQgZnVuY3Rpb24gY3JlYXRlR2FtZXBhZE1hcHBlcihpbnB1dD1kZWZhdWx0R2FtZXBhZFByb2ZpbGUoKSl7CiAgY29uc3QgcHJvZmlsZT12YWxpZGF0ZUdhbWVwYWRQcm9maWxlKGlucHV0KSxhY3Rpb25zPU9iamVjdC5rZXlzKHByb2ZpbGUuYnV0dG9ucyk7CiAgcmV0dXJuIE9iamVjdC5mcmVlemUoe3Byb2ZpbGUsCiAgICByZWFkKHBhZCl7CiAgICAgIGNvbnN0IHJlc3VsdD17eDowLHk6MCwuLi5PYmplY3QuZnJvbUVudHJpZXMoYWN0aW9ucy5tYXAoaz0+W2ssZmFsc2VdKSl9OwogICAgICBpZighc2FtcGxlKHBhZCkpcmV0dXJuIHJlc3VsdDsKICAgICAgZm9yKGNvbnN0IGtleSBvZiBhY3Rpb25zKXJlc3VsdFtrZXldPSEhcGFkLmJ1dHRvbnNbcHJvZmlsZS5idXR0b25zW2tleV1dPy5wcmVzc2VkOwogICAgICBjb25zdCBhY3RpdmU9e307CiAgICAgIGZvcihjb25zdCBrZXkgb2YgR0FNRVBBRF9ESVJFQ1RJT05TKXsKICAgICAgICBjb25zdCBiPXByb2ZpbGUuZGlyZWN0aW9uc1trZXldOwogICAgICAgIGlmKGIua2luZD09PSdidXR0b24nKXthY3RpdmVba2V5XT1wYWQuYnV0dG9uc1tiLmluZGV4XT8ucHJlc3NlZD8xOjA7Y29udGludWU7fQogICAgICAgIGNvbnN0IHZhbHVlPXBhZC5heGVzW2IuaW5kZXhdOwogICAgICAgIGlmKGIuYnV0dG9uIT09dW5kZWZpbmVkJiZwYWQuYnV0dG9uc1tiLmJ1dHRvbl0/LnByZXNzZWQpe2FjdGl2ZVtrZXldPTE7Y29udGludWU7fQogICAgICAgIGlmKCFmaW5pdGUodmFsdWUpKXthY3RpdmVba2V5XT0wO2NvbnRpbnVlO30KICAgICAgICBjb25zdCBzYW1lQXhpcz1PYmplY3QudmFsdWVzKHByb2ZpbGUuZGlyZWN0aW9ucykuZmlsdGVyKGQ9PmQua2luZD09PSdheGlzJyYmZC5pbmRleD09PWIuaW5kZXgpOwogICAgICAgIGlmKHNhbWVBeGlzLmxlbmd0aD4yKXsKICAgICAgICAgIGNvbnN0IHZhbHVlcz1bLi4ubmV3IFNldChzYW1lQXhpcy5tYXAoZD0+ZC52YWx1ZSkpXS5zb3J0KChhLGIpPT5hLWIpLHNwYWNpbmc9dmFsdWVzWzFdLXZhbHVlc1swXTsKICAgICAgICAgIGNvbnN0IGNpcmN1bGFyPXZhbHVlcy5sZW5ndGg9PT00JiZ2YWx1ZXMuc2xpY2UoMSkuZXZlcnkoKHYsaSk9Pk1hdGguYWJzKHYtdmFsdWVzW2ldLXNwYWNpbmcpPC4wMykscGVyaW9kPXNwYWNpbmcqNDsKICAgICAgICAgIGxldCBkaXN0YW5jZT1NYXRoLmFicyh2YWx1ZS1iLnZhbHVlKTsKICAgICAgICAgIGlmKGNpcmN1bGFyKXtkaXN0YW5jZSU9cGVyaW9kO2Rpc3RhbmNlPU1hdGgubWluKGRpc3RhbmNlLHBlcmlvZC1kaXN0YW5jZSk7fQogICAgICAgICAgYWN0aXZlW2tleV09TWF0aC5hYnModmFsdWUtYi5uZXV0cmFsKTwuMTU/MDpkaXN0YW5jZTw9KGNpcmN1bGFyP3NwYWNpbmcvMisuMDI6LjEyKT8xOjA7CiAgICAgICAgfWVsc2V7Y29uc3Qgc3RyZW5ndGg9KHZhbHVlLWIubmV1dHJhbCkvKGIudmFsdWUtYi5uZXV0cmFsKTthY3RpdmVba2V5XT1zdHJlbmd0aD4uMjI/TWF0aC5taW4oMSxzdHJlbmd0aCk6MDt9CiAgICAgIH0KICAgICAgcmVzdWx0Lng9YWN0aXZlLnJpZ2h0LWFjdGl2ZS5sZWZ0O3Jlc3VsdC55PWFjdGl2ZS5kb3duLWFjdGl2ZS51cDtyZXR1cm4gcmVzdWx0OwogICAgfQogIH0pOwp9Cg==","e8/game/audio.js":"data:text/javascript;base64,Ly8gU1BEWC1MaWNlbnNlLUlkZW50aWZpZXI6IEFwYWNoZS0yLjAKLy8gVm9pY2UgbGlmZWN5Y2xlIGFkYXB0ZWQgZnJvbSBHYW1lczIgcGluYmFsbC9zcmMvc3ludGguanMuIE9yaWdpbmFsIHNjb3JlIGFuZAovLyBtZWNoYW5pY2FsIHZvaWNlcyBmb3IgVGhlIEdlb21ldHJ5IE1hY2hpbmUuIFNlZSB2ZW5kb3IvRU5HSU5FX1BJTi5qc29uLgppbXBvcnQge0NISVBfQVVESU9fUkFURSwgUEFVTEFfQ0xPQ0ssIGNyZWF0ZUNoaXBBdWRpbywgbWFrZUNoaXBXYXZlfSBmcm9tICdlOC92ZW5kb3IvdmFuaWxsYWpzL21vZHVsZXMvY2hpcC1hdWRpby9pbmRleC5qcyc7CgovLyAiRWlnaHRmb2xkIjogYSBmb3VyLWJhciB0cmFja2VyIHBhdHRlcm4uIFRyaWFuZ2xlIGJhc3Mgb24gdGhlIGxlZnQsIG5hcnJvdwovLyBwdWxzZSBhbnN3ZXIgb24gdGhlIHJpZ2h0LCBhbHRlcm5hdGluZyBub2lzZSBoYXRzIGFuZCB0cmlhbmdsZSBhcnBlZ2dpb3MuCmV4cG9ydCBmdW5jdGlvbiBjb21wb3NlVGhlbWUoKSB7CiAgY29uc3Qgcm93RnJhbWVzID0gTWF0aC5yb3VuZChDSElQX0FVRElPX1JBVEUgKiAuMTIpOwogIGNvbnN0IGZyYW1lcyA9IDY0ICogcm93RnJhbWVzOwogIGNvbnN0IGV2ZW50cyA9IFtdOwogIGNvbnN0IHRyaWFuZ2xlID0gbWFrZUNoaXBXYXZlKHt3YXZlOid0cmlhbmdsZScsZnJhbWVzOjMyfSk7CiAgY29uc3QgcHVsc2UgPSBtYWtlQ2hpcFdhdmUoe3dhdmU6J3NxdWFyZScsZnJhbWVzOjMyLGR1dHk6NTZ9KTsKICBjb25zdCBub2lzZSA9IG1ha2VDaGlwV2F2ZSh7d2F2ZTonbm9pc2UnLGZyYW1lczoxMDI0LHNlZWQ6MjQwfSk7CiAgY29uc3QgYmFzcyA9IFs0MywzOSw0Niw0MV07CiAgY29uc3QgY2hvcmQgPSBbWzU1LDYyLDY1LDcwXSxbNTUsNTgsNjMsNjddLFs1Myw1OCw2Miw2NV0sWzUzLDU3LDYwLDY3XV07CiAgY29uc3QgcmVzcG9uc2UgPSBbWzY3LDcwLDY5XSxbNjUsNjIsNjNdLFs3MCw3NCw3Ml0sWzY5LDY3LDYyXV07CiAgZnVuY3Rpb24gbm90ZShjaGFubmVsLHJvdyxtaWRpLHNhbXBsZSxyb3dzLHZvbHVtZSkgewogICAgY29uc3QgZHVyYXRpb24gPSBNYXRoLm1pbihmcmFtZXMtcm93KnJvd0ZyYW1lcyxyb3dzKnJvd0ZyYW1lcyk7CiAgICBjb25zdCBmcmVxdWVuY3kgPSA0NDAgKiAyICoqICgobWlkaS02OSkvMTIpOwogICAgZXZlbnRzLnB1c2goe2lkOmV2ZW50cy5sZW5ndGgrMSxjaGFubmVsLHN0YXJ0OnJvdypyb3dGcmFtZXMsZHVyYXRpb24sCiAgICAgIGdhdGU6TWF0aC5mbG9vcihkdXJhdGlvbiouNjcpLHBlcmlvZDpNYXRoLm1heCgxMjQsTWF0aC5yb3VuZChQQVVMQV9DTE9DSy5wYWwvKGZyZXF1ZW5jeSozMikpKSwKICAgICAgdm9sdW1lLHNhbXBsZSxsb29wOnRydWUsYXR0YWNrOjEsZGVjYXk6MyxzdXN0YWluOjYscmVsZWFzZToyfSk7CiAgfQogIGZvciAobGV0IGJhcj0wOyBiYXI8NDsgYmFyKyspIHsKICAgIGNvbnN0IGF0ID0gYmFyKjE2OwogICAgZm9yIChjb25zdCByb3cgb2YgWzAsNiw4LDE0XSkgbm90ZSgwLGF0K3JvdyxiYXNzW2Jhcl0rKHJvdz09PTY/MTI6MCksdHJpYW5nbGUsMiwzNik7CiAgICBmb3IgKGNvbnN0IFtpLHJvd10gb2YgWzMsOSwxM10uZW50cmllcygpKSBub3RlKDEsYXQrcm93LHJlc3BvbnNlW2Jhcl1baV0scHVsc2UsMiwxMCk7CiAgICBmb3IgKGxldCBpPTA7aTw4O2krKykgbm90ZSgyLGF0K2kqMixjaG9yZFtiYXJdWyhpK2JhciklNF0sdHJpYW5nbGUsMSwxNSk7CiAgICBmb3IgKGNvbnN0IHJvdyBvZiBbMiw0LDEwLDEyXSkgbm90ZSgzLGF0K3Jvdyw3Nixub2lzZSwxLHJvdyU0PT09MD8xMjo1KTsKICB9CiAgcmV0dXJuIGNyZWF0ZUNoaXBBdWRpbyh7ZnJhbWVzLGNsb2NrOidwYWwnLGZpbHRlcjonbGVkLWFwcHJveCcsZXZlbnRzfSk7Cn0KCmV4cG9ydCBmdW5jdGlvbiBjcmVhdGVBdWRpbyh7QXVkaW9Db250ZXh0OiBDb250ZXh0ID0gZ2xvYmFsVGhpcy5BdWRpb0NvbnRleHQgfHwgZ2xvYmFsVGhpcy53ZWJraXRBdWRpb0NvbnRleHR9ID0ge30pIHsKICBsZXQgY29udGV4dCwgbWFzdGVyLCBub2lzZUJ1ZmZlciwgdGhlbWUsIG11c2ljVm9pY2UsIHJvbGw7CiAgbGV0IGVmZmVjdHMgPSB0cnVlLCBtdXNpYyA9IHRydWUsIHZvbHVtZSA9IC42NTsKICBjb25zdCB2b2ljZXMgPSBuZXcgU2V0KCk7CiAgZnVuY3Rpb24gYWN0aXZhdGUoKSB7CiAgICBpZiAoIUNvbnRleHQgfHwgKCFtdXNpYyAmJiAhZWZmZWN0cykpIHJldHVybjsKICAgIHRyeSB7CiAgICAgIGlmICghY29udGV4dCkgewogICAgICAgIGNvbnRleHQgPSBuZXcgQ29udGV4dCgpOwogICAgICAgIG1hc3RlciA9IGNvbnRleHQuY3JlYXRlR2FpbigpOwogICAgICAgIG1hc3Rlci5nYWluLnZhbHVlID0gdm9sdW1lOwogICAgICAgIG1hc3Rlci5jb25uZWN0KGNvbnRleHQuZGVzdGluYXRpb24pOwogICAgICAgIG5vaXNlQnVmZmVyID0gY29udGV4dC5jcmVhdGVCdWZmZXIoMSw0MDk2LDI0MDAwKTsKICAgICAgICBjb25zdCBjaGFubmVsID0gbm9pc2VCdWZmZXIuZ2V0Q2hhbm5lbERhdGEoMCk7CiAgICAgICAgY29uc3QgcGNtID0gbWFrZUNoaXBXYXZlKHt3YXZlOidub2lzZScsc2VlZDoweGU4LGZyYW1lczo0MDk2fSk7CiAgICAgICAgZm9yIChsZXQgaT0wO2k8cGNtLmxlbmd0aDtpKyspIGNoYW5uZWxbaV0gPSBwY21baV0vMTI4OwogICAgICB9CiAgICAgIGlmIChjb250ZXh0LnN0YXRlID09PSAnc3VzcGVuZGVkJykgdm9pZCBjb250ZXh0LnJlc3VtZSgpLmNhdGNoKCgpID0+IHt9KTsKICAgIH0gY2F0Y2ggeyAvKiBVbmF2YWlsYWJsZSBzb3VuZCBkZXZpY2VzIGxlYXZlIHRoZSBjYWJpbmV0IHBsYXlhYmxlLiAqLyB9CiAgfQogIGZ1bmN0aW9uIHN0b3Aobm9kZSkgewogICAgaWYgKCFub2RlKSByZXR1cm47CiAgICBub2RlLmRpc2Nvbm5lY3QoKTsKICAgIG5vZGUuc3RvcCgpOwogIH0KICBmdW5jdGlvbiBxdWlldEVmZmVjdHMoKSB7CiAgICBmb3IgKGNvbnN0IHZvaWNlIG9mIFsuLi52b2ljZXNdKSBpZiAodm9pY2UuYnVzID09PSAnZWZmZWN0cycpIHsgc3RvcCh2b2ljZS5ub2RlKTsgdm9pY2UucmVsZWFzZSgpOyB9CiAgICBpZiAocm9sbCkgeyBzdG9wKHJvbGwubm9kZSk7IHJvbGwubGV2ZWwuZGlzY29ubmVjdCgpOyByb2xsLmZpbHRlci5kaXNjb25uZWN0KCk7IHJvbGwgPSBudWxsOyB9CiAgfQogIGZ1bmN0aW9uIHF1aWV0TXVzaWMoKSB7CiAgICBzdG9wKG11c2ljVm9pY2UpOwogICAgbXVzaWNWb2ljZSA9IG51bGw7CiAgICBmb3IgKGNvbnN0IHZvaWNlIG9mIFsuLi52b2ljZXNdKSBpZiAodm9pY2UuYnVzID09PSAnbXVzaWMnKSB7IHN0b3Aodm9pY2Uubm9kZSk7IHZvaWNlLnJlbGVhc2UoKTsgfQogIH0KICBmdW5jdGlvbiBzdXNwZW5kKCkgeyBxdWlldEVmZmVjdHMoKTsgcXVpZXRNdXNpYygpOyB9CgogIC8vIEVhY2ggb25lLXNob3QgZGlzY29ubmVjdHMgaXRzIGVudGlyZSBjaGFpbi4gVHdvIHJlc2VydmVkIGxvb3Agc291cmNlcwogIC8vIHByb3ZpZGUgdGhlIHRyYWNrZXIgYW5kIHRoZSBzcGVlZC1kZXBlbmRlbnQgbG93IHJvbGxpbmcgc291bmQuCiAgZnVuY3Rpb24gaGl0KHtoej0xNjAsZW5kPWh6LGxlbmd0aD0uMDksdm9sdW1lPS4xMixkZWxheT0wLHdhdmU9J3NpbmUnLGJ1cz0nZWZmZWN0cyd9KSB7CiAgICBpZiAodm9pY2VzLnNpemUgPj0gMjQgfHwgKGJ1cyA9PT0gJ2VmZmVjdHMnID8gIWVmZmVjdHMgOiAhbXVzaWMpKSByZXR1cm47CiAgICBjb25zdCBhdCA9IGNvbnRleHQuY3VycmVudFRpbWUgKyBkZWxheTsKICAgIGNvbnN0IG5vZGUgPSB3YXZlID09PSAnbm9pc2UnID8gY29udGV4dC5jcmVhdGVCdWZmZXJTb3VyY2UoKSA6IGNvbnRleHQuY3JlYXRlT3NjaWxsYXRvcigpOwogICAgY29uc3QgZ2FpbiA9IGNvbnRleHQuY3JlYXRlR2FpbigpOwogICAgbGV0IGZpbHRlcjsKICAgIGlmICh3YXZlID09PSAnbm9pc2UnKSB7CiAgICAgIG5vZGUuYnVmZmVyID0gbm9pc2VCdWZmZXI7CiAgICAgIG5vZGUubG9vcCA9IHRydWU7CiAgICAgIGZpbHRlciA9IGNvbnRleHQuY3JlYXRlQmlxdWFkRmlsdGVyKCk7CiAgICAgIGZpbHRlci50eXBlID0gJ2JhbmRwYXNzJzsKICAgICAgZmlsdGVyLmZyZXF1ZW5jeS5zZXRWYWx1ZUF0VGltZShoeixhdCk7CiAgICAgIGZpbHRlci5mcmVxdWVuY3kuZXhwb25lbnRpYWxSYW1wVG9WYWx1ZUF0VGltZShlbmQsYXQrbGVuZ3RoKTsKICAgICAgZmlsdGVyLlEudmFsdWUgPSAuODU7CiAgICAgIG5vZGUuY29ubmVjdChmaWx0ZXIpLmNvbm5lY3QoZ2Fpbik7CiAgICB9IGVsc2UgewogICAgICBub2RlLnR5cGUgPSB3YXZlOwogICAgICBub2RlLmZyZXF1ZW5jeS5zZXRWYWx1ZUF0VGltZShoeixhdCk7CiAgICAgIG5vZGUuZnJlcXVlbmN5LmV4cG9uZW50aWFsUmFtcFRvVmFsdWVBdFRpbWUoZW5kLGF0K2xlbmd0aCk7CiAgICAgIG5vZGUuY29ubmVjdChnYWluKTsKICAgIH0KICAgIGdhaW4uZ2Fpbi5zZXRWYWx1ZUF0VGltZSguMDAwMSxhdCk7CiAgICBnYWluLmdhaW4ubGluZWFyUmFtcFRvVmFsdWVBdFRpbWUodm9sdW1lLGF0Ky4wMDIpOwogICAgZ2Fpbi5nYWluLmV4cG9uZW50aWFsUmFtcFRvVmFsdWVBdFRpbWUoLjAwMDEsYXQrbGVuZ3RoKTsKICAgIGdhaW4uY29ubmVjdChtYXN0ZXIpOwogICAgY29uc3Qgdm9pY2UgPSB7bm9kZSxidXMscmVsZWFzZSgpIHsKICAgICAgbm9kZS5vbmVuZGVkID0gbnVsbDsKICAgICAgbm9kZS5kaXNjb25uZWN0KCk7IGZpbHRlcj8uZGlzY29ubmVjdCgpOyBnYWluLmRpc2Nvbm5lY3QoKTsgdm9pY2VzLmRlbGV0ZSh2b2ljZSk7CiAgICB9fTsKICAgIHZvaWNlcy5hZGQodm9pY2UpOwogICAgbm9kZS5vbmVuZGVkID0gdm9pY2UucmVsZWFzZTsKICAgIG5vZGUuc3RhcnQoYXQpOyBub2RlLnN0b3AoYXQrbGVuZ3RoKy4wMDUpOwogIH0KICBmdW5jdGlvbiBwbGF5VGhlbWUoKSB7CiAgICBpZiAoIW11c2ljIHx8IG11c2ljVm9pY2UpIHJldHVybjsKICAgIGlmICghdGhlbWUpIHsKICAgICAgY29uc3Qgc29uZyA9IGNvbXBvc2VUaGVtZSgpOwogICAgICBjb25zdCBwY20gPSBzb25nLnJlbmRlckFsbCgpOwogICAgICB0aGVtZSA9IGNvbnRleHQuY3JlYXRlQnVmZmVyKDIsc29uZy5mcmFtZXMsQ0hJUF9BVURJT19SQVRFKTsKICAgICAgZm9yIChsZXQgc2lkZT0wO3NpZGU8MjtzaWRlKyspIHsKICAgICAgICBjb25zdCBjaCA9IHRoZW1lLmdldENoYW5uZWxEYXRhKHNpZGUpOwogICAgICAgIGZvciAobGV0IGk9MDtpPGNoLmxlbmd0aDtpKyspIGNoW2ldID0gcGNtW2kqMitzaWRlXSAvIDMyNzY4ICogLjQ2OwogICAgICB9CiAgICB9CiAgICBtdXNpY1ZvaWNlID0gY29udGV4dC5jcmVhdGVCdWZmZXJTb3VyY2UoKTsKICAgIG11c2ljVm9pY2UuYnVmZmVyID0gdGhlbWU7CiAgICBtdXNpY1ZvaWNlLmxvb3AgPSB0cnVlOwogICAgbXVzaWNWb2ljZS5jb25uZWN0KG1hc3Rlcik7CiAgICBtdXNpY1ZvaWNlLnN0YXJ0KCk7CiAgfQogIGZ1bmN0aW9uIHJvbGxpbmcoc3RhdGUpIHsKICAgIGNvbnN0IHNwZWVkID0gTWF0aC5taW4oMTIsTWF0aC5oeXBvdChzdGF0ZS5iYWxsLnZ4LHN0YXRlLmJhbGwudnkpKTsKICAgIGlmICghcm9sbCAmJiBzdGF0ZS5waGFzZSA9PT0gJ3BsYXlpbmcnKSB7CiAgICAgIGNvbnN0IG5vZGUgPSBjb250ZXh0LmNyZWF0ZUJ1ZmZlclNvdXJjZSgpOwogICAgICBjb25zdCBmaWx0ZXIgPSBjb250ZXh0LmNyZWF0ZUJpcXVhZEZpbHRlcigpOwogICAgICBjb25zdCBsZXZlbCA9IGNvbnRleHQuY3JlYXRlR2FpbigpOwogICAgICBub2RlLmJ1ZmZlciA9IG5vaXNlQnVmZmVyOyBub2RlLmxvb3AgPSB0cnVlOwogICAgICBmaWx0ZXIudHlwZSA9ICdsb3dwYXNzJzsgbGV2ZWwuZ2Fpbi52YWx1ZSA9IDA7CiAgICAgIG5vZGUuY29ubmVjdChmaWx0ZXIpLmNvbm5lY3QobGV2ZWwpLmNvbm5lY3QobWFzdGVyKTsKICAgICAgbm9kZS5zdGFydCgpOyByb2xsID0ge25vZGUsZmlsdGVyLGxldmVsfTsKICAgIH0KICAgIGlmIChyb2xsICYmIHN0YXRlLnRpY2sgJSA0ID09PSAwKSB7CiAgICAgIHJvbGwuZmlsdGVyLmZyZXF1ZW5jeS52YWx1ZSA9IDEzMCArIDM0KnNwZWVkOwogICAgICByb2xsLm5vZGUucGxheWJhY2tSYXRlLnZhbHVlID0gLjM2ICsgc3BlZWQvMTI7CiAgICAgIHJvbGwubGV2ZWwuZ2Fpbi5zZXRUYXJnZXRBdFRpbWUoc3RhdGUucGhhc2U9PT0ncGxheWluZycgPyBzcGVlZCouMDEzIDogMCxjb250ZXh0LmN1cnJlbnRUaW1lLC4wMzIpOwogICAgfQogIH0KICBmdW5jdGlvbiBmYW5mYXJlKHBpdGNoZXMsYnVzPSdlZmZlY3RzJykgewogICAgcGl0Y2hlcy5mb3JFYWNoKChoeixpKT0+aGl0KHtoeixsZW5ndGg6LjIyLHZvbHVtZTouMDksZGVsYXk6aSouMDk1LHdhdmU6J3RyaWFuZ2xlJyxidXN9KSk7CiAgfQogIGZ1bmN0aW9uIGN1ZShldmVudCkgewogICAgc3dpdGNoIChldmVudC50eXBlKSB7CiAgICAgIGNhc2UgJ2ZsaXAnOgogICAgICAgIGhpdCh7d2F2ZTonbm9pc2UnLGh6OjE2NTAsZW5kOjI4MCxsZW5ndGg6LjAzMyx2b2x1bWU6LjQ2fSk7CiAgICAgICAgaGl0KHtoejoxODYsZW5kOjU3LGxlbmd0aDouMDYzLHZvbHVtZTouMjJ9KTsgYnJlYWs7CiAgICAgIGNhc2UgJ2J1bXBlcic6CiAgICAgICAgaGl0KHtoejoyMzEsZW5kOjcyLGxlbmd0aDouMTYsdm9sdW1lOi4zMCx3YXZlOid0cmlhbmdsZSd9KTsKICAgICAgICBoaXQoe3dhdmU6J25vaXNlJyxoejoyMjAwLGVuZDo1ODAsbGVuZ3RoOi4wNCx2b2x1bWU6LjE2fSk7IGJyZWFrOwogICAgICBjYXNlICdzbGluZyc6CiAgICAgICAgaGl0KHtoejo0NjAsZW5kOjg1LGxlbmd0aDouMDc1LHdhdmU6J3RyaWFuZ2xlJyx2b2x1bWU6LjI4fSk7IGJyZWFrOwogICAgICBjYXNlICdyYWlsJzoKICAgICAgICBoaXQoe2h6OjEzMTAsZW5kOjk5OCxsZW5ndGg6LjAzNCx2b2x1bWU6TWF0aC5taW4oLjEwLC4wMTYrLjAwOSooZXZlbnQuaW1wYWN0fHwxKSl9KTsgYnJlYWs7CiAgICAgIGNhc2UgJ2xhdW5jaCc6CiAgICAgICAgaGl0KHt3YXZlOidub2lzZScsaHo6NTIwLGVuZDoyMjAwLGxlbmd0aDouMTIsdm9sdW1lOi4yOH0pOwogICAgICAgIGhpdCh7aHo6MTYxLGVuZDo0OCxsZW5ndGg6LjEyLHZvbHVtZTouMjZ9KTsgYnJlYWs7CiAgICAgIGNhc2UgJ3RhcmdldCc6CiAgICAgICAgaGl0KHtoejo0NDAqMioqKChldmVudC5pZHx8MCkvMTIpLGxlbmd0aDouMTQsdm9sdW1lOi4xN30pOyBicmVhazsKICAgICAgY2FzZSAncm9sbG92ZXInOiBoaXQoe2h6Ojg4MCxsZW5ndGg6LjA2NSx2b2x1bWU6LjA2Nn0pOyBicmVhazsKICAgICAgY2FzZSAnc2tpbGwnOiBmYW5mYXJlKFs1MjMuMjUsNjU5LjI2LDc4My45OSwxMDQ2LjVdKTsgYnJlYWs7CiAgICAgIGNhc2UgJ2JvbnVzJzogaWYgKGV2ZW50LnBvaW50cykgZmFuZmFyZShbMzkyLDQ5My44OCw1ODcuMzNdKTsgYnJlYWs7CiAgICAgIGNhc2UgJ2JhbmsnOiBjYXNlICdqYWNrcG90JzogZmFuZmFyZShbMzkyLDUyMy4yNSw2NTkuMjYsNzgzLjk5LDEwNDYuNV0pOyBicmVhazsKICAgICAgY2FzZSAnc3ltbWV0cnknOiBjYXNlICdzZXF1ZW5jZSc6IGNhc2UgJ29yYml0JzogZmFuZmFyZShbNTIzLjI1LDc4My45OV0pOyBicmVhazsKICAgICAgY2FzZSAnZHJhaW4nOiBoaXQoe2h6OjE3NSxlbmQ6NDgsbGVuZ3RoOi4yLHZvbHVtZTouMjV9KTsgYnJlYWs7CiAgICAgIGNhc2UgJ3NhdmUnOiBmYW5mYXJlKFszOTIsNTIzLjI1XSk7IGJyZWFrOwogICAgICBjYXNlICd0aWx0JzogaGl0KHtoejo5MyxlbmQ6NTgsbGVuZ3RoOi4zNSx3YXZlOidzYXd0b290aCd9KTsgYnJlYWs7CiAgICAgIGNhc2UgJ251ZGdlJzogaGl0KHt3YXZlOidub2lzZScsaHo6NTYwLGVuZDoyNTAsbGVuZ3RoOi4wNzUsdm9sdW1lOi4yOH0pOyBicmVhazsKICAgIH0KICB9CiAgZnVuY3Rpb24gdXBkYXRlKHN0YXRlKSB7CiAgICBpZiAoY29udGV4dD8uc3RhdGUgIT09ICdydW5uaW5nJyB8fCAhbWFzdGVyKSByZXR1cm47CiAgICBpZiAoc3RhdGUucGhhc2UgPT09ICdvdmVyJykgewogICAgICBxdWlldEVmZmVjdHMoKTsgcXVpZXRNdXNpYygpOwogICAgICBmb3IgKGNvbnN0IGV2ZW50IG9mIHN0YXRlLmV2ZW50cykgaWYgKGV2ZW50LnR5cGUgPT09ICdib251cycgfHwgZXZlbnQudHlwZSA9PT0gJ2RyYWluJykgY3VlKGV2ZW50KTsKICAgICAgZmFuZmFyZShbNTIzLjI1LDQ2Ni4xNiwzOTIsMzExLjEzLDI2MS42M10sJ211c2ljJyk7CiAgICAgIHJldHVybjsKICAgIH0KICAgIGlmIChtdXNpYyAmJiBzdGF0ZS5waGFzZSA9PT0gJ3BsYXlpbmcnKSBwbGF5VGhlbWUoKTsKICAgIGlmIChlZmZlY3RzKSB7CiAgICAgIHJvbGxpbmcoc3RhdGUpOwogICAgICBmb3IgKGNvbnN0IGV2ZW50IG9mIHN0YXRlLmV2ZW50cykgY3VlKGV2ZW50KTsKICAgIH0KICB9CiAgcmV0dXJuIHthY3RpdmF0ZSx1cGRhdGUsc3VzcGVuZCwKICAgIHNldE11c2ljKHZhbHVlKSB7IG11c2ljID0gQm9vbGVhbih2YWx1ZSk7IGlmICghbXVzaWMpIHF1aWV0TXVzaWMoKTsgfSwKICAgIHNldEVmZmVjdHModmFsdWUpIHsgZWZmZWN0cyA9IEJvb2xlYW4odmFsdWUpOyBpZiAoIWVmZmVjdHMpIHF1aWV0RWZmZWN0cygpOyB9LAogICAgc2V0Vm9sdW1lKHZhbHVlKSB7CiAgICAgIGlmIChOdW1iZXIuaXNGaW5pdGUodmFsdWUpKSB2b2x1bWUgPSBNYXRoLm1pbigxLE1hdGgubWF4KDAsdmFsdWUpKTsKICAgICAgaWYgKG1hc3RlcikgbWFzdGVyLmdhaW4udmFsdWUgPSB2b2x1bWU7CiAgICB9LAogICAgZGlzcG9zZSgpIHsgc3VzcGVuZCgpOyBtYXN0ZXI/LmRpc2Nvbm5lY3QoKTsgaWYgKGNvbnRleHQpIHZvaWQgY29udGV4dC5jbG9zZSgpOyB9CiAgfTsKfQo=","e8/vendor/vanillajs/modules/chip-audio/index.js":"data:text/javascript;base64,Ly8gU1BEWC1MaWNlbnNlLUlkZW50aWZpZXI6IEFwYWNoZS0yLjAKLy8gQ0hJUC1BVURJTy0wMDE6IGEgZGV0ZXJtaW5pc3RpYywgb3JpZ2luYWwgU0lELXN0eWxlIEFEU1IgLT4gUGF1bGEtc3R5bGUgUENNIG1peGVyLgovLyBBbiBhdWRpbyBhcmNoaXRlY3R1cmUgc3R1ZHksIE5PVCBhIGN5Y2xlLWFjY3VyYXRlIFNJRC9QYXVsYSBlbXVsYXRvci4KLy8gTm8gQXVkaW9Db250ZXh0LCBET00sIERNQSwgSS9PLCB0aW1lcnMsIGFtYmllbnQgcmFuZG9tbmVzcyBvciBydW50aW1lIGRlcGVuZGVuY2llcy4KZXhwb3J0IGNvbnN0IENISVBfQVVESU9fRk9STUFUPSdxc29sLnZhbmlsbGFqcy5jaGlwLWF1ZGlvLnYxJzsKZXhwb3J0IGNvbnN0IENISVBfQVVESU9fUkFURT00ODAwMDsKZXhwb3J0IGNvbnN0IENISVBfQVVESU9fQ0hBTk5FTFM9NDsKZXhwb3J0IGNvbnN0IENISVBfQVVESU9fTUFYX0ZSQU1FUz04KkNISVBfQVVESU9fUkFURTsKLy8gTm9taW5hbCBQQUwvTlRTQyBQYXVsYSBhdWRpbyBjbG9ja3MuIFBsYXliYWNrIHN0ZXAgPSBjbG9jayAvIChwZXJpb2QgKiA0ODAwMCkuCmV4cG9ydCBjb25zdCBQQVVMQV9DTE9DSz1PYmplY3QuZnJlZXplKHtwYWw6MzU0Njg5NSxudHNjOjM1Nzk1NDV9KTsKZXhwb3J0IGNvbnN0IFBBVUxBX1BBTj1PYmplY3QuZnJlZXplKFsnbGVmdCcsJ3JpZ2h0JywncmlnaHQnLCdsZWZ0J10pOwovLyBOb21pbmFsIEM2NCBTSUQgQURTUiByYXRlIGR1cmF0aW9ucywgaW4gbWlsbGlzZWNvbmRzLiBUaGUgKnNoYXBlKiBiZWxvdyBpcwovLyBleHBsaWNpdGx5IGxpbmVhciBhbmQgc2FtcGxlLWluZGV4ZWQsIHJhdGhlciB0aGFuIGEgY2xhaW0gYWJvdXQgU0lEIGNvdW50ZXJzLgpjb25zdCBBVFRBQ0tfTVM9T2JqZWN0LmZyZWV6ZShbMiw4LDE2LDI0LDM4LDU2LDY4LDgwLDEwMCwyNTAsNTAwLDgwMCwxMDAwLDMwMDAsNTAwMCw4MDAwXSk7CmNvbnN0IERFQ0FZX1JFTEVBU0VfTVM9T2JqZWN0LmZyZWV6ZShBVFRBQ0tfTVMubWFwKHg9PngqMykpOwpjb25zdCBNQVhfRVZFTlRTPTEyOCxNQVhfU0FNUExFX0xFTkdUSD02NTUzNixNQVhfVE9UQUxfU09VUkNFX1NBTVBMRVM9MjYyMTQ0Owpjb25zdCB3YXZlcz1PYmplY3QuZnJlZXplKFsnc3F1YXJlJywnc2F3JywndHJpYW5nbGUnLCdub2lzZSddKTsKY29uc3Qgb3duZWQ9bmV3IFdlYWtTZXQoKTsKY29uc3QgaW50ZWdlcj0obixsbyxoaSxsYWJlbCk9PntpZighTnVtYmVyLmlzU2FmZUludGVnZXIobil8fG48bG98fG4+aGkpdGhyb3cgUmFuZ2VFcnJvcihsYWJlbCsnIG91dCBvZiByYW5nZScpO3JldHVybiBuO307CmNvbnN0IHBsYWluPSh2LGtleXMsbGFiZWwpPT57CiAgaWYoIXZ8fHR5cGVvZiB2IT09J29iamVjdCd8fCFbT2JqZWN0LnByb3RvdHlwZSxudWxsXS5pbmNsdWRlcyhPYmplY3QuZ2V0UHJvdG90eXBlT2YodikpKXRocm93IFR5cGVFcnJvcihsYWJlbCsnIG11c3QgYmUgYSBwbGFpbiBvYmplY3QnKTsKICBjb25zdCBkZXNjcmlwdG9ycz1PYmplY3QuZ2V0T3duUHJvcGVydHlEZXNjcmlwdG9ycyh2KSxvd249UmVmbGVjdC5vd25LZXlzKGRlc2NyaXB0b3JzKTsKICBpZihvd24uc29tZShrPT50eXBlb2YgayE9PSdzdHJpbmcnfHwha2V5cy5pbmNsdWRlcyhrKXx8IU9iamVjdC5oYXNPd24oZGVzY3JpcHRvcnNba10sJ3ZhbHVlJyl8fCFkZXNjcmlwdG9yc1trXS5lbnVtZXJhYmxlKSkKICAgIHRocm93IFR5cGVFcnJvcihsYWJlbCsnIGhhcyB1bmtub3duIG9yIGFjY2Vzc29yIGZpZWxkcycpOwp9OwovKiogQnVpbGQgb25lIGJvdW5kZWQgc2lnbmVkIDgtYml0IG9yaWdpbmFsIFBDTSB3YXZldGFibGUuIFJldHVybnMgYW4gb3duZWQgY29weS4gKi8KZXhwb3J0IGZ1bmN0aW9uIG1ha2VDaGlwV2F2ZShvcHRpb25zPXt9KXsKICBwbGFpbihvcHRpb25zLFsnd2F2ZScsJ2ZyYW1lcycsJ3NlZWQnLCdkdXR5J10sJ3dhdmUgb3B0aW9ucycpOwogIGNvbnN0IHt3YXZlLGZyYW1lcz0zMixzZWVkPTEsZHV0eT0xMjh9PW9wdGlvbnM7CiAgaWYoIXdhdmVzLmluY2x1ZGVzKHdhdmUpKXRocm93IFJhbmdlRXJyb3IoJ3Vuc3VwcG9ydGVkIGNoaXAgd2F2ZScpOwogIGludGVnZXIoZnJhbWVzLDgsNDA5Niwnd2F2ZSBmcmFtZXMnKTtpbnRlZ2VyKHNlZWQsMCw0Mjk0OTY3Mjk1LCdzZWVkJyk7aW50ZWdlcihkdXR5LDEsMjU1LCdkdXR5Jyk7CiAgbGV0IG49c2VlZHx8MHg5ZTM3NzliOTsKICBjb25zdCBwY209bmV3IEludDhBcnJheShmcmFtZXMpOwogIGZvcihsZXQgaT0wO2k8ZnJhbWVzO2krKyl7CiAgICBzd2l0Y2god2F2ZSl7CiAgICAgIGNhc2UgJ3NxdWFyZSc6cGNtW2ldPU1hdGguZmxvb3IoaSoyNTYvZnJhbWVzKTxkdXR5PzEyNzotMTI4O2JyZWFrOwogICAgICBjYXNlICdzYXcnOnBjbVtpXT1NYXRoLnRydW5jKGkqMjU1LyhmcmFtZXMtMSkpLTEyODticmVhazsKICAgICAgY2FzZSAndHJpYW5nbGUnOnBjbVtpXT1NYXRoLnRydW5jKCgxLU1hdGguYWJzKDIqKGkvKGZyYW1lcy0xKSktMSkpKjI1NSktMTI4O2JyZWFrOwogICAgICBjYXNlICdub2lzZSc6bl49bjw8MTM7bl49bj4+PjE3O25ePW48PDU7cGNtW2ldPSgobj4+PjI0KSYyNTUpLTEyODticmVhazsKICAgIH0KICB9CiAgcmV0dXJuIHBjbTsKfQpmdW5jdGlvbiBzb3VyY2VQQ00odil7CiAgaWYoISh2IGluc3RhbmNlb2YgSW50OEFycmF5KSYmIShBcnJheS5pc0FycmF5KHYpJiZPYmplY3QuZ2V0UHJvdG90eXBlT2Yodik9PT1BcnJheS5wcm90b3R5cGUpKXRocm93IFR5cGVFcnJvcignUENNIG11c3QgYmUgc2lnbmVkIDgtYml0IGFycmF5Jyk7CiAgaWYodi5sZW5ndGg8MXx8di5sZW5ndGg+TUFYX1NBTVBMRV9MRU5HVEgpdGhyb3cgUmFuZ2VFcnJvcignUENNIGxlbmd0aCBvdXRzaWRlIGJ1ZGdldCcpOwogIGlmKEFycmF5LmlzQXJyYXkodikpewogICAgaWYoUmVmbGVjdC5vd25LZXlzKHYpLmxlbmd0aCE9PXYubGVuZ3RoKzEpdGhyb3cgVHlwZUVycm9yKCdQQ00gbXVzdCBiZSBkZW5zZScpOwogICAgZm9yKGxldCBpPTA7aTx2Lmxlbmd0aDtpKyspewogICAgICBjb25zdCBkPU9iamVjdC5nZXRPd25Qcm9wZXJ0eURlc2NyaXB0b3IodixpKTsKICAgICAgaWYoIWR8fCFPYmplY3QuaGFzT3duKGQsJ3ZhbHVlJykpdGhyb3cgVHlwZUVycm9yKCdQQ00gY29udGFpbnMgYSBob2xlIG9yIGFjY2Vzc29yJyk7CiAgICAgIGludGVnZXIoZC52YWx1ZSwtMTI4LDEyNywnUENNIGJ5dGUnKTsKICAgIH0KICB9CiAgcmV0dXJuIEludDhBcnJheS5mcm9tKHYpOyAvLyBQcml2YXRlIGNvcHk6IGNhbGxlciBtdXRhdGlvbiBjYW5ub3QgYWZmZWN0IHBsYXliYWNrLgp9CmZ1bmN0aW9uIHZhbGlkYXRlRXZlbnQodixmcmFtZXMpewogIHBsYWluKHYsWydpZCcsJ2NoYW5uZWwnLCdzdGFydCcsJ2R1cmF0aW9uJywnZ2F0ZScsJ3BlcmlvZCcsJ3ZvbHVtZScsJ2F0dGFjaycsJ2RlY2F5Jywnc3VzdGFpbicsJ3JlbGVhc2UnLCdzYW1wbGUnLCdsb29wJ10sJ2V2ZW50Jyk7CiAgY29uc3QgaWQ9aW50ZWdlcih2LmlkLDEsNjU1MzUsJ2V2ZW50IGlkJyksY2hhbm5lbD1pbnRlZ2VyKHYuY2hhbm5lbCwwLDMsJ2NoYW5uZWwnKTsKICBjb25zdCBzdGFydD1pbnRlZ2VyKHYuc3RhcnQsMCxmcmFtZXMtMSwnc3RhcnQnKSxkdXJhdGlvbj1pbnRlZ2VyKHYuZHVyYXRpb24sMSxmcmFtZXMtc3RhcnQsJ2R1cmF0aW9uJyk7CiAgY29uc3QgZ2F0ZT1pbnRlZ2VyKHYuZ2F0ZSwxLGR1cmF0aW9uLCdnYXRlJyk7CiAgY29uc3QgcGVyaW9kPWludGVnZXIodi5wZXJpb2QsMTI0LDY1NTM1LCdwZXJpb2QnKSx2b2x1bWU9aW50ZWdlcih2LnZvbHVtZSwwLDY0LCd2b2x1bWUnKTsKICBjb25zdCBhdHRhY2s9aW50ZWdlcih2LmF0dGFjaywwLDE1LCdhdHRhY2snKSxkZWNheT1pbnRlZ2VyKHYuZGVjYXksMCwxNSwnZGVjYXknKTsKICBjb25zdCBzdXN0YWluPWludGVnZXIodi5zdXN0YWluLDAsMTUsJ3N1c3RhaW4nKSxyZWxlYXNlPWludGVnZXIodi5yZWxlYXNlLDAsMTUsJ3JlbGVhc2UnKTsKICBpZih0eXBlb2Ygdi5sb29wIT09J2Jvb2xlYW4nKXRocm93IFR5cGVFcnJvcignbG9vcCBtdXN0IGJlIGJvb2xlYW4nKTsKICByZXR1cm4ge2lkLGNoYW5uZWwsc3RhcnQsZHVyYXRpb24sZ2F0ZSxwZXJpb2Qsdm9sdW1lLGF0dGFjayxkZWNheSxzdXN0YWluLHJlbGVhc2UsbG9vcDp2Lmxvb3AscGNtOnNvdXJjZVBDTSh2LnNhbXBsZSl9Owp9CmNvbnN0IHN0YWdlRnJhbWVzPW1zPT5NYXRoLm1heCgxLE1hdGgucm91bmQobXMqQ0hJUF9BVURJT19SQVRFLzEwMDApKTsKLy8gQURTUiBoZXJlIGlzIGludGVudGlvbmFsbHkgYSAqbGluZWFyIGVudmVsb3BlIGFwcHJveGltYXRpb24qLCBub3QgdGhlIFNJRCdzCi8vIGNsb2NrZWQgZXhwb25lbnRpYWwgZGVjYXkgb3IgaXRzIHJlLWdhdGluZyBhbm9tYWx5LgpmdW5jdGlvbiBoZWxkTGV2ZWwoZSxuKXsKICBjb25zdCBhPXN0YWdlRnJhbWVzKEFUVEFDS19NU1tlLmF0dGFja10pLHM9ZS5zdXN0YWluKjE3OwogIGlmKG48YSlyZXR1cm4gTWF0aC5mbG9vcigobisxKSoyNTUvYSk7CiAgY29uc3QgZD1zdGFnZUZyYW1lcyhERUNBWV9SRUxFQVNFX01TW2UuZGVjYXldKTsKICBpZihuPGErZClyZXR1cm4gMjU1LU1hdGguZmxvb3IoKDI1NS1zKSoobi1hKzEpL2QpOwogIHJldHVybiBzOwp9CmZ1bmN0aW9uIGVudmVsb3BlKGUsbil7CiAgaWYobjxlLmdhdGUpcmV0dXJuIGhlbGRMZXZlbChlLG4pOwogIGNvbnN0IHJlbGVhc2VGcmFtZXM9c3RhZ2VGcmFtZXMoREVDQVlfUkVMRUFTRV9NU1tlLnJlbGVhc2VdKSxlbGFwc2VkPW4tZS5nYXRlOwogIGlmKGVsYXBzZWQ+PXJlbGVhc2VGcmFtZXMpcmV0dXJuIDA7CiAgLy8gUmVsZWFzZSBiZWdpbnMgYXQgdGhlIGFjdHVhbGx5IGF0dGFpbmVkIGdhdGUtb2ZmIGxldmVsLCBpbmNsdWRpbmcgYQogIC8vIHByZW1hdHVyZSBnYXRlLW9mZiBkdXJpbmcgYXR0YWNrIG9yIGRlY2F5LCBub3QgYWx3YXlzIGF0IHBlYWsgYW1wbGl0dWRlLgogIHJldHVybiBNYXRoLmZsb29yKGhlbGRMZXZlbChlLGUuZ2F0ZS0xKSoocmVsZWFzZUZyYW1lcy1lbGFwc2VkLTEpL3JlbGVhc2VGcmFtZXMpOwp9CmZ1bmN0aW9uIGV2ZW50U2FtcGxlKGUsbixjbG9jayl7CiAgY29uc3QgbG9jYWw9bi1lLnN0YXJ0OwogIGlmKGxvY2FsPDB8fGxvY2FsPj1lLmR1cmF0aW9ufHxlLnZvbHVtZT09PTApcmV0dXJuIDA7CiAgY29uc3QgbGV2ZWw9ZW52ZWxvcGUoZSxsb2NhbCk7aWYobGV2ZWw9PT0wKXJldHVybiAwOwogIC8vIE11bHRpcGxpY2F0aW9uIGlzIGV4YWN0IHdpdGhpbiBOdW1iZXIuTUFYX1NBRkVfSU5URUdFUiBmb3IgPD04IHMuCiAgY29uc3Qgc2FtcGxlSW5kZXg9TWF0aC5mbG9vcihsb2NhbCpjbG9jay8oZS5wZXJpb2QqQ0hJUF9BVURJT19SQVRFKSk7CiAgaWYoIWUubG9vcCYmc2FtcGxlSW5kZXg+PWUucGNtLmxlbmd0aClyZXR1cm4gMDsKICBjb25zdCBieXRlPWUucGNtW2UubG9vcD9zYW1wbGVJbmRleCVlLnBjbS5sZW5ndGg6c2FtcGxlSW5kZXhdOwogIC8vIFR3byBmdWxsLXZvbHVtZSBjaGFubmVscyBwZXIgc2lkZSBmaXQgaW4gMTYtYml0IFBDTSB3aXRob3V0IGdhaW4gcHVtcGluZy4KICByZXR1cm4gTWF0aC50cnVuYyhieXRlKmUudm9sdW1lKmxldmVsKjIvMjU1KTsKfQovKiogQ3JlYXRlIGEgYm91bmRlZCwgc2FtcGxlLWluZGV4ZWQgc3RlcmVvIFBDTSBzY29yZS4KICogQSA0eCA4LWJpdCB2b2ljZSBlbmdpbmUgd2l0aCA2LWJpdCB2b2x1bWUgYW5kIDAvMzpMLCAxLzI6UiBoYXJkIHBhbm5pbmcuCiAqIEFic29sdXRlIHNhbXBsZSBhZGRyZXNzaW5nIG1ha2VzIHJlcGVhdGVkIC8gc3BsaXQgcmVuZGVyUmFuZ2UgcmVzdWx0cyBpZGVudGljYWwuCiAqLwpleHBvcnQgZnVuY3Rpb24gY3JlYXRlQ2hpcEF1ZGlvKG9wdGlvbnM9e30pewogIHBsYWluKG9wdGlvbnMsWydmcmFtZXMnLCdjbG9jaycsJ2ZpbHRlcicsJ2V2ZW50cyddLCdzY29yZSBvcHRpb25zJyk7CiAgY29uc3Qge2ZyYW1lcz1DSElQX0FVRElPX1JBVEUsY2xvY2s9J3BhbCcsZmlsdGVyPSdvZmYnLGV2ZW50cz1bXX09b3B0aW9uczsKICBpbnRlZ2VyKGZyYW1lcywxLENISVBfQVVESU9fTUFYX0ZSQU1FUywnZnJhbWVzJyk7CiAgaWYoIU9iamVjdC5oYXNPd24oUEFVTEFfQ0xPQ0ssY2xvY2spKXRocm93IFJhbmdlRXJyb3IoJ1BBTC9OVFNDIGNsb2NrIHJlcXVpcmVkJyk7CiAgaWYoZmlsdGVyIT09J29mZicmJmZpbHRlciE9PSdsZWQtYXBwcm94Jyl0aHJvdyBSYW5nZUVycm9yKCdmaWx0ZXIgbXVzdCBiZSBvZmYgb3IgbGVkLWFwcHJveCcpOwogIGlmKCFBcnJheS5pc0FycmF5KGV2ZW50cyl8fE9iamVjdC5nZXRQcm90b3R5cGVPZihldmVudHMpIT09QXJyYXkucHJvdG90eXBlfHxldmVudHMubGVuZ3RoPk1BWF9FVkVOVFN8fAogICAgUmVmbGVjdC5vd25LZXlzKGV2ZW50cykubGVuZ3RoIT09ZXZlbnRzLmxlbmd0aCsxKXRocm93IFJhbmdlRXJyb3IoJ2V2ZW50cyBtdXN0IGJlIGEgYm91bmRlZCBkZW5zZSBhcnJheScpOwogIGNvbnN0IGlkcz1uZXcgU2V0KCksbGFuZXM9W1tdLFtdLFtdLFtdXTtsZXQgc2FtcGxlcz0wOwogIGZvcihsZXQgaT0wO2k8ZXZlbnRzLmxlbmd0aDtpKyspewogICAgY29uc3QgZD1PYmplY3QuZ2V0T3duUHJvcGVydHlEZXNjcmlwdG9yKGV2ZW50cyxpKTsKICAgIGlmKCFkfHwhT2JqZWN0Lmhhc093bihkLCd2YWx1ZScpKXRocm93IFR5cGVFcnJvcignZXZlbnQgYWNjZXNzb3IvaG9sZScpOwogICAgY29uc3QgZT12YWxpZGF0ZUV2ZW50KGQudmFsdWUsZnJhbWVzKTsKICAgIGlmKGlkcy5oYXMoZS5pZCkpdGhyb3cgUmFuZ2VFcnJvcignZHVwbGljYXRlIGV2ZW50IGlkJyk7aWRzLmFkZChlLmlkKTsKICAgIHNhbXBsZXMrPWUucGNtLmxlbmd0aDtpZihzYW1wbGVzPk1BWF9UT1RBTF9TT1VSQ0VfU0FNUExFUyl0aHJvdyBSYW5nZUVycm9yKCd0b3RhbCBzb3VyY2UgUENNIGJ1ZGdldCBleGNlZWRlZCcpOwogICAgbGFuZXNbZS5jaGFubmVsXS5wdXNoKGUpOwogIH0KICBmb3IoY29uc3QgbGFuZSBvZiBsYW5lcyl7CiAgICBsYW5lLnNvcnQoKGEsYik9PmEuc3RhcnQtYi5zdGFydHx8YS5pZC1iLmlkKTsKICAgIGZvcihsZXQgaT0xO2k8bGFuZS5sZW5ndGg7aSsrKWlmKGxhbmVbaS0xXS5zdGFydCtsYW5lW2ktMV0uZHVyYXRpb24+bGFuZVtpXS5zdGFydCkKICAgICAgdGhyb3cgUmFuZ2VFcnJvcignb3ZlcmxhcHBpbmcgZXZlbnRzIG9uIGEgc2luZ2xlIFBhdWxhIGNoYW5uZWwnKTsKICB9CiAgY29uc3QgY2xvY2tIej1QQVVMQV9DTE9DS1tjbG9ja107CiAgY29uc3QgcmVzdWx0PU9iamVjdC5mcmVlemUoe2Zvcm1hdDpDSElQX0FVRElPX0ZPUk1BVCx2ZXJzaW9uOjEsc2FtcGxlUmF0ZTpDSElQX0FVRElPX1JBVEUsZnJhbWVzLGNoYW5uZWxzOkNISVBfQVVESU9fQ0hBTk5FTFMsY2xvY2ssZmlsdGVyLGV2ZW50Q291bnQ6aWRzLnNpemUsCiAgICBldmVudFN1bW1hcnkoKXtyZXR1cm4gbGFuZXMuZmxhdE1hcChsYW5lPT5sYW5lLm1hcChlPT5PYmplY3QuZnJlZXplKHtpZDplLmlkLGNoYW5uZWw6ZS5jaGFubmVsLHN0YXJ0OmUuc3RhcnQsZHVyYXRpb246ZS5kdXJhdGlvbiwKICAgICAgZ2F0ZTplLmdhdGUscGVyaW9kOmUucGVyaW9kLHZvbHVtZTplLnZvbHVtZSxhdHRhY2s6ZS5hdHRhY2ssZGVjYXk6ZS5kZWNheSxzdXN0YWluOmUuc3VzdGFpbiwKICAgICAgcmVsZWFzZTplLnJlbGVhc2UsbG9vcDplLmxvb3Asc2FtcGxlTGVuZ3RoOmUucGNtLmxlbmd0aH0pKSkuc29ydCgoYSxiKT0+YS5zdGFydC1iLnN0YXJ0fHxhLmNoYW5uZWwtYi5jaGFubmVsfHxhLmlkLWIuaWQpO30sCiAgICByZW5kZXJSYW5nZShzdGFydCxjb3VudCl7CiAgICAgIGludGVnZXIoc3RhcnQsMCxmcmFtZXMsJ3N0YXJ0Jyk7aW50ZWdlcihjb3VudCwwLGZyYW1lcy1zdGFydCwnY291bnQnKTsKICAgICAgY29uc3QgcGNtPW5ldyBJbnQxNkFycmF5KGNvdW50KjIpO2lmKCFjb3VudClyZXR1cm4gcGNtOwogICAgICAvLyBBcHByb3hpbWF0ZSBMRUQgbG93LXBhc3MgaXMgYSBkZXRlcm1pbmlzdGljIG9uZS1wb2xlIGludGVnZXIgSUlSLgogICAgICAvLyBSZXBsYXlpbmcgdGhlIHByZWZpeCByZWNvbnN0aXR1dGVzIGl0cyBzdGF0ZSBmb3IgYXJiaXRyYXJ5IHJhbmdlcy4KICAgICAgY29uc3QgYmVnaW49ZmlsdGVyPT09J29mZic/c3RhcnQ6MDsKICAgICAgY29uc3QgY3Vyc29ycz1sYW5lcy5tYXAobGFuZT0+e2xldCBpPTA7d2hpbGUoaTxsYW5lLmxlbmd0aCYmbGFuZVtpXS5zdGFydCtsYW5lW2ldLmR1cmF0aW9uPD1iZWdpbilpKys7cmV0dXJuIGk7fSk7CiAgICAgIGxldCBsb3dMPTAsbG93Uj0wOwogICAgICBmb3IobGV0IG49YmVnaW47bjxzdGFydCtjb3VudDtuKyspewogICAgICAgIGxldCBsPTAscj0wOwogICAgICAgIGZvcihsZXQgY2g9MDtjaDw0O2NoKyspewogICAgICAgICAgY29uc3QgbGFuZT1sYW5lc1tjaF07bGV0IGk9Y3Vyc29yc1tjaF07CiAgICAgICAgICB3aGlsZShpPGxhbmUubGVuZ3RoJiZuPj1sYW5lW2ldLnN0YXJ0K2xhbmVbaV0uZHVyYXRpb24paSsrOwogICAgICAgICAgY3Vyc29yc1tjaF09aTsKICAgICAgICAgIGlmKGk8bGFuZS5sZW5ndGgmJm4+PWxhbmVbaV0uc3RhcnQpe2NvbnN0IHNhbXBsZT1ldmVudFNhbXBsZShsYW5lW2ldLG4sY2xvY2tIeik7CiAgICAgICAgICAgIGlmKGNoPT09MHx8Y2g9PT0zKWwrPXNhbXBsZTtlbHNlIHIrPXNhbXBsZTt9CiAgICAgICAgfQogICAgICAgIGlmKGZpbHRlcj09PSdsZWQtYXBwcm94Jyl7CiAgICAgICAgICAvLyBOb3QgdGhlIHByZWNpc2UgYW5hbG9ndWUgY2hhcmFjdGVyaXN0aWNzIG9mIGFueSBBbWlnYSBtb2RlbC4KICAgICAgICAgIGNvbnN0IGRsPWwtbG93TCxkcj1yLWxvd1I7CiAgICAgICAgICBsb3dMKz1kbD49MD9NYXRoLmNlaWwoZGwvNCk6TWF0aC5mbG9vcihkbC80KTsKICAgICAgICAgIGxvd1IrPWRyPj0wP01hdGguY2VpbChkci80KTpNYXRoLmZsb29yKGRyLzQpOwogICAgICAgICAgbD1sb3dMO3I9bG93UjsKICAgICAgICB9CiAgICAgICAgaWYobj49c3RhcnQpe2NvbnN0IGF0PShuLXN0YXJ0KSoyO3BjbVthdF09TWF0aC5tYXgoLTMyNzY4LE1hdGgubWluKDMyNzY3LGwpKTtwY21bYXQrMV09TWF0aC5tYXgoLTMyNzY4LE1hdGgubWluKDMyNzY3LHIpKTt9CiAgICAgIH0KICAgICAgcmV0dXJuIHBjbTsKICAgIH0sCiAgICByZW5kZXJBbGwoKXtyZXR1cm4gdGhpcy5yZW5kZXJSYW5nZSgwLGZyYW1lcyk7fSwKICAgIHdhdigpewogICAgICBjb25zdCBwY209dGhpcy5yZW5kZXJBbGwoKSxkYXRhQnl0ZXM9cGNtLmJ5dGVMZW5ndGgsYnl0ZXM9bmV3IFVpbnQ4QXJyYXkoNDQrZGF0YUJ5dGVzKSx2PW5ldyBEYXRhVmlldyhieXRlcy5idWZmZXIpOwogICAgICBjb25zdCBhc2NpaT0ocG9zLHMpPT57Zm9yKGxldCBpPTA7aTxzLmxlbmd0aDtpKyspdi5zZXRVaW50OChwb3MraSxzLmNoYXJDb2RlQXQoaSkpO307CiAgICAgIGFzY2lpKDAsJ1JJRkYnKTt2LnNldFVpbnQzMig0LDM2K2RhdGFCeXRlcyx0cnVlKTthc2NpaSg4LCdXQVZFJyk7YXNjaWkoMTIsJ2ZtdCAnKTsKICAgICAgdi5zZXRVaW50MzIoMTYsMTYsdHJ1ZSk7di5zZXRVaW50MTYoMjAsMSx0cnVlKTt2LnNldFVpbnQxNigyMiwyLHRydWUpOwogICAgICB2LnNldFVpbnQzMigyNCxDSElQX0FVRElPX1JBVEUsdHJ1ZSk7di5zZXRVaW50MzIoMjgsQ0hJUF9BVURJT19SQVRFKjQsdHJ1ZSk7CiAgICAgIHYuc2V0VWludDE2KDMyLDQsdHJ1ZSk7di5zZXRVaW50MTYoMzQsMTYsdHJ1ZSk7YXNjaWkoMzYsJ2RhdGEnKTt2LnNldFVpbnQzMig0MCxkYXRhQnl0ZXMsdHJ1ZSk7CiAgICAgIGZvcihsZXQgaT0wO2k8cGNtLmxlbmd0aDtpKyspdi5zZXRJbnQxNig0NCsyKmkscGNtW2ldLHRydWUpOwogICAgICByZXR1cm4gYnl0ZXM7CiAgICB9CiAgfSk7CiAgb3duZWQuYWRkKHJlc3VsdCk7cmV0dXJuIHJlc3VsdDsKfQpleHBvcnQgZnVuY3Rpb24gaXNDaGlwQXVkaW8odmFsdWUpe3JldHVybiBvd25lZC5oYXModmFsdWUpO30K","e8/game/persistence.js":"data:text/javascript;base64,Ly8gU1BEWC1MaWNlbnNlLUlkZW50aWZpZXI6IEFwYWNoZS0yLjAKY29uc3QgS0VZID0gJ3Fzb2wuZTgtcGluYmFsbC5zY29yZXMudjEnOwpjb25zdCB2YWxpZCA9IG4gPT4gTnVtYmVyLmlzU2FmZUludGVnZXIobikgJiYgbiA+PSAwOwoKZXhwb3J0IGZ1bmN0aW9uIGxvYWRTY29yZXMoc3RvcmFnZSkgewogIHRyeSB7CiAgICBjb25zdCByYXcgPSAoc3RvcmFnZSA/PyB3aW5kb3cubG9jYWxTdG9yYWdlKS5nZXRJdGVtKEtFWSk7CiAgICBpZiAoIXJhdyB8fCByYXcubGVuZ3RoID4gNTEyKSByZXR1cm4gW107CiAgICBjb25zdCBzY29yZXMgPSBKU09OLnBhcnNlKHJhdyk7CiAgICBpZiAoIUFycmF5LmlzQXJyYXkoc2NvcmVzKSB8fCBzY29yZXMubGVuZ3RoID4gNSB8fCAhc2NvcmVzLmV2ZXJ5KHZhbGlkKSkgcmV0dXJuIFtdOwogICAgcmV0dXJuIHNjb3Jlcy5zb3J0KChhLCBiKSA9PiBiIC0gYSk7CiAgfSBjYXRjaCB7CiAgICByZXR1cm4gW107CiAgfQp9CgpleHBvcnQgZnVuY3Rpb24gYWRkU2NvcmUoc2NvcmVzLCBzY29yZSwgc3RvcmFnZSkgewogIGlmICghdmFsaWQoc2NvcmUpKSByZXR1cm4gc2NvcmVzOwogIC8vIFRoZSBzZXNzaW9uIGxpc3QgY2FuIGluY2x1ZGUgc2NvcmVzIGZyb20gYSBmYWlsZWQgd3JpdGUuIE1lcmdlIG92ZXJsYXBwaW5nCiAgLy8gcmFua2luZ3Mgd2l0aG91dCBkb3VibGluZyBlbnRyaWVzIHRoYXQgYXJlIGFscmVhZHkgcHJlc2VudCBvbiBkaXNrLgogIGNvbnN0IGRpc2sgPSBsb2FkU2NvcmVzKHN0b3JhZ2UpOwogIGNvbnN0IHBlbmRpbmcgPSBzY29yZXMuc2xpY2UoKTsKICBmb3IgKGNvbnN0IG4gb2YgZGlzaykgewogICAgY29uc3QgbWF0Y2ggPSBwZW5kaW5nLmluZGV4T2Yobik7CiAgICBpZiAobWF0Y2ggPj0gMCkgcGVuZGluZy5zcGxpY2UobWF0Y2gsMSk7CiAgfQogIGNvbnN0IG5leHQgPSBbLi4uZGlzaywgLi4ucGVuZGluZywgc2NvcmVdLnNvcnQoKGEsIGIpID0+IGIgLSBhKS5zbGljZSgwLCA1KTsKICB0cnkgewogICAgKHN0b3JhZ2UgPz8gd2luZG93LmxvY2FsU3RvcmFnZSkuc2V0SXRlbShLRVksIEpTT04uc3RyaW5naWZ5KG5leHQpKTsKICB9IGNhdGNoIHsgLyogVGhlIGNhYmluZXQgc3RpbGwgaGFzIHRoZSBjdXJyZW50IHNlc3Npb24ncyBzY29yZXMuICovIH0KICByZXR1cm4gbmV4dDsKfQo="}}</script>
+<script type="module">import "e8/game/cabinet.js";</script>
+<script type="text/plain" id="distribution-notices">                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright [yyyy] [name of copyright owner]
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+
+E8 PINBALL — The Lost Arcade Collection
+Copyright 2026 QSOL-IMC and contributors
+
+E8 PINBALL incorporates Apache-2.0 software from QSOLKCB/Games2 (Orbital
+Pinball) and QSOLKCB/VANILLAJS. Its simulation, input handling and audio
+include modified work derived from Games2. The VANILLAJS gamepad module
+acknowledges QSOLKCB/SubHunt. The Geometry Machine table, rules, artwork
+and score are original to this collection.
+
+The original licence and notices are preserved in vendor/games2 and
+vendor/vanillajs. Immutable source identities and file hashes appear in
+vendor/ENGINE_PIN.json. The project licence is in LICENSE.
+
+
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright [yyyy] [name of copyright owner]
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+
+Orbital Pinball
+Copyright 2026 QSOL-IMC and contributors. Apache-2.0.
+Original QSOL-IMC game rules, level design, procedural graphics and sound.
+Unmodified VANILLAJS v3.1.0 modules and upstream notices are in vendor/vanillajs/.
+The package worker derives from the Games2 Circuit Vice adapter and VANILLAJS.
+
+
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright [yyyy] [name of copyright owner]
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright [yyyy] [name of copyright owner]
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+
+VANILLAJS — Flight Lab, Interaction Lab, FPS Lab, RTS Lab, OMI Lab, The Brass Engine and The Clockwork Vault
+Copyright 2026 QSOL–IMC / Trent Slade and contributors.
+Distributed under the repository's existing Apache License 2.0.
+
+The separate VOIDWARD campaign mode under demos/4x-game-lab/voidward adapts
+QSOLKCB/4XGAMES PR #2 at 030859385ac8929e066702ef8af0518663480653.
+Its campaign rules, fiction and authoring workflow remain demo-owned. Native
+VANILLAJS math, audio, Mod SDK and editor APIs are reused directly. Original
+VOIDWARD LICENSE/NOTICE and the Apache-2.0, MIT and MPL-2.0 donor source notices
+are retained beside that demo; vendor/PROVENANCE.json there pins each copied
+file and records the native dependencies. The earlier milestone descriptions
+below apply to their named implementations, not to this later source import.
+No Space Empires IV source, artwork, music, maps or text is included.
+
+The Flight Lab code, environments, UI and procedural geometry were authored for
+this repository. No game assets, audio recordings or third-party runtime code
+are included. QUICKSCOPER and CorpoWars were consulted as QSOL architectural
+references; this milestone does not copy their source files. Mathematical
+algorithms use conventional vector, quaternion, slab-intersection and rigid-body
+integration methods. Development-only tools are not included in the runtime.
+
+Interaction Lab's modules, rules, UI and procedural geometry are original work
+for this repository. David Nate Breslauer's Reaction Rumble project description
+inspired explaining condition-dependent outcomes; no game source, artwork or
+dataset was copied. The symbolic hydrogen/oxygen and neon examples reference
+Purdue University and Royal Society of Chemistry educational material. Scientific
+facts, scope and source URLs are documented in docs/INTERACTION_LAB.md.
+
+FPS Lab's controller, weapon timers, courses, UI and procedural geometry were
+independently authored for this repository. No external game source, artwork,
+audio or runtime dependency was copied. Its upright AABB controller uses the
+repository's slab-intersection/slide solver, not a capsule or slope solver.
+
+FPS motion extensions, relative-motion queries, stance controls, Low passage
+and Tracking range geometry and scenarios are independently authored for this
+repository. No external game code or assets are included in these additions.
+
+Platform riding, kinematic movement queries, Clearance lift and Shuttle run
+are independently authored extensions. No external game code or assets are used.
+
+RTS routing, navigation grids, the A* implementation, formation destinations,
+Canvas 2D presentation and lab traffic rules were independently authored for
+this repository. A* and breadth-first traversal are conventional algorithms;
+no third-party game source, assets or runtime dependencies were copied.
+
+Shared flow fields, incremental multi-source breadth-first integration, convoy
+and evacuation recipes, and search-work measurements are original extensions
+authored for this repository. No external game source, assets or runtime code
+are included. Multi-source shortest-path integration is a conventional method.
+
+ARCH-OMI-001 credits Brian Thorne's ARCH OMI as its conceptual reference.
+The pinned OMI delta law and OMINO tetrahedral incidence notes are identified
+in docs/ARCH_OMI.md. The finite-word kernel is independently implemented from
+mathematical rules. Four-nibble packing, valued XOR edges, the census, independent
+arithmetic oracle and UI are authored for this repository. No donor source files,
+proofs or assets are copied, and full OMI protocol conformance is not claimed.
+
+The Brass Engine is an independently authored, fictional mechanical presentation
+of the same attributed OMI delta rule. Its SVG drums, cams, staged evaluator,
+replay format and browser controls are original work for this repository. No
+historical reconstruction, physical analog mechanism or donor assets are claimed.
+
+The Clockwork Vault chamber, six puzzle definitions, graph search, progression,
+UI, replay validation and procedural geometry are independently authored for
+this repository. It composes the existing game modules and Brass Engine model;
+Brian Thorne’s ARCH OMI attribution and source boundaries remain in force.
+No third-party game code, artwork, audio or runtime dependency is introduced.
+
+Rendering reuse adapts the invariant-driven reuse and signature-bound incremental
+execution patterns in QSOLKCB/OPT at 7556dd36acd53ed3ed538fd03b1db44e5c1ec869.
+The JavaScript implementation is original; no Wonderbuild or other donor source
+is copied. Provenance, exactness contracts and measured limits are recorded in
+docs/OPTIMIZATION.md. Existing OMI attribution remains unchanged.
+
+Terrain and ballistics modules (experimental): adapted under Apache-2.0 from
+QSOLKCB/Ski-Shooter site/src/world.js at
+9864a6cdd741a5cb9938d6de610711be7aaeedc9 and QSOLKCB/CorpoWars3d
+src/physics.js at 2bdc0e12d7f0e3f691a2efbc2ab612e871b5d534.
+These are source-attributed adaptations with bounded general-purpose APIs
+and independent test oracles. No donor game content, art, audio or other
+third-party runtime code is included; see docs/TERRAIN_BALLISTICS.md.
+
+The experimental adaptive serial collision and packed cuboid modules are
+source-inspired by QSOLKCB/GAMES LATTICE_CORSAIR/flight.js and optimization
+notes at 7e0a9019d07b491cffc9b698fa51acdb843c49cc, and by
+QSOLKCB/CorpoWars3d src/renderer.js and src/skins.js at
+8e86066686a575402ee2818378f1ec9323fb9ee6. Both sources are
+Apache-2.0. This repository retains only original bounded general-purpose
+implementations, test oracles and provenance: no game characters, skins,
+artwork, GPL/third-party engines or media are transplanted. The precise
+scope and original sources are documented in docs/ADAPTIVE_DONOR_EXTRACTION.md.
+
+The optional renderer-neutral appearance composition module is independently
+generalised from the Apache-2.0 colour-LUT, seeded-crowd-variant and
+high/low-detail cuboid emission design in QSOLKCB/CorpoWars3d PR #8,
+source commit 7b42cae4d7f46a36f00e86beee35cf4258994dab, merged as
+678da3a3d94e544c722a540ad218daf1535e7f9e.
+Only general-purpose bounded appearance interfaces are reimplemented here;
+no named characters, art, audio, skins, weapons, maps or game content are copied.
+See docs/APPEARANCE.md for contract and validation limitations.
+
+The experimental PooledPathfinder implementation is an independently adapted
+generic A* workspace inspired by QSOLKCB/QwakeTF PR #4
+(46367b7b946b0254aa7cbdbb4a454735b81e3052, merged as
+3852d20c9744350b883e38560f492a5683f2e492), documented in
+QSOLKCB/QwakeTF/docs/OPTIMIZATION.md (OPT-INV-001, OPT-POOL-001).
+It preserves VANILLAJS's previous result/tie-order contract; no QwakeTF game
+data, assets, rendering code or third-party runtime dependencies are copied.
+See docs/NAVIGATION_POOL.md for provenance and parity limits.
+
+The experimental opt-in FrameGate is independently implemented from
+QSOLKCB/ARCADE PR #2 and release v0.4.0 at
+430b16466e6c589bb92650d2a221772a3fd328d4 (Apache-2.0),
+drawing on its explicit frame invalidation and retained-terminal contracts.
+No arcade cabinet mechanics, artwork, music, game assets or runtime code were
+copied. See docs/FRAME_GATE.md for source pins and correctness limitations.
+
+Authorship and disputed attribution: VANILLAJS is a QSOL-IMC project under
+Trent Slade's maintainership. The maintainer expressly states that no work
+was stolen or copied from the X account shown in the COMMENT-001 capture.
+This is a maintainer statement, not a forensic finding. The screenshot
+contains an allegation without an identified matching source file, commit
+or asset; its presence does not demonstrate that the allegation is true.
+The record is identified by the original screenshot SHA-256
+7b575405c975030c952d04c12441e2e9b85d0d55acc7dfa472fdcf3e95e06654
+and a related dataset citation provided by the maintainer:
+Slade, T. (2026), COMMENT-001: YouTube comment incident and AI-mediated
+attribution claims — an image dataset, v1.1.0,
+DOI 10.5281/zenodo.24026140. See evidence/COMMENT-001/README.md.
+
+The opt-in BLOAT-OPS/NEXUS/UFF research kernels independently implement
+source-pinned general-purpose contracts from:
+- QSOLKCB/BLOAT-OPS 6f290dc818759ca49bcdec54b31d738b33c7946f
+  (strict replay/checkpoint completeness; Apache-2.0);
+- QSOLKCB/CorpoWars3d v1.2.0 merge 5701949e4ef7047b715db808b777450c3bf49d53
+  (conservative Euclidean axis early reject; PR #10 original head a81b7b0);
+- QSOLKCB/NEXUS ac9ef5ac79008b46be3351c57cab946b93dd37e8
+  (public mathematical cuboctahedral lattice contract, source MPL-2.0;
+   JavaScript code newly authored and tested independently);
+- QSOLKCB/UFF 596cd732df61587aa1a9801cad1ec13483b1347f
+  (Newtonian gravitational constant and classical point-mass dynamics;
+   Apache-2.0).
+No game assets, UFF empirical physics assertion, NEXUS Rust/Lean source files,
+or other donor-specific runtime code are transplanted. See
+docs/BLOAT_NEXUS_UFF.md for mathematical assumptions and limits.
+
+November 2026 opt-in donor upgrade:
+- BLOAT-OPS PR #6 (head 200234c764a49f30ab1b740b78ef70a746f3532e,
+  merged as b92ecf10036f371ea68929cb5eb7cacbb7aa4a71) and
+  ARCADE PR #3 (merge a3164f6c2c94332d7be10c324fe3cd4aa1c42fbe)
+  demonstrate the compensation needed when snapping browser frame timestamps.
+  VANILLAJS's float FixedClock gains its own opt-in drift-repayment variant.
+- Ski-Shooter v0.2.0 (cb384f8e2e806604fde93140d7a4c41563d6165b)
+  and AFTER-ZERO (406a45927b819f7383f71649d261de675552ca9c)
+  inform the independently authored, general-purpose lead-solver contract.
+- ARCADE v0.4.0, QwakeTF v0.2.0, CorpoWars v0.5.0,
+  CorpoWars3d v1.2.0, GAMES v1.4.0 and BLOAT-OPS PR #5
+  are considered for overlapping already-present routing, retained-geometry,
+  movement, gamepad, replay and frame-gating patterns rather than recopied.
+No donor gameplay, art, assets, audio, vendored code or nonstandard runtime
+packages were copied. See docs/DONOR_UPGRADE_2026_11.md for source pins.
+
+2D Foundry (November 2026) supplies original, experimental integer
+two-dimensional movement, four-channel procedural PCM sound and bounded
+ternary encoded TXT/JSON array storage. The source references are
+QSOLKCB/VANILLAJS navigation, navigation-pool, time and integer math;
+QSOLKCB/OPT@7556dd36acd53ed3ed538fd03b1db44e5c1ec869 (OPT-INV-001 and
+OPT-DSP-001 high-level patterns); SPECTRAL and TONELAB deterministic
+PCM/WAV laboratory contracts; and QEC's separate data/sonification receipts.
+No donor code, commercial audio assets, hardware QEC or native plugin runtime
+are copied/imported. The 3×3×3 and 8×8×8 mathematical information-lattice
+research remains a separate, proposed DEMO//SYNTH phase.
+
+Optional renderer WASM projection: adapted from QSOLKCB/OFFLINE-GAMES
+commit ec11d845f6bf284619e2f46e768ebfb326f3be3c, Apache-2.0.
+Space Lab spiral population is independently implemented using VANILLAJS
+logical-sampling; GALAXY is a design reference, not copied runtime code.
+
+QGAME-MATH-001 (2026): independent Apache-2.0 GF(3) matrix/affine mechanics,
+symbolic composition rules, typed data-only experiment adapter and browser lab.
+Research sources: QEC-ADA ec166893f0e5d415cf84b3d192754f61a33da874;
+SONIFICATION 2ca65c6540d7051a77ed571b83f5a9df453094ec;
+GALAXY f219bb427b3a9b0c93900169d903f48f410ae67a.
+No donor source or fixture is copied by this milestone. Existing audio2d and
+orbital-physics implementations and their notices are retained. Exact inspected
+paths, per-file licence observations and scientific boundaries are documented
+in docs/QGAME_MATH_001_PROVENANCE.md and docs/QGAME_MATH_001.md.
+
+Additional VOIDWARD campaign data (Helix Accord, Emberwake Exodus and Glass
+Meridian) is copied unchanged from QSOLKCB/4XGAMES at
+382f458998cf3c28e82047f64709722761559034 under Apache-2.0. Copyright 2026
+Trent Slade / QSOL-IMC and contributors. The original five campaign packs and
+engine adaptation remain pinned to their earlier revisions. File identities
+are recorded in demos/4x-game-lab/voidward/mods/HORIZONS_PROVENANCE.json
+(relative to the repository root). This import includes data only; the donor
+command deck and engine optimizations are not transplanted.
+
+SubHunt Lab and the experimental gamepad/soundtrack APIs adapt QSOLKCB/SubHunt
+v0.1.0 at 4c5caa5db105cd1fbd08dd50bb05c1e8302bfee1 and v0.2.0 at
+1603d51e8dd40bed06dd229dea0263a0988718d2, with v0.3.0 fixes at
+fa8b9778575959b709f565270c5c4bc0f984c435 under Apache-2.0.
+Copyright 2026 Trent Slade / QSOL-IMC and contributors. The original licence is
+retained in demos/subhunt-lab/LICENSE. Source hashes, adaptation hashes and
+native module boundaries are recorded in that demo's PROVENANCE.json and
+docs/SUBHUNT_INTEGRATION.md. Game worlds, toys, power-ups and progression remain
+demo-owned; audio2d is reused from VANILLAJS directly, not vendored back. No
+Atari source, artwork or music is included.
+
+SOCCERWEB integration (Touchline Football Manager)
+------------------------------------------------
+Adapted from QSOLKCB/Soccerweb v3.1.1, commit
+e2b67c01b0edf7afa3577c60458e5366eea69bde, under Apache-2.0.
+Original fixed-step football simulation, AI, Canvas2D renderer and eight club
+identities are retained/adapted. See demos/football-manager/PROVENANCE.json
+and SOCCERWEB-LICENSE.txt for source records and retained licence.
+Management, mod contracts, career progression and Touchline UI are VANILLAJS
+additions. No third-party league identities, artwork or runtime libraries.
+
+Outruin integration (Pursuit Lab / Highway Intercept)
+--------------------------------------------------
+Road-local handling, fullscreen lifecycle, bounded PCM playback, road projection
+and arrangement patterns adapted from QSOLKCB/Outruin commit
+c9a0839fa1f8329f3eee4c7fd8637ae78cbad8c7 under Apache-2.0.
+Copyright 2026 Trent Slade / QSOL-IMC and contributors. The donor licence and
+source/adaptation hashes are retained in demos/pursuit-lab/LICENSE and
+PROVENANCE.json. See docs/OUTRUIN_INTEGRATION.md for API boundaries.
+The independent Chase H.Q.-style demo uses original art, cases and music; it
+contains no Taito ROMs, source code, sprites, samples or recordings. Chase H.Q.
+is referenced as gameplay inspiration only; no affiliation is implied.
+
+Spooky integration (SKYGUARD / Naval Air Defence Lab)
+-------------------------------------------------
+The station/refit loop, controller lifecycle, HUD patterns and deterministic
+score construction are adapted from QSOLKCB/Spooky v0.1.0, commit
+0c13684a03e301e59ba5dd04c67167874ab04766, under Apache-2.0.
+Copyright 2026 Trent Slade / QSOL-IMC and contributors. The original licence
+and source notice are retained in demos/skyguard-lab/LICENSE and
+SPOOKY-NOTICE.txt; PROVENANCE.json records original and adapted file hashes.
+Naval aircraft, weapon rules, ship scenery and the sea-defence scenario are
+new demo-owned content. Shared VANILLAJS APIs are reused directly. No third-party
+game assets, samples or runtime packages are included. See docs/SKYGUARD_INTEGRATION.md.
+
+DEMOSCENE-001 — The Demoscene Foundry
+Original production geometry, block glyphs, score and new engine/creator code
+are Apache-2.0. Design-only research from SPECTRAL, SONIFICATION, PSYCLE-LINUX,
+E8, E8_MUSIC, OPT, ARCADE and CorpoWars3d is pinned in
+docs/DEMOSCENE_DONOR_REVIEW.md. No donor implementation or assets are copied.
+Existing local Soundtrack, audio2d, FrameGate and renderer attribution remains.
+Imported user assets retain their declared licences and source provenance.
+
+
+{
+  "schemaVersion": 1,
+  "algorithm": "SHA-256 of original file bytes",
+  "sources": [
+    {
+      "repository": "https://github.com/QSOLKCB/VANILLAJS",
+      "commit": "9d95d74b355ec17add32db0b55f0f71130f9c004",
+      "license": "Apache-2.0",
+      "files": [
+        {
+          "path": "modules/time/index.js",
+          "gitBlob": "60c1532aaaac36beceb3e81f1a935c59478976b2",
+          "sha256": "de94c0bc04e6a269504c5742455ce114f824c2c0d9d59a2fd94555df5d9bb4a2",
+          "usage": "verbatim",
+          "local": "vendor/vanillajs/modules/time/index.js"
+        },
+        {
+          "path": "modules/chip-audio/index.js",
+          "gitBlob": "4b7f219deaf273fa7178558a3bb214bb003d8b6d",
+          "sha256": "7602c958dc91953e043cf11dd52c7b6e0274abba8e01841e6a30947be5ed6385",
+          "usage": "verbatim",
+          "local": "vendor/vanillajs/modules/chip-audio/index.js"
+        },
+        {
+          "path": "modules/gamepad/index.js",
+          "gitBlob": "03caf233f6e1e4cffa68fcd1aee20ceda4fe3604",
+          "sha256": "d8c87fbe2e93c8c9bf1ef04c74615f3f3bead4434a327d52d5b6c4d3bba5d784",
+          "usage": "verbatim",
+          "local": "vendor/vanillajs/modules/gamepad/index.js"
+        },
+        {
+          "path": "LICENSE",
+          "gitBlob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+          "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+          "usage": "verbatim",
+          "local": "vendor/vanillajs/LICENSE"
+        },
+        {
+          "path": "NOTICE",
+          "gitBlob": "ced2dc6add646224f2ba4b353963dc24476aa02a",
+          "sha256": "3e00b198d9b7e8cf9aba1b6095caf815dd276bd7cff6c3e517927bf690c2c302",
+          "usage": "verbatim",
+          "local": "vendor/vanillajs/NOTICE"
+        },
+        {
+          "path": "demos/subhunt-lab/LICENSE",
+          "gitBlob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+          "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+          "usage": "verbatim",
+          "local": "vendor/vanillajs/demos/subhunt-lab/LICENSE"
+        },
+        {
+          "path": "docs/SUBHUNT_INTEGRATION.md",
+          "gitBlob": "907685c2a095f69b2fc6231d369f4639282e2b6a",
+          "sha256": "1d3ca83b384781f7b4e1b23d12bebf7a92c36c5525024c977ed3cdedbcfb96d7",
+          "usage": "inspected"
+        },
+        {
+          "path": "demos/subhunt-lab/PROVENANCE.json",
+          "gitBlob": "fb4023df9f371e2f346285058d45762bf153454c",
+          "sha256": "351fa89d7e4eefe54f2bf63cc36d1c1d60695a109fcfae3c0795537c7447c86b",
+          "usage": "inspected"
+        }
+      ],
+      "release": "v3.5.0"
+    },
+    {
+      "repository": "https://github.com/QSOLKCB/Games2",
+      "commit": "d14e1510f932ac481d14dce8ed1e7f0d5be3b41c",
+      "license": "Apache-2.0",
+      "files": [
+        {
+          "path": "pinball/src/world.js",
+          "gitBlob": "76f63c384cf12d6a6d6087d6d0fb5fbb95fffd4e",
+          "sha256": "3d6cd0b786f71c4a1fe9dc103b03b9fa458b8ec263de5e7f72b9f21f3216957f",
+          "usage": "adapted",
+          "local": [
+            "game/core/physics.js",
+            "game/core/game.js",
+            "game/core/table.js"
+          ]
+        },
+        {
+          "path": "pinball/src/app.js",
+          "gitBlob": "d67583a0f2cfcb0bfc086976f4998ddccc99589d",
+          "sha256": "02332b22b55e5f06b3d04c3de2dcf248f78c410d08a05d560dbffff2f032a36c",
+          "usage": "adapted",
+          "local": [
+            "game/input.js"
+          ]
+        },
+        {
+          "path": "pinball/src/synth.js",
+          "gitBlob": "abca1255cd18c378c45eb2e12ec5680245b1450f",
+          "sha256": "9e0ae588bbf408c5fdfc4a30a581a5569aa6c40d2501397d15c2b02414cf61f7",
+          "usage": "adapted",
+          "local": [
+            "game/audio.js"
+          ]
+        },
+        {
+          "path": "pinball/LICENSE",
+          "gitBlob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+          "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+          "usage": "verbatim",
+          "local": "vendor/games2/LICENSE"
+        },
+        {
+          "path": "pinball/NOTICE",
+          "gitBlob": "38427f5543423eb1dee31e88517c67fc6d3a3f77",
+          "sha256": "3393c6d8666dc91ff12b3df702ef2d38ee918a3f0c2f8c8536c5d5dba301e319",
+          "usage": "verbatim",
+          "local": "vendor/games2/NOTICE"
+        },
+        {
+          "path": "pinball/vendor/vanillajs/ENGINE_PIN.json",
+          "gitBlob": "94df53bcc76d04acf9bfcfc29757478cfebcbd62",
+          "sha256": "88da553f5e86f3c32b162f1a4b9811eb395559fc11196c7e836bdd4f448b8187",
+          "usage": "inspected"
+        },
+        {
+          "path": "pinball/src/record.js",
+          "gitBlob": "21c6a21af92941bb50324c27cd5986281c338ab8",
+          "sha256": "172e6b3f67d4a443a35d4f34efea8dce549a1624c9dc06601b74a88036d9ac46",
+          "usage": "inspected"
+        },
+        {
+          "path": "pinball/tests/world.test.mjs",
+          "gitBlob": "d156ec5c96a21848d3822ce72c60fa85bb8fc341",
+          "sha256": "2c7152fef0951264a2a2fa8819165b769918b30a6d8255cd75e0aa400f888e95",
+          "usage": "inspected"
+        },
+        {
+          "path": "pinball/tests/record.test.mjs",
+          "gitBlob": "1130647e4d64b2ef895393eebdd2300a92380ef0",
+          "sha256": "2db38351d7fec5a7c7b5ebd0d3d33802f307ca88991d006e9dd9816e87465195",
+          "usage": "inspected"
+        },
+        {
+          "path": "pinball/tests/audio.test.mjs",
+          "gitBlob": "082c85a8586a2038b62c9326b8d31bf02f39ad73",
+          "sha256": "9cad2e0a5a2056587bce3720fc03d889f2c2d8b64118f9ef30312b0fcb42af84",
+          "usage": "inspected"
+        }
+      ]
+    },
+    {
+      "repository": "https://github.com/QSOLKCB/VANILLAJS",
+      "commit": "d6da91b91374d28bdd7c201d214f5618b247904c",
+      "license": "Apache-2.0",
+      "files": [
+        {
+          "path": "modules/time/index.js",
+          "gitBlob": "60c1532aaaac36beceb3e81f1a935c59478976b2",
+          "sha256": "de94c0bc04e6a269504c5742455ce114f824c2c0d9d59a2fd94555df5d9bb4a2",
+          "usage": "identical to v3.5.0",
+          "local": "vendor/vanillajs/modules/time/index.js"
+        }
+      ],
+      "release": "v3.1.0"
+    }
+  ],
+  "transitiveOrigin": {
+    "repository": "https://github.com/QSOLKCB/SubHunt",
+    "commit": "4c5caa5db105cd1fbd08dd50bb05c1e8302bfee1",
+    "path": "js/controller.js",
+    "usage": "Origin identified by VANILLAJS for modules/gamepad/index.js. See its docs/SUBHUNT_INTEGRATION.md. No direct copy.",
+    "sha256": "00367344e1019c3c07cc7a12222159e013c9b870ede13002a77b36e2aa0c5ec0",
+    "gitBlob": "c5fd306ac22c188909865ba7b0285964c6fc95e3"
+  }
+}
+</script>
+</body></html>
