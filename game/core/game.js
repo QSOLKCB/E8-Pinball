@@ -4,7 +4,7 @@ import {validateRouteBall,routeCoordinates,nudgeRoute} from './route.js';
 import {expireRouteRules,resetRouteRules} from './rules.js';
 import {TABLE} from './table.js';
 import {kineticEnergy,emitContact,springSpeed} from './mechanics.js';
-import {physicsTick} from './physics.js';
+import {physicsTick,flipperMechanics} from './physics.js';
 import {ruleState,settleBall} from './rules.js';
 export {TABLE};
 export const HZ = 120;
@@ -77,7 +77,8 @@ export function validateMechanics(s) {
         && Number.isFinite(f.tx) && Number.isFinite(f.ty))) throw Error('Invalid flipper state at tick '+s.tick);
   }
 }
-export function stepGame(s,mask=0,trace) {
+export function stepGame(s,mask=0,trace,profile='precision') {
+  flipperMechanics(profile); // Reject unknown profile before mutating state.
   if (!Number.isInteger(mask) || mask<0 || mask>63) throw new Error('Invalid input mask');
   validateMechanics(s);
   if (s.phase === 'over') return;
@@ -105,6 +106,6 @@ export function stepGame(s,mask=0,trace) {
       s.events.push({type:'launch'});
     }
   }
-  if (physicsTick(s,!!(mask&INPUT.LEFT),!!(mask&INPUT.RIGHT),trace)) drain(s);
+  if (physicsTick(s,!!(mask&INPUT.LEFT),!!(mask&INPUT.RIGHT),trace,profile)) drain(s);
   s.previousMask = mask;
 }

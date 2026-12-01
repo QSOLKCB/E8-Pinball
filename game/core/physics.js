@@ -7,11 +7,19 @@ import {award,hitTarget,hitRollover} from './rules.js';
 import {advanceRails,contactImpulse,emitContact,kineticEnergy,rollVelocity} from './mechanics.js';
 export {MAX_IMPACTS} from './mechanics.js';
 export const PHYSICS_VERSION = 'mechanical-precision-route-1';
+export const ARCADE_PHYSICS_VERSION = 'mechanical-precision-route-arcade-1';
+export const ARCADE_TABLE_REVISION = 4;
 export const SUBSTEPS = 3;
 const DT = 1 / SUBSTEPS;
 const MAX_SPEED = 11;
 const closedRails = Object.freeze([...TABLE.rails,TABLE.shooter.gate]);
 const M = TABLE.mechanics;
+const arcade = Object.freeze({...M,riseSpeed:.32,riseAcceleration:.40,returnSpeed:.22,returnAcceleration:.32});
+export function flipperMechanics(profile='precision') {
+  if(profile==='precision') return M;
+  if(profile==='arcade') return arcade;
+  throw RangeError('Unknown flipper profile');
+}
 const clamp = (value,low,high) => Math.min(high, Math.max(low,value));
 
 export function rebound(ball,nx,ny,restitution,surfaceX=0,surfaceY=0) {
@@ -93,14 +101,14 @@ function hardware(s,trace) {
     } else s.sensorMask &= ~bit;
   }
 }
-function moveFlipper(s,i,held,trace) {
+function moveFlipper(s,i,held,trace,tuning) {
   const f=s.flippers[i],span=f.active-f.rest;
   const goal=held ? 1 : 0;
   let omega=0;
   if (f.lift !== goal || f.omega !== 0) {
     if (held && !f.lift && !f.omega) s.events.push({type:'flip',id:i});
-    const target=held ? M.riseSpeed : -M.returnSpeed;
-    const dv=(held ? M.riseAcceleration : M.returnAcceleration)*DT;
+    const target=held ? tuning.riseSpeed : -tuning.returnSpeed;
+    const dv=(held ? tuning.riseAcceleration : tuning.returnAcceleration)*DT;
     const rate=f.omega/span;
     const lift=clamp(f.lift+(rate+clamp(target-rate,-dv,dv))*DT,0,1);
     omega=span*(lift-f.lift)/DT;
@@ -141,7 +149,8 @@ function limitSpeed(b,trace) {
     if (trace) emitContact(trace,b,'speed-limit',-b.vx/MAX_SPEED,-b.vy/MAX_SPEED,vx,vy,energy);
   }
 }
-export function physicsTick(s,left,right,trace) {
+export function physicsTick(s,left,right,trace,profile='precision') {
+  const tuning=flipperMechanics(profile);
   const b = s.ball;
   const onRail=(rail,impact,nx,ny)=>railImpact(s,rail,impact,nx,ny,trace);
   for (let i=0; i<SUBSTEPS; i++) {
@@ -156,8 +165,8 @@ export function physicsTick(s,left,right,trace) {
       hardware(s,trace);
       tryEnterRoute(s,oldX,oldY);
     }
-    moveFlipper(s,0,left && !s.tilted,trace);
-    moveFlipper(s,1,right && !s.tilted,trace);
+    moveFlipper(s,0,left && !s.tilted,trace,tuning);
+    moveFlipper(s,1,right && !s.tilted,trace,tuning);
     if(b.layer==='field')limitSpeed(b,trace);
     if ((!s.inShooter && b.y > TABLE.drainY) || b.y > TABLE.height+b.r) return true;
   }
