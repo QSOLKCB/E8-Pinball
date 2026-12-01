@@ -180,6 +180,15 @@ async function run(url,offline) {
   await call('Page.navigate',{url});await ready();
   const err=()=>assert.deepEqual(errors,[]);
   assert.equal(await evaluate('audioProof().count'),0);
+  assert.equal(await evaluate("document.getElementById('flipper-profile').value"),'arcade');
+  assert.equal(await evaluate("document.getElementById('soundtrack').value"),'arcade');
+  assert.equal(await evaluate("document.getElementById('effects-style').value"),'arcade');
+  await call('Emulation.setDeviceMetricsOverride',{width:1920,height:1080,deviceScaleFactor:1,mobile:false});
+  const large=await evaluate('(()=>{const r=playfield.getBoundingClientRect();return [r.width,r.height,r.bottom]})()');
+  assert(large[1]>900 && large[2]<=1080,'large desktop field '+large);
+  await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+  // Keep the historical Precision route audition and archived control sequence.
+  await evaluate("(()=>{for(const [id,value] of [['flipper-profile','precision'],['soundtrack','copper'],['effects-style','steel']]){const n=document.getElementById(id);n.value=value;n.dispatchEvent(new Event('change'));}})()");
   await evaluate('drive(2)');
   if(process.env.SCREENSHOT && !offline) {
     const png=await call('Page.captureScreenshot',{format:'png'});
@@ -193,7 +202,7 @@ async function run(url,offline) {
   const lab=await exerciseLab(offline);
   const cabinetModule=offline?'e8/game/cabinet.js':'./game/cabinet.js';
   await evaluate(`import(${JSON.stringify(cabinetModule)}).then(m=>{window.readAudio=m.cabinetAudioStatus})`);
-  assert.equal(await evaluate("document.querySelector('#soundtrack').options.length"),8);
+  assert.equal(await evaluate("document.querySelector('#soundtrack').options.length"),9);
   // A trusted first gameplay gesture starts and charges, then pausing cancels it.
   await key('Space','keyDown');await evaluate('drive(12)');
   assert.equal(await evaluate('document.body.dataset.mode'),'active');

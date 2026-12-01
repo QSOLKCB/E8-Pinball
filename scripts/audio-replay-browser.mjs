@@ -7,6 +7,7 @@ const scenarios=[
   {id:'mechanics',music:false},
   {id:'classic',track:'classic'},
   {id:'expanded',track:'steel'},
+  {id:'arcade',track:'arcade',effectsStyle:'arcade'},
   {id:'adaptive',track:'adaptive'},
   {id:'copper',copper:true},
   {id:'device-failure',fail:true},
@@ -34,7 +35,7 @@ async function acceptedGame(receipt,settings,repeated) {
   const {createCopperPanel}=await import('./game/copper-panel.js');
   const {verifyRecording}=await import('./game/verify-recording.js');
   const current=createRecorder(receipt.seed),audio=createAudio();
-  audio.setMusic(settings.music);audio.setEffects(settings.effects);audio.setSoundtrack(settings.track);
+  audio.setMusic(settings.music);audio.setEffects(settings.effects);audio.setSoundtrack(settings.track);audio.setEffectsStyle(settings.effectsStyle);
   let inputIndex=0,mask=0;
   const cnv=document.createElement('canvas');cnv.width=120;cnv.height=25;
   const lamps=createCopperPanel(cnv);
@@ -92,12 +93,12 @@ export async function replayMatrix({open,close,evaluate,call,downloadJson}){
     await call('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',clickCount:1,...button});
   }
   for(const scenario of scenarios){
-    const settings={music:scenario.music??true,effects:scenario.effects??true,track:scenario.track??'copper',copper:scenario.copper??false,volume:.5};
+    const settings={music:scenario.music??true,effects:scenario.effects??true,track:scenario.track??'copper',copper:scenario.copper??false,volume:.5,effectsStyle:scenario.effectsStyle??'steel'};
     const target=await open('('+configure.toString()+')('+JSON.stringify(settings)+','+Boolean(scenario.fail)+')',Boolean(scenario.reduced));
     try{
       const controls=await evaluate(`(()=>{const byId=id=>document.getElementById(id);return {
         effects:byId('sound').getAttribute('aria-pressed')==='true',music:byId('music').getAttribute('aria-pressed')==='true',
-        copper:byId('copper-enabled').checked,track:byId('soundtrack').value,volume:Number(byId('volume').value)};})()`);
+        copper:byId('copper-enabled').checked,track:byId('soundtrack').value,volume:Number(byId('volume').value),effectsStyle:byId('effects-style').value};})()`);
       assert.deepEqual(controls,settings,scenario.id);
       let foundry;
       if(scenario.foundry){

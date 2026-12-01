@@ -13,3 +13,7 @@ The elevated candidate uses table revision 3 and physics version `mechanical-pre
 ## Copper, Paula & Steel
 
 New game recordings label the producer as 0.3.0. The same schema-2 verifier accepts 0.2.0 and 0.3.0 with every field of the shipping physics configuration checked. The 0.1.0 verifier remains the original six-module snapshot. Audio, instrument definitions, display options, high scores and Foundry documents are separate from the gameplay receipt and digest. Physics Laboratory retains its 0.2.0 experiment format.
+
+## Arcade polish candidate
+
+Precision recordings retain producer 0.3.0, revision 3 and `mechanical-precision-route-1` exactly. Arcade recordings use producer 0.3.1, revision 4 and `mechanical-precision-route-arcade-1`. Both use schema 2, 120 Hz, three substeps and the original rail solver. Only the bat rise/return speed and acceleration change. The verifier rejects cross-profile header combinations and dispatches the selected tuning before the first tick. Each profile has an independent local high-score key. Audio selection remains outside the replay. The Physics Laboratory and its existing research evidence still use Precision.
