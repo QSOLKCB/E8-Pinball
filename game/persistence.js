@@ -1,10 +1,25 @@
 // SPDX-License-Identifier: Apache-2.0
 const KEY = 'qsol.e8-pinball.scores.v1';
+const PROFILE_KEY = 'qsol.e8-pinball.flippers.v1';
+function scoreKey(profile) {
+  if(profile==='precision') return KEY;
+  if(profile==='arcade') return KEY+'.arcade';
+  throw RangeError('Unknown flipper profile');
+}
+export function loadFlipperProfile(storage) {
+  try {return (storage ?? window.localStorage).getItem(PROFILE_KEY)==='precision'?'precision':'arcade';}
+  catch {return 'arcade';}
+}
+export function saveFlipperProfile(profile,storage) {
+  scoreKey(profile);
+  try {(storage ?? window.localStorage).setItem(PROFILE_KEY,profile);} catch { /* Session only. */ }
+}
 const valid = n => Number.isSafeInteger(n) && n >= 0;
 
-export function loadScores(storage) {
+export function loadScores(storage,profile='precision') {
+  const key=scoreKey(profile);
   try {
-    const raw = (storage ?? window.localStorage).getItem(KEY);
+    const raw = (storage ?? window.localStorage).getItem(key);
     if (!raw || raw.length > 512) return [];
     const scores = JSON.parse(raw);
     if (!Array.isArray(scores) || scores.length > 5 || !scores.every(valid)) return [];
@@ -14,11 +29,12 @@ export function loadScores(storage) {
   }
 }
 
-export function addScore(scores, score, storage) {
+export function addScore(scores, score, storage,profile='precision') {
+  const key=scoreKey(profile);
   if (!valid(score)) return scores;
   // The session list can include scores from a failed write. Merge overlapping
   // rankings without doubling entries that are already present on disk.
-  const disk = loadScores(storage);
+  const disk = loadScores(storage,profile);
   const pending = scores.slice();
   for (const n of disk) {
     const match = pending.indexOf(n);
@@ -26,7 +42,56 @@ export function addScore(scores, score, storage) {
   }
   const next = [...disk, ...pending, score].sort((a, b) => b - a).slice(0, 5);
   try {
-    (storage ?? window.localStorage).setItem(KEY, JSON.stringify(next));
+    (storage ?? window.localStorage).setItem(key, JSON.stringify(next));
   } catch { /* The cabinet still has the current session's scores. */ }
   return next;
+}
+
+// Merge by maximum multiplicity: disk and saved session rankings can overlap.
+function mergeRankings(disk,saved) {
+  const pending=saved.slice();
+  for(const score of disk) {
+    const i=pending.indexOf(score);
+    if(i>=0)pending.splice(i,1);
+  }
+  return rank([...disk,...pending]);
+}
+const rank=values=>values.sort((a,b)=>b-a).slice(0,5);
+
+// Each finished game has one pending entry, including equal scores from separate
+// games. Serialize the read/merge/write across same-origin cabinets where Web
+// Locks are available. The fallback is best-effort localStorage; failed writes
+// remain visible and can be retried on a later game.
+export function createScoreSession(storage,locks=globalThis.navigator?.locks) {
+  const profiles=new Map();
+  function entry(profile) {
+    scoreKey(profile);
+    if(!profiles.has(profile)) profiles.set(profile,{saved:[],pending:[]});
+    return profiles.get(profile);
+  }
+  function refresh(profile,e) {
+    e.saved=mergeRankings(loadScores(storage,profile),e.saved);
+    return rank([...e.saved,...e.pending]);
+  }
+  function get(profile) {return refresh(profile,entry(profile));}
+  function record(profile,score) {
+    const e=entry(profile);
+    if(!valid(score))return get(profile);
+    e.pending=rank([...e.pending,score]);
+    const result=get(profile);
+    const persist=()=>{
+      if(!e.pending.length)return;
+      const next=refresh(profile,e);
+      try {
+        (storage ?? window.localStorage).setItem(scoreKey(profile),JSON.stringify(next));
+        e.saved=next;e.pending=[];
+      } catch { /* Pending scores stay in the session. */ }
+    };
+    if(typeof locks?.request==='function') {
+      try {void Promise.resolve(locks.request(scoreKey(profile),persist)).catch(persist);}
+      catch {persist();}
+    } else persist();
+    return result;
+  }
+  return {get,record};
 }

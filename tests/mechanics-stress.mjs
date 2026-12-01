@@ -6,9 +6,11 @@ import {createGame,stepGame} from '../game/core/game.js';
 import {advanceRails,kineticEnergy,MAX_IMPACTS} from '../game/core/mechanics.js';
 import {stateDigest} from '../game/core/replay.js';
 
+const profile=process.env.E8_FLIPPER_PROFILE??'precision';
+assert(['precision','arcade'].includes(profile));
 const count=Number(process.argv[2] ?? 1000);
 assert(Number.isInteger(count) && count>0 && count<=100000);
-const rows={seeds:count,railFlights:0,flipperFlights:0,mirroredRight:0,staticHits:0,batHits:0,
+const rows={profile,seeds:count,railFlights:0,flipperFlights:0,mirroredRight:0,staticHits:0,batHits:0,
   repeated:0,maxPositionError:0,maxVelocityError:0,maxToiError:0,maxPassiveEnergyGain:0,
   maxIterations:0,minBatFraction:1,maxBatFraction:0};
 for(let seed=1;seed<=count;seed++){
@@ -56,7 +58,7 @@ for(let seed=1;seed<=count;seed++){
       for(tick=0;tick<70 && s.phase==='playing';tick++){
         stepGame(s,tick<10?1<<side:0,h=>{
           if(h.kind==='flipper' && h.id===side)hits.push(h);
-        });
+        },profile);
         assert(Math.hypot(s.ball.vx,s.ball.vy)<=11+1e-9);
       }
       assert(hits.some(h=>Math.abs(h.omega)>.001),'no moving bat impact');
@@ -76,8 +78,10 @@ for(let seed=1;seed<=count;seed++){
     assert.equal(flipperFlight(true),flipperFlight(false));
     rows.railFlights++;rows.flipperFlights++;rows.mirroredRight+=side;rows.repeated++;
   } catch(error) {
-    const failure={seed,initial,tick,inputs:'bat down ticks 0–9, then release',message:error.message};
-    writeFileSync('docs/evidence/phys001/contact-failure-'+seed+'.json',JSON.stringify(failure,null,2)+'\n');
+    const failure={profile,seed,initial,tick,inputs:'bat down ticks 0–9, then release',message:error.message};
+    const path=process.env.E8_CONTACT_FAILURE??(profile==='arcade'?'/tmp/e8-arcade-contact-first-failure.json':'docs/evidence/phys001/contact-failure-'+seed+'.json');
+    try {writeFileSync(path,JSON.stringify(failure,null,2)+'\n',{flag:'wx'});} catch(e){if(e.code!=='EEXIST')throw e;}
+    console.error('Contact failure receipt:',path);
     throw error;
   }
 }

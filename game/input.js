@@ -44,10 +44,10 @@ export function createInput({
   }
   function press(source, action) {
     if (held.has(source)) return;
-    onActivate(action);
     held.set(source, action);
     taps.add(action);
     paintControls();
+    onActivate(action);
   }
   function lift(source, cancelled = false) {
     const action = held.get(source);
@@ -112,8 +112,8 @@ export function createInput({
     listen(button, 'lostpointercapture', event => lift(event.pointerId, true));
     listen(button, 'click', event => {
       if (event.detail === 0 && !modal()) {
-        onActivate(action);
         taps.add(action);
+        onActivate(action);
       }
     });
   }
@@ -152,7 +152,7 @@ export function createInput({
     if (sample.start && !previousStart) { onActivate(); onStart('gamepad'); }
     previousStart = sample.start;
     for (const [action, bit] of Object.entries(actions)) {
-      if (rising & bit) { onActivate(action); taps.add(action); }
+      if (rising & bit) { taps.add(action); onActivate(action); }
     }
     // A game-start callback may have reset input. The edge that started
     // play still belongs to this tick.

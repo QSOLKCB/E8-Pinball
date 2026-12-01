@@ -180,6 +180,22 @@ async function run(url,offline) {
   await call('Page.navigate',{url});await ready();
   const err=()=>assert.deepEqual(errors,[]);
   assert.equal(await evaluate('audioProof().count'),0);
+  assert.equal(await evaluate("document.getElementById('flipper-profile').value"),'arcade');
+  assert.equal(await evaluate("document.getElementById('soundtrack').value"),'arcade');
+  assert.equal(await evaluate("document.getElementById('effects-style').value"),'arcade');
+  await call('Emulation.setDeviceMetricsOverride',{width:1920,height:1080,deviceScaleFactor:1,mobile:false});
+  const readLayout=()=>evaluate(`(()=>{const r=playfield.getBoundingClientRect();return {width:r.width,height:r.height,left:r.left,right:r.right,top:r.top,bottom:r.bottom,scrollWidth:document.documentElement.scrollWidth,scrollHeight:document.documentElement.scrollHeight}})()`);
+  const large=await readLayout();
+  assert(large.height>900 && large.bottom<=1080 && large.scrollHeight<=1080 && large.scrollWidth<=1920,'large desktop field '+JSON.stringify(large));
+  for(const [width,height] of [[900,1300],[1024,650]]){
+    await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
+    const layout=await readLayout();
+    assert(layout.left>=0 && layout.top>=0 && layout.right<=width && layout.bottom<=height && layout.scrollWidth<=width && layout.scrollHeight<=height,'desktop layout '+JSON.stringify(layout));
+    assert(Math.abs(layout.width/layout.height-360/494)<.003,'distorted field '+JSON.stringify(layout));
+  }
+  await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+  // Keep the historical Precision route audition and archived control sequence.
+  await evaluate("(()=>{for(const [id,value] of [['flipper-profile','precision'],['soundtrack','copper'],['effects-style','steel']]){const n=document.getElementById(id);n.value=value;n.dispatchEvent(new Event('change'));}})()");
   await evaluate('drive(2)');
   if(process.env.SCREENSHOT && !offline) {
     const png=await call('Page.captureScreenshot',{format:'png'});
@@ -193,7 +209,7 @@ async function run(url,offline) {
   const lab=await exerciseLab(offline);
   const cabinetModule=offline?'e8/game/cabinet.js':'./game/cabinet.js';
   await evaluate(`import(${JSON.stringify(cabinetModule)}).then(m=>{window.readAudio=m.cabinetAudioStatus})`);
-  assert.equal(await evaluate("document.querySelector('#soundtrack').options.length"),8);
+  assert.equal(await evaluate("document.querySelector('#soundtrack').options.length"),9);
   // A trusted first gameplay gesture starts and charges, then pausing cancels it.
   await key('Space','keyDown');await evaluate('drive(12)');
   assert.equal(await evaluate('document.body.dataset.mode'),'active');

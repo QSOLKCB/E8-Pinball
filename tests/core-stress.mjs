@@ -12,6 +12,8 @@ function random(seed) {
   let n = seed;
   return () => (n = (Math.imul(n,1664525)+1013904223) >>> 0);
 }
+const profile=process.env.E8_FLIPPER_PROFILE??'precision';
+assert(['precision','arcade'].includes(profile));
 const count = Number(process.argv[2] ?? 1000);
 assert.ok(Number.isInteger(count) && count > 0);
 const events = {}, targets = Array(8).fill(0);
@@ -23,13 +25,13 @@ process.on('uncaughtExceptionMonitor',error=>{
   if (!activeRecorder) return;
   const dir=mkdtempSync(join(process.env.E8_FAILURE_DIR || os.tmpdir(),'e8-failure-'));
   const path=join(dir,'game.json');
-  writeFileSync(path,JSON.stringify({workload:'seeded three-ball game',error:error.message,
+  writeFileSync(path,JSON.stringify({workload:'seeded three-ball game',profile,error:error.message,
     attemptedTick,attemptedMask,state:activeRecorder.state,receipt:activeRecorder.finish()},null,2));
   console.error('Saved first-failure state and input prefix',path);
 });
 const start = performance.now();
 for (let seed=1; seed<=count; seed++) {
-  const rec = createRecorder(seed), s = rec.state, rng = random(seed);
+  const rec = createRecorder(seed,profile), s = rec.state, rng = random(seed);
   activeRecorder=rec;
   let held = 0, nextFlip = 0, launchTicks = 1 + rng()%50, run = 0, idle = 0;
   let lastX = 0, lastY = 0, lastBall = 1, drains = 0, saves = 0;
@@ -121,10 +123,10 @@ function simulationBenchmark(n) {
   for (let i=0; i<n; i++) {
     if (s.phase === 'over') s = createGame();
     if (s.phase === 'shooter') {
-      stepGame(s,serve++<25 ? 4 : 0);
+      stepGame(s,serve++<25 ? 4 : 0,profile);
     } else {
       serve = 0;
-      stepGame(s,Math.floor(i/17)%4);
+      stepGame(s,Math.floor(i/17)%4,profile);
     }
   }
   return performance.now()-start;
@@ -132,5 +134,5 @@ function simulationBenchmark(n) {
 simulationBenchmark(20000);
 const times = Array.from({length:5},()=>simulationBenchmark(120000));
 console.log(JSON.stringify({node:process.version,platform:process.platform,arch:process.arch,cpu:os.cpus()[0].model,
-  games:count,ticks,replayedTicks:ticks,longestGameTicks:longest,longestLiveBallTicks:maxRun,
+  profile,games:count,ticks,replayedTicks:ticks,longestGameTicks:longest,longestLiveBallTicks:maxRun,
   maxInputChanges,events,targets,layers,replayMs,retainedHeapSamples,stressElapsedMS,simulationBenchmark:{ticksPerTrial:120000,elapsedMS:times}},null,2));

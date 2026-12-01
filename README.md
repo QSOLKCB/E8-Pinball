@@ -29,6 +29,12 @@ For local development, run `uv run --no-project python -m http.server 3000 --bin
 
 Touch controls sit below the table on small screens. Standard gamepads use the shoulder buttons for flippers and A for the plunger. See [controls](docs/CONTROLS.md).
 
+## Arcade polish · v0.3.1 candidate
+
+The desktop cabinet fits the available viewport height; use the full-screen control for an unobstructed table. The default Arcade flipper profile accelerates and returns more quickly. Precision retains the original mechanics and its own rankings; choose the profile before starting. Revision 4 Arcade receipts and revision 3 Precision receipts are verified independently.
+
+**Vector Rush · 1988** is an original four-channel arrangement using the pinned VANILLAJS chip-audio engine. The independent Effects style control mixes short synthesized accents into all 31 one-shot mechanical samples or restores the original Steel presentation. Continuous rolling retains the physical sound. Existing saved soundtrack choices are respected; new installations select Vector Rush.
+
 ## Copper, Paula & Steel · v0.3.0
 
 Choose a **Soundtrack** beside the cabinet volume. Try *Eightfold: Copper Edition*, or switch to **Adaptive** and shoot the Weyl Ascent. The channel monitor shows the four music lanes and a separate contact relay. Turn off **Reactive lamps** for a stationary display. The cabinet remembers the soundtrack, two mute switches, volume and lamp preference locally.

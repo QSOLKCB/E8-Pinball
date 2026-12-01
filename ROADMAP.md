@@ -5,6 +5,7 @@
 | v0.1.0 | E8-PIN-001 · The Geometry Machine | First restored cabinet, one playable table, verifiable offline build |
 | v0.2.0 | E8-PHYS-001 · Mechanical Precision | Physics laboratory, controlled time-step experiments, elevated ramps and wireforms |
 | v0.3.0 | E8-AUDIO-001 · Copper, Paula & Steel | Original tracker catalogue, electromechanical sound, Copper display and Sound Foundry |
+| v0.3.1 | E8-ARCADE-POLISH-001 · Vector Rush | Viewport-sized cabinet, revision-4 quick flippers, original late-1980s chip music and hybrid effects |
 | v0.4.0 | E8-RULES-001 · Beyond the High Score | Deeper shot chains, wizard modes and local multiplayer |
 | v0.5.0 | E8-MULTI-001 · Multiball Madness | Physical locks, multiball collisions and releases |
 | v0.6.0 | E8-CABINET-001 · The Virtual Arcade Cabinet | Cabinet options, 2.5D rendering and hardware characterisation |
