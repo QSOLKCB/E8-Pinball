@@ -4,14 +4,15 @@ const PROFILE_KEY = 'qsol.e8-pinball.flippers.v1';
 function scoreKey(profile) {
   if(profile==='precision') return KEY;
   if(profile==='arcade') return KEY+'.arcade';
-  throw RangeError('Unknown flipper profile');
+  if(['beyond-arcade','beyond-precision','duel-arcade','duel-precision'].includes(profile))return KEY+'.'+profile;
+  throw RangeError('Unknown ranking category');
 }
 export function loadFlipperProfile(storage) {
   try {return (storage ?? window.localStorage).getItem(PROFILE_KEY)==='precision'?'precision':'arcade';}
   catch {return 'arcade';}
 }
 export function saveFlipperProfile(profile,storage) {
-  scoreKey(profile);
+  if(!['arcade','precision'].includes(profile))throw RangeError('Unknown flipper profile');
   try {(storage ?? window.localStorage).setItem(PROFILE_KEY,profile);} catch { /* Session only. */ }
 }
 const valid = n => Number.isSafeInteger(n) && n >= 0;
