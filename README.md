@@ -6,7 +6,7 @@ A lost 1996 arcade cabinet, imagined by QSOL-IMC. **The Geometry Machine** is th
 
 ![The ball crossing the chrome Gosset Return after a timed right-flipper shot](docs/evidence/phys002/gosset-return.png)
 
-**[Play E8 Pinball on GitHub Pages](https://qsolkcb.github.io/E8-Pinball/)** · [v0.3.0 release notes](https://github.com/QSOLKCB/E8-Pinball/releases/tag/v0.3.0)
+**[Play E8 Pinball on GitHub Pages](https://qsolkcb.github.io/E8-Pinball/)** · [v0.3.1 release notes](https://github.com/QSOLKCB/E8-Pinball/releases/tag/v0.3.1)
 
 ## Play
 
@@ -29,7 +29,15 @@ For local development, run `uv run --no-project python -m http.server 3000 --bin
 
 Touch controls sit below the table on small screens. Standard gamepads use the shoulder buttons for flippers and A for the plunger. See [controls](docs/CONTROLS.md).
 
-## Arcade polish · v0.3.1 candidate
+## Beyond the High Score · v0.4.0 candidate
+
+Choose **Game rules** in the scoreboard: Beyond · Solo (default), Beyond · 2 players, or Vector Rush · Classic. In Beyond, link distinct numbered targets, upper-orbit completions and Gosset Returns inside a six-second rolling window for escalating chain rewards. Complete four timed challenges to reach the two wizard modes and repeat the campaign for a new cycle.
+
+Two players take alternating turns, three balls each. A saved ball stays with its owner. The next player explicitly presses Start or Enter after each real drain; their score, dimension bank and campaign progress are independent. Both players use the selected flipper profile. Classic, Beyond solo and duel rankings are separate for each mechanical profile. All prior replay formats remain verifiable.
+
+Eleven original stereo chip reward phrases use the existing VANILLAJS mixer. The campaign display shows the challenge, timer, remaining shots, chain and wizard cycles. See [rules and qualification](docs/BEYOND_HIGH_SCORE.md).
+
+## Arcade polish · v0.3.1
 
 The desktop cabinet fits the available viewport height; use the full-screen control for an unobstructed table. The default Arcade flipper profile accelerates and returns more quickly. Precision retains the original mechanics and its own rankings; choose the profile before starting. Revision 4 Arcade receipts and revision 3 Precision receipts are verified independently.
 

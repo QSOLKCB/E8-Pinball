@@ -101,7 +101,7 @@ function sync() {
     text('challenge-name',challenge.name);
     text('challenge-progress',challenge.active?challenge.progress+'/'+challenge.goal+' · '+Math.ceil(challenge.remaining/HZ)+'s':'Ready');
     text('challenge-goal',challenge.objective);
-    text('chain-info','Chain '+challenge.chain+' · Best '+challenge.bestChain+' · Cycles '+challenge.cycles);
+    text('chain-info','Chain '+challenge.chain+(challenge.chain?' · '+Math.ceil(challenge.chainRemaining/HZ)+'s':'')+' · Best '+challenge.bestChain+' · Cycles '+challenge.cycles);
   }
   text('best', format(scores[0] || 0));
   text('ball', s.ballNumber);
@@ -171,7 +171,7 @@ function togglePause() {
 }
 const input = createInput({
   window, document, onActivate(action) {
-    if (dialog.open || mode==='handoff') return;
+    if (dialog.open || mode==='handoff' || mode==='ended') return;
     if (action && mode === 'attract') start();
     if (audio.needsActivation()) audio.activate();
   }, onStart:start, onPause:togglePause, onBlur:pause
@@ -353,6 +353,8 @@ function tick() {
   let mask;
   if(neutralNext){input.release();input.sample();mask=0;neutralNext=false;}
   else mask=input.sample() | (cancelNext ? INPUT.CANCEL : 0);
+  // Polling a controller can synchronously pause the cabinet.
+  if(mode!=='active')return;
   cancelNext = false;
   const result=recorder.step(mask),s=result?.state??recorder.state;
   const ended=result?.ended??s.phase==='over',switched=result?.switched??false;
@@ -433,3 +435,12 @@ requestAnimationFrame(frame);
 
 // Read-only service readings used by the browser qualification and operator tools.
 export function cabinetAudioStatus() { return audio.transport(); }
+
+export function cabinetMatchStatus(){
+  const match=recorder.match;
+  return {mode,rules:rulesMode,profile:activeProfile,tick:match?.tick??recorder.state.tick,
+    active:match?.active??0,players:(match?.players??[recorder.state]).map(s=>({
+      tick:s.tick,phase:s.phase,ball:s.ballNumber,score:s.score,chargeTicks:s.chargeTicks,
+      campaign:campaignStatus(s)
+    }))};
+}

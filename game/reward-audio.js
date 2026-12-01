@@ -22,11 +22,11 @@ export function rewardScore(id) {
   if(!Object.hasOwn(phrases,id))throw RangeError('Unknown reward phrase');
   const p=phrases[id],step=Math.round(CHIP_AUDIO_RATE*p.ms/1000);
   const frames=p.lead.length*step,events=[];
-  const waves=[makeChipWave({wave:'triangle',frames:32}),makeChipWave({wave:'square',frames:32,duty:96})];
+  const waves=[makeChipWave({wave:'triangle',frames:16}),makeChipWave({wave:'square',frames:16,duty:96})];
   for(const [channel,notes] of [p.bass,p.lead].entries()){
     notes.forEach((note,index)=>{
       if(note===null)return;
-      const period=Math.max(124,Math.round(PAULA_CLOCK.pal/(32*440*2**((note-69)/12))));
+      const period=Math.max(124,Math.round(PAULA_CLOCK.pal/(16*440*2**((note-69)/12))));
       events.push({id:events.length+1,channel,start:index*step,duration:step,gate:Math.floor(step*.65),
         period,volume:channel===0?36:42,attack:0,decay:1,sustain:9,release:0,sample:waves[channel],loop:true});
     });

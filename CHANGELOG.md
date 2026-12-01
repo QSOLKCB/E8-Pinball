@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.4.0 candidate · Beyond the High Score
+
+- Adds escalating distinct-shot chains, Dimension Relay, Vector Circuit, Root Storm and Gosset Finale, with deterministic deadlines and wizard cycles.
+- Adds local two-player alternating turns, independent three-ball games, winner/tie summary and separated rankings.
+- Adds schema-3 match receipts, binding rules and mechanical identities, and eleven original stereo chip reward phrases.
+- Preserves Classic mode and all historical receipt verifiers. Includes new campaign, match, audio and browser contracts.
+
+## v0.3.1 · Vector Rush
+
+- Adds viewport-sized playfield, full-screen action, faster Arcade flippers and independent Precision replay/ranking compatibility.
+- Adds the Vector Rush soundtrack and 31 hybrid chip/steel effects, with original Steel playback selectable.
+
 ## v0.3.0 · Copper, Paula & Steel
 
 - Play six original four-channel arrangements, an adaptive selection or classic Eightfold. Separate music and mechanical switches share a master volume.

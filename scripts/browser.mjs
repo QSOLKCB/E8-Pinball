@@ -168,6 +168,68 @@ async function exerciseLab(offline) {
   return {choices,ticks:paused,guideEvents:guide.events};
 }
 
+// Exercise real cabinet controls and a completed schema-3 match in both
+// hosted and disconnected builds, not just the pure match engine.
+async function exerciseDuel(offline){
+  const module=offline?'e8/game/cabinet.js':'./game/cabinet.js';
+  await evaluate(`import(${JSON.stringify(module)}).then(m=>{window.readMatch=m.cabinetMatchStatus})`);
+  const original=await evaluate(`(()=>({profile:document.getElementById('flipper-profile').value,
+    sound:document.getElementById('sound').getAttribute('aria-pressed')==='true',
+    music:document.getElementById('music').getAttribute('aria-pressed')==='true',
+    best:document.getElementById('best').textContent}))()`);
+  await evaluate(`(()=>{for(const [id,value] of [['game-rules','duel'],['flipper-profile','arcade']]){
+    const n=document.getElementById(id);n.value=value;n.dispatchEvent(new Event('change'));}
+    for(const id of ['sound','music']){const n=document.getElementById(id);if(n.getAttribute('aria-pressed')==='true')n.click();}
+    document.getElementById('start').click();drive(1);})()`);
+  const live=await evaluate(`(()=>{
+    const turns=[0],drainChecks=[];
+    let frames=0;
+    while(document.body.dataset.mode!=='ended'&&frames<24000){
+      let m=readMatch();
+      if(m.mode==='handoff'){
+        const snapshot=JSON.stringify(m);
+        tapKey('Space',true);drive(5);
+        if(JSON.stringify(readMatch())!==snapshot)throw Error('Handoff advanced the simulation');
+        const rules=document.getElementById('game-rules');rules.value='classic';rules.dispatchEvent(new Event('change'));
+        if(rules.value!=='duel')throw Error('Changed rules during a match');
+        document.getElementById('start').click();drive(3);tapKey('Space',false);drive(2);
+        m=readMatch();
+        const p=m.players[m.active];
+        if(p.phase!=='shooter'||p.chargeTicks!==0)throw Error('Outgoing held control leaked into next turn');
+        turns.push(m.active);drainChecks.push(m.tick);frames+=10;
+      } else if(m.mode==='active'){
+        if(m.players[m.active].phase==='shooter'){
+          tapKey('Space',true);drive(13);tapKey('Space',false);drive(1);frames+=14;
+        } else {drive(5);frames+=5;}
+      } else throw Error('Unexpected mode '+m.mode);
+    }
+    if(document.body.dataset.mode!=='ended')throw Error('Duel did not finish');
+    document.querySelector('#dialog-body button').click();
+    return {turns,drainChecks,state:readMatch(),summary:document.querySelector('#dialog-body h3').textContent};
+  })()`);
+  assert.deepEqual(live.turns,[0,1,0,1,0,1]);
+  assert.equal(live.state.players.length,2);
+  assert(live.state.players.every(p=>p.phase==='over'&&p.ball===3));
+  const receipt=await downloadJson('e8-geometry-replay.json');
+  assert.equal(receipt.gameVersion,'0.4.0');assert.equal(receipt.schemaVersion,3);
+  assert.equal(receipt.tableRevision,6);assert.equal(receipt.profile,'arcade');assert.equal(receipt.playerCount,2);
+  assert.deepEqual(receipt.finalScores,live.state.players.map(p=>p.score));
+  const verifier=offline?'e8/game/verify-recording.js':'./game/verify-recording.js';
+  const verified=await evaluate(`import(${JSON.stringify(verifier)}).then(m=>m.verifyRecording(${JSON.stringify(receipt)}))`);
+  assert.equal(verified.phase,'over');assert.deepEqual(verified.scores,receipt.finalScores);
+  assert.equal(verified.digest,receipt.finalDigest);
+  await evaluate(`(()=>{document.getElementById('dialog-close').click();
+    for(const [id,value] of [['game-rules','classic'],['flipper-profile',${JSON.stringify(original.profile)}]]){
+      const n=document.getElementById(id);n.value=value;n.dispatchEvent(new Event('change'));
+    }
+    for(const [id,wanted] of [['sound',${original.sound}],['music',${original.music}]]){
+      const n=document.getElementById(id);if((n.getAttribute('aria-pressed')==='true')!==wanted)n.click();
+    }
+  })()`);
+  assert.equal(await evaluate("document.getElementById('best').textContent"),original.best,'Classic ranking isolation');
+  return {turns:live.turns,scores:verified.scores,digest:verified.digest,ticks:verified.ticks};
+}
+
 async function run(url,offline) {
   const {targetId}=await rpc('Target.createTarget',{url:'about:blank'});
   session=(await rpc('Target.attachToTarget',{targetId,flatten:true})).sessionId;
@@ -180,6 +242,7 @@ async function run(url,offline) {
   await call('Page.navigate',{url});await ready();
   const err=()=>assert.deepEqual(errors,[]);
   assert.equal(await evaluate('audioProof().count'),0);
+  assert.equal(await evaluate("document.getElementById('game-rules').value"),'beyond');
   assert.equal(await evaluate("document.getElementById('flipper-profile').value"),'arcade');
   assert.equal(await evaluate("document.getElementById('soundtrack').value"),'arcade');
   assert.equal(await evaluate("document.getElementById('effects-style').value"),'arcade');
@@ -195,7 +258,7 @@ async function run(url,offline) {
   }
   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
   // Keep the historical Precision route audition and archived control sequence.
-  await evaluate("(()=>{for(const [id,value] of [['flipper-profile','precision'],['soundtrack','copper'],['effects-style','steel']]){const n=document.getElementById(id);n.value=value;n.dispatchEvent(new Event('change'));}})()");
+  await evaluate("(()=>{for(const [id,value] of [['game-rules','classic'],['flipper-profile','precision'],['soundtrack','copper'],['effects-style','steel']]){const n=document.getElementById(id);n.value=value;n.dispatchEvent(new Event('change'));}})()");
   await evaluate('drive(2)');
   if(process.env.SCREENSHOT && !offline) {
     const png=await call('Page.captureScreenshot',{format:'png'});
@@ -313,6 +376,8 @@ async function run(url,offline) {
   for(const id of ['ramp-entry','wire-entry','wire-exit']) assert(routeAudio.cueCounts[id]>0,'Missing route cue '+id+' '+JSON.stringify(routeAudio));
   await call('Page.reload');await ready();
   const foundry=await exerciseFoundry({evaluate,call,downloadJson,temp,screenshot:!offline && process.env.FOUNDRY_SCREENSHOT});
+  const duel=await exerciseDuel(offline);
+  await call('Page.reload');await ready();
   if(!offline) {
     await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
     await call('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
@@ -343,7 +408,7 @@ async function run(url,offline) {
   }
   err();
   await rpc('Target.closeTarget',{targetId});
-  return {...result,lab,foundry,routeAudio,routeScore,legacyResult,resourceCount:reads.length,sampleRate:liveAudio.sampleRate,liveRms:liveAudio.rms,mutedRms:0};
+  return {...result,lab,foundry,duel,routeAudio,routeScore,legacyResult,resourceCount:reads.length,sampleRate:liveAudio.sampleRate,liveRms:liveAudio.rms,mutedRms:0};
 }
 
 // Measure diagnostic draw submission on one production-state trace. Exclude prediction,
@@ -511,6 +576,7 @@ try {
     const file=await run(pathToFileURL(standalone).href,true);
     console.log('Offline file',file);
     assert.equal(web.digest,file.digest);
+    assert.deepEqual(web.duel,file.duel,'Hosted/offline duel identity');
     const render=await benchmark();
     console.log('Rendering',render);
     const overlay=await overlayBenchmark();

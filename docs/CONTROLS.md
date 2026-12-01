@@ -24,3 +24,7 @@ For the elevated shot, watch the brass arrows above the right sling. Let the bal
 Choose **Eightfold · Classic**, a named arrangement or **Adaptive** under **Soundtrack**. Turn **Music** off for a mechanical-only game. Turn both **Effects** and **Music** off for silence. Master volume controls the cabinet mix. The isolated Sound Foundry audition uses its own level. **Reactive lamps** enables the four music lanes and contact relay. A system reduced-motion preference keeps the meter idle. The silent attract game remains available with any soundtrack selection.
 
 **Sound Foundry** pauses an active game. Select a workbench, use **Audition** or **Stop**, and export a draft before reloading the page. Close the dialog, then resume explicitly. [Foundry controls](SOUND_FOUNDRY.md) · [Listening and playtesting](AUDIO_PLAYTEST.md)
+
+## Beyond the High Score
+
+Choose Game rules and the flipper profile before starting. Beyond Solo is the default; Classic retains the released Vector Rush rules. Two-player Beyond uses shared controls, three balls each and automatic turn ownership. A real drain ends the turn, while a save serves another ball to the same player. During the handoff, no simulation ticks elapse. Release the previous player's controls and press Start or Enter; the first tick is deliberately neutral. The rules and mechanical profile selectors cannot change during a game, pause or handoff. See [the campaign card](BEYOND_HIGH_SCORE.md).

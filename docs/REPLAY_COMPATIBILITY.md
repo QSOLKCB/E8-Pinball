@@ -17,3 +17,7 @@ New game recordings label the producer as 0.3.0. The same schema-2 verifier acce
 ## Arcade polish candidate
 
 Precision recordings retain producer 0.3.0, revision 3 and `mechanical-precision-route-1` exactly. Arcade recordings use producer 0.3.1, revision 4 and `mechanical-precision-route-arcade-1`. Both use schema 2, 120 Hz, three substeps and the original rail solver. Only the bat rise/return speed and acceleration change. The verifier rejects cross-profile header combinations and dispatches the selected tuning before the first tick. Each profile has an independent local high-score key. Audio selection remains outside the replay. The Physics Laboratory and its existing research evidence still use Precision.
+
+## Beyond the High Score
+
+Classic mode still produces the exact schema-2 Precision/Arcade identities (0.3.0/revision 3 and 0.3.1/revision 4). Beyond solo and two-player matches produce schema 3, producer 0.4.0, table revision 5 (Precision) or 6 (Arcade), and rules identity `beyond-high-score-1` alongside the unchanged mechanical solver configuration. The receipt binds the player count, mechanical profile, seed, aggregate ticks, sorted input changes, ordered final scores and full match digest. The one-hour limit applies to aggregate simulation time. The verifier reconstructs deterministic handoffs and both players' state; wall-clock pauses, UI handoff delays and audio do not enter the digest. The reported score is the highest player score, with the ordered player scores separately reported. No verified receipt writes to a leaderboard.

@@ -70,9 +70,12 @@ export function advanceCampaign(s) {
 export function campaignStatus(s) {
   const c=s.campaign;if(!c)return null;
   const goal=stages[c.stage],active=c.deadline!==-1;
-  const shotGoal=c.stage===0?'3 distinct dimensions':c.stage===2?'4 distinct dimensions':'Upper orbit + Gosset Return';
+  const shotGoal=c.stage===0||c.stage===2?
+    'New dimensions: '+Array.from({length:8},(_,i)=>i+1).filter(i=>!(c.progress&(1<<(i-1)))).join(' '):
+    (c.progress&1?'Orbit done':'Orbit needed')+' · '+(c.progress&2?'Return done':'Return needed');
   return {name:goal.name,stage:c.stage,active,progress:bits(c.progress),goal:goal.goal,
     remaining:active?Math.max(0,c.deadline-s.tick):0,chain:c.chainCount,bestChain:c.bestChain,
+    chainRemaining:c.chainUntil===-1?0:Math.max(0,c.chainUntil-s.tick),
     completed:c.completed.slice(),cycles:c.cycles,bonus:c.bonus,
     objective:active?shotGoal:(c.stage===0||c.stage===2?'Hit a numbered dimension to start':'Complete the upper orbit or Gosset Return to start')};
 }
