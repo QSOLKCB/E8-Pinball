@@ -87,7 +87,10 @@
     <aside class="operator">
       <div class="status-strip"><span class="status-lamp"></span><span id="status">Attract mode</span></div>
       <section class="counter" aria-label="Scoreboard">
-        <span class="instrument-label">Player score</span><output id="score">0000000</output>
+        <span id="player-label" class="instrument-label">Player score</span><output id="score">0000000</output>
+        <div id="match-scores" class="match-scores" hidden><span>P1 <output id="score-p1">0</output></span><span>P2 <output id="score-p2">0</output></span></div>
+        <label class="track-select rules-select">Game rules<select id="game-rules"><option value="beyond">Beyond · Solo</option><option value="duel">Beyond · 2 players</option><option value="classic">Vector Rush · Classic</option></select></label>
+        <section id="campaign-hud" class="campaign-hud" aria-label="Campaign challenge"><strong id="challenge-name">Dimension Relay</strong><output id="challenge-progress">Ready</output><span id="challenge-goal">Hit a dimension to start</span><span id="chain-info">Chain 0</span></section>
         <div class="best-line"><span>High score</span><output id="best">0</output></div>
       </section>
       <div class="meters">
@@ -107,7 +110,7 @@
       <div class="sound-panel"><div class="sound-switches"><button type="button" id="sound" aria-pressed="false">Effects</button><button type="button" id="music" aria-pressed="false">Music</button></div><label class="volume-control">Volume<input id="volume" aria-label="Volume" type="range" min="0" max="1" step=".05" value=".5"></label><label class="track-select">Soundtrack<select id="soundtrack"></select></label><label class="track-select">Effects style<select id="effects-style"><option value="arcade">Arcade · chip + steel</option><option value="steel">Original steel</option></select></label><label class="track-select">Flippers<select id="flipper-profile"><option value="arcade">Arcade · quick response</option><option value="precision">Precision · original</option></select></label></div>
     </aside>
   </main>
-  <footer><span>QSOL–IMC</span><span class="footer-trace" aria-hidden="true"></span><span>THE LOST ARCADE COLLECTION <b> / </b> V0.3.1 CANDIDATE</span></footer>
+  <footer><span>QSOL–IMC</span><span class="footer-trace" aria-hidden="true"></span><span>THE LOST ARCADE COLLECTION <b> / </b> V0.4.0 CANDIDATE</span></footer>
   <dialog id="overlay" aria-labelledby="dialog-title"><div class="dialog-head"><h2 id="dialog-title">Cabinet</h2><button id="dialog-close" aria-label="Close dialog" type="button">×</button></div><div id="dialog-body"></div></dialog>
   <script type="module" src="./game/cabinet.js"></script>
 </body></html>

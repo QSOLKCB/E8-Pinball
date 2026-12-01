@@ -96,3 +96,21 @@ export function createScoreSession(storage,locks=globalThis.navigator?.locks) {
   }
   return {get,record};
 }
+
+// Game rules are independent of the mechanical profile and listening settings.
+const RULES_KEY='qsol.e8-pinball.rules.v1';
+export const GAME_MODES=Object.freeze(['beyond','duel','classic']);
+export function loadRulesMode(storage){
+  try{
+    const value=(storage??window.localStorage).getItem(RULES_KEY);
+    return GAME_MODES.includes(value)?value:'beyond';
+  }catch{return 'beyond';}
+}
+export function saveRulesMode(mode,storage){
+  if(!GAME_MODES.includes(mode))throw RangeError('Unknown game mode');
+  try{(storage??window.localStorage).setItem(RULES_KEY,mode);}catch{ /* Session only. */ }
+}
+export function rankingCategory(mode,profile){
+  if(!GAME_MODES.includes(mode)||!['arcade','precision'].includes(profile))throw RangeError('Unknown ranking category');
+  return mode==='classic'?profile:mode+'-'+profile;
+}

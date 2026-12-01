@@ -55,7 +55,7 @@ export function createMatchRecorder(seed=1,profile='arcade',playerCount=1){
   return {
     match,get state(){return match.players[match.active];},
     step(mask=0){
-      if(match.phase==='over')return {state:this.state,switched:false,ended:true};
+      if(match.phase==='over')return {state:match.players[match.active],switched:false,ended:true};
       const tick=match.tick,result=stepMatch(match,mask);
       if(mask!==lastMask&&tick<MAX_MATCH_TICKS)inputs.push([tick,mask]);
       lastMask=mask;
