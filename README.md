@@ -33,7 +33,7 @@ Touch controls sit below the table on small screens. Standard gamepads use the s
 
 The desktop cabinet fits the available viewport height; use the full-screen control for an unobstructed table. The default Arcade flipper profile accelerates and returns more quickly. Precision retains the original mechanics and its own rankings; choose the profile before starting. Revision 4 Arcade receipts and revision 3 Precision receipts are verified independently.
 
-**Vector Rush · 1988** is an original four-channel arrangement using the pinned VANILLAJS chip-audio engine. The independent Effects style control mixes short synthesized accents into the existing mechanical samples or restores the original Steel presentation. Existing saved soundtrack choices are respected; new installations select Vector Rush.
+**Vector Rush · 1988** is an original four-channel arrangement using the pinned VANILLAJS chip-audio engine. The independent Effects style control mixes short synthesized accents into all 31 one-shot mechanical samples or restores the original Steel presentation. Continuous rolling retains the physical sound. Existing saved soundtrack choices are respected; new installations select Vector Rush.
 
 ## Copper, Paula & Steel · v0.3.0
 

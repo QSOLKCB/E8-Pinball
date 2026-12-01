@@ -184,8 +184,15 @@ async function run(url,offline) {
   assert.equal(await evaluate("document.getElementById('soundtrack').value"),'arcade');
   assert.equal(await evaluate("document.getElementById('effects-style').value"),'arcade');
   await call('Emulation.setDeviceMetricsOverride',{width:1920,height:1080,deviceScaleFactor:1,mobile:false});
-  const large=await evaluate('(()=>{const r=playfield.getBoundingClientRect();return [r.width,r.height,r.bottom]})()');
-  assert(large[1]>900 && large[2]<=1080,'large desktop field '+large);
+  const readLayout=()=>evaluate(`(()=>{const r=playfield.getBoundingClientRect();return {width:r.width,height:r.height,left:r.left,right:r.right,top:r.top,bottom:r.bottom,scrollWidth:document.documentElement.scrollWidth,scrollHeight:document.documentElement.scrollHeight}})()`);
+  const large=await readLayout();
+  assert(large.height>900 && large.bottom<=1080 && large.scrollHeight<=1080 && large.scrollWidth<=1920,'large desktop field '+JSON.stringify(large));
+  for(const [width,height] of [[900,1300],[1024,650]]){
+    await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
+    const layout=await readLayout();
+    assert(layout.left>=0 && layout.top>=0 && layout.right<=width && layout.bottom<=height && layout.scrollWidth<=width && layout.scrollHeight<=height,'desktop layout '+JSON.stringify(layout));
+    assert(Math.abs(layout.width/layout.height-360/494)<.003,'distorted field '+JSON.stringify(layout));
+  }
   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
   // Keep the historical Precision route audition and archived control sequence.
   await evaluate("(()=>{for(const [id,value] of [['flipper-profile','precision'],['soundtrack','copper'],['effects-style','steel']]){const n=document.getElementById(id);n.value=value;n.dispatchEvent(new Event('change'));}})()");

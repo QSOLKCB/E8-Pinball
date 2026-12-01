@@ -7,7 +7,9 @@ const scenarios=[
   {id:'mechanics',music:false},
   {id:'classic',track:'classic'},
   {id:'expanded',track:'steel'},
-  {id:'arcade',track:'arcade',effectsStyle:'arcade'},
+  {id:'arcade-silence',profile:'arcade',music:false,effects:false},
+  {id:'arcade',profile:'arcade',track:'arcade',effectsStyle:'arcade'},
+  {id:'arcade-pause-foundry',profile:'arcade',track:'arcade',effectsStyle:'arcade',foundry:true,repeat:12},
   {id:'adaptive',track:'adaptive'},
   {id:'copper',copper:true},
   {id:'device-failure',fail:true},
@@ -17,6 +19,7 @@ const scenarios=[
 function configure(settings,fail){
   localStorage.clear();
   localStorage.setItem('qsol.e8-pinball.listening.v1',JSON.stringify(settings));
+  localStorage.setItem('qsol.e8-pinball.flippers.v1',settings.profile);
   window.matrixDeviceFailures=0;window.matrixStarts=0;window.matrixLampDraws=0;
   if(fail)window.AudioContext=class {
     constructor(){window.matrixDeviceFailures++;throw Error('Qualification device unavailable');}
@@ -30,11 +33,13 @@ function configure(settings,fail){
   };
 }
 async function acceptedGame(receipt,settings,repeated) {
-  const {createRecorder}=await import('./game/core/replay.js');
+  const {createRecorder,validateReplay}=await import('./game/core/replay.js');
   const {createAudio}=await import('./game/audio.js');
   const {createCopperPanel}=await import('./game/copper-panel.js');
   const {verifyRecording}=await import('./game/verify-recording.js');
-  const current=createRecorder(receipt.seed),audio=createAudio();
+  const validated=validateReplay(receipt);
+  const profile=validated.gameVersion==='0.3.1'?'arcade':'precision';
+  const current=createRecorder(receipt.seed,profile),audio=createAudio();
   audio.setMusic(settings.music);audio.setEffects(settings.effects);audio.setSoundtrack(settings.track);audio.setEffectsStyle(settings.effectsStyle);
   let inputIndex=0,mask=0;
   const cnv=document.createElement('canvas');cnv.width=120;cnv.height=25;
@@ -55,14 +60,21 @@ async function acceptedGame(receipt,settings,repeated) {
     return {receipt:recorded,verified:verifyRecording(recorded),legacy:verifyRecording(receipt)};
   } finally {audio.dispose();}
 }
-function playCabinet(repeat) {
+function playCabinet(repeat,profile) {
   const get=id=>document.getElementById(id);
-  const balls=new Set();let frames=0,transitions=0;
+  const balls=new Set();let frames=0,transitions=0,held=0,liveFrames=0;
+  function flip(mask) {
+    for(const [bit,code] of [[1,'ShiftLeft'],[2,'ShiftRight']]) {
+      if((mask&bit)!==(held&bit))tapKey(code,Boolean(mask&bit));
+    }
+    held=mask;
+  }
   const initialLamps=window.matrixLampDraws;
   drive(1);
   while(document.body.dataset.mode==='active' && frames<18000) {
     balls.add(get('ball').textContent);
     if(document.body.dataset.phase==='shooter'){
+      flip(0);liveFrames=0;
       tapKey('Space',true);drive(10);tapKey('Space',false);drive(1);frames+=11;
     } else if(!transitions){
       // Every receipt includes the cabinet's intentional cancellation bit at
@@ -73,8 +85,12 @@ function playCabinet(repeat) {
         transitions++;
       }
       drive(1);
-    } else {drive(5);frames+=5;}
+    } else {
+      if(profile==='arcade')flip(liveFrames<600?Math.floor(liveFrames/15)%4:0);
+      drive(5);frames+=5;liveFrames+=5;
+    }
   }
+  flip(0);
   if(document.body.dataset.mode!=='ended')throw Error('Cabinet did not finish all three balls');
   document.querySelector('#dialog-body button').click();
   return {balls:[...balls],transitions,deviceFailures:window.matrixDeviceFailures,starts:window.matrixStarts,
@@ -85,7 +101,7 @@ function playCabinet(repeat) {
 export async function replayMatrix({open,close,evaluate,call,downloadJson}){
   const accepted=JSON.parse(await readFile(new URL('../tests/fixtures/geometry-v020.json',import.meta.url),'utf8'));
   const cases=[];
-  let reference;
+  const references=Object.create(null);
   async function trustedClick(id) {
     const button=await evaluate('(()=>{const n=document.getElementById('+JSON.stringify(id)+');n.scrollIntoView({block:"center"});'+
       'const r=n.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()');
@@ -93,12 +109,12 @@ export async function replayMatrix({open,close,evaluate,call,downloadJson}){
     await call('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',clickCount:1,...button});
   }
   for(const scenario of scenarios){
-    const settings={music:scenario.music??true,effects:scenario.effects??true,track:scenario.track??'copper',copper:scenario.copper??false,volume:.5,effectsStyle:scenario.effectsStyle??'steel'};
+    const settings={music:scenario.music??true,effects:scenario.effects??true,track:scenario.track??'copper',copper:scenario.copper??false,volume:.5,effectsStyle:scenario.effectsStyle??'steel',profile:scenario.profile??'precision'};
     const target=await open('('+configure.toString()+')('+JSON.stringify(settings)+','+Boolean(scenario.fail)+')',Boolean(scenario.reduced));
     try{
       const controls=await evaluate(`(()=>{const byId=id=>document.getElementById(id);return {
         effects:byId('sound').getAttribute('aria-pressed')==='true',music:byId('music').getAttribute('aria-pressed')==='true',
-        copper:byId('copper-enabled').checked,track:byId('soundtrack').value,volume:Number(byId('volume').value),effectsStyle:byId('effects-style').value};})()`);
+        copper:byId('copper-enabled').checked,track:byId('soundtrack').value,volume:Number(byId('volume').value),effectsStyle:byId('effects-style').value,profile:byId('flipper-profile').value};})()`);
       assert.deepEqual(controls,settings,scenario.id);
       let foundry;
       if(scenario.foundry){
@@ -117,23 +133,31 @@ export async function replayMatrix({open,close,evaluate,call,downloadJson}){
           assert.equal(await evaluate('contexts.at(-1)?.state'),'running',scenario.id);
         }
       }
-      const live=await evaluate('('+playCabinet.toString()+')('+(scenario.repeat??1)+')');
+      const live=await evaluate('('+playCabinet.toString()+')('+(scenario.repeat??1)+','+JSON.stringify(settings.profile)+')');
       const receipt=await downloadJson('e8-geometry-replay.json');
       assert.deepEqual(live.balls,['1','2','3']);assert.equal(live.summary,'Game over');
       assert.equal(receipt.finalScore,live.score);
-      if(!reference)reference=receipt;
-      assert.deepEqual(receipt,reference,scenario.id+' live input and full receipt');
+      const arcade=settings.profile==='arcade';
+      assert.equal(receipt.tableRevision,arcade?4:3,scenario.id+' table revision');
+      assert.equal(receipt.gameVersion,arcade?'0.3.1':'0.3.0',scenario.id+' producer');
+      if(arcade)assert(receipt.inputs.some(([,mask])=>mask&3),'Arcade matrix must exercise flipper input');
+      const reference=references[settings.profile]??=receipt;
+      assert.deepEqual(receipt,reference,scenario.id+' same-profile live input and full receipt');
       const verified=await evaluate("(async()=>{const {verifyRecording}=await import('./game/verify-recording.js');return verifyRecording("+JSON.stringify(receipt)+");})()");
       assert.equal(verified.phase,'over');assert.equal(verified.digest,reference.finalDigest);
       assert.equal(live.reduced,Boolean(scenario.reduced));assert.equal(live.lampDraws>0,settings.copper && !live.reduced);
       assert.equal(live.starts>0,!scenario.fail && (settings.music || settings.effects));
       assert.equal(live.deviceFailures>0,Boolean(scenario.fail));
-      const fixture=await evaluate('('+acceptedGame.toString()+')('+JSON.stringify(accepted)+','+JSON.stringify(settings)+','+Boolean(scenario.repeat)+')');
-      assert.deepEqual(fixture.receipt,{...accepted,gameVersion:'0.3.0'},scenario.id+' accepted inputs');
+      // Historical Precision fixture remains a separate compatibility check.
+      // The Arcade run is independently reconstructed with its downloaded
+      // revision-4 input stream, not with a revision-3 historical fixture.
+      const replayInput=arcade?receipt:accepted;
+      const fixture=await evaluate('('+acceptedGame.toString()+')('+JSON.stringify(replayInput)+','+JSON.stringify(settings)+','+Boolean(scenario.repeat)+')');
+      assert.deepEqual(fixture.receipt,arcade?receipt:{...accepted,gameVersion:'0.3.0'},scenario.id+' reconstructed inputs');
       assert.equal(fixture.verified.phase,'over');assert.equal(fixture.legacy.phase,'over');
       cases.push({id:scenario.id,settings,...live,foundryContextAfterClose:foundry,liveDigest:verified.digest,
         acceptedDigest:fixture.verified.digest,acceptedInputChanges:fixture.receipt.inputs.length});
     } finally {await close(target);}
   }
-  return {accepted,liveReference:reference,cases};
+  return {accepted,liveReference:references.precision,arcadeReference:references.arcade,cases};
 }

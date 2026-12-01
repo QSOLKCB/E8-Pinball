@@ -6,6 +6,8 @@ import {createGame,stepGame} from '../game/core/game.js';
 import {routeModel,routeExperimentStart,sampleRoute,stepRoute} from '../game/core/route.js';
 import {stateDigest} from '../game/core/replay.js';
 
+const profile=process.env.E8_FLIPPER_PROFILE??'precision';
+assert(['precision','arcade'].includes(profile));
 const model=routeModel(),count=Number(process.argv[2]??1000);
 assert(Number.isInteger(count)&&count>=1);
 const coverage={}, totals={ticks:0,lateralWalls:0,rollback:0,completed:0};
@@ -24,7 +26,7 @@ function workload(seed,record) {
     while(exit+rollback===0){
       assert(s.tick<1600,'timeout before reaching either return plane');
       const x=s.ball.x,y=s.ball.y;
-      stepGame(s);
+      stepGame(s,0,profile);
       for(const e of s.events){
         eventLog.push([s.tick,e.type]);
         if(record)coverage[e.type]=(coverage[e.type]||0)+1;
@@ -50,9 +52,9 @@ function workload(seed,record) {
     if(record){totals.ticks+=s.tick;totals.rollback+=rollback;totals.completed+=exit;longest=Math.max(longest,s.tick);}
     return stateDigest(s);
   }catch(err){
-    const file=process.env.E8_ROUTE_FAILURE??'/tmp/e8-route-first-failure.json';
+    const file=process.env.E8_ROUTE_FAILURE??('/tmp/e8-'+profile+'-route-first-failure.json');
     // The first failing input remains available after subsequent qualification runs.
-    try { writeFileSync(file,JSON.stringify({workload:'route-v1',seed,initial,inputs:[],tick:s.tick,
+    try { writeFileSync(file,JSON.stringify({workload:'route-v1',profile,seed,initial,inputs:[],tick:s.tick,
       eventLog,expected:err.message,state:s},null,2),{flag:'wx'}); } catch(e) {if(e.code!=='EEXIST')throw e;}
     throw Error('seed '+seed+' tick '+s.tick+' '+err.message+'; receipt '+file);
   }
@@ -63,8 +65,8 @@ const elapsed=performance.now()-start;
 totals.lateralWalls=coverage['guide-wall']??0;
 function guideTrial(){
   const s=routeExperimentStart(createGame(),8);
-  stepGame(s);
-  while(s.ball.layer==='field')stepGame(s);
+  stepGame(s,0,profile);
+  while(s.ball.layer==='field')stepGame(s,0,profile);
   const initial={...s.ball};
   const t0=performance.now();
   for(let i=0;i<120000;i++){
@@ -75,6 +77,6 @@ function guideTrial(){
 }
 guideTrial();
 const trials=Array.from({length:5},guideTrial);
-console.log(JSON.stringify({workload:'route-v1',seeds:count,repeated:count,elapsedMs:elapsed,totals,coverage,
+console.log(JSON.stringify({workload:'route-v1',profile,seeds:count,repeated:count,elapsedMs:elapsed,totals,coverage,
   highest,longest,maxDisplacement,maxEnergyRise,arcLength:model.length,crestDistance:model.crestS,
   guideBenchmark:{substepsPerTrial:120000,elapsedMs:trials}},null,2));

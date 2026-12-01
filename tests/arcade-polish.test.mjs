@@ -2,14 +2,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createGame,stepGame,INPUT,HZ} from '../game/core/game.js';
+import {physicsTick} from '../game/core/physics.js';
 import {createRecorder,playReplay} from '../game/core/replay.js';
 import {verifyRecording} from '../game/verify-recording.js';
 import {ARCADE_TRACK,ARCADE_CUES,renderArcadeCue} from '../game/arcade-audio.js';
 import {compileComposition,validateTrack,TRACKS} from '../game/tracker.js';
 import {createAudio} from '../game/audio.js';
-import {mechanicalSource,mechanicalPreset} from '../game/steel.js';
-import {loadScores,addScore,loadFlipperProfile,saveFlipperProfile} from '../game/persistence.js';
-import {loadListening,saveListening} from '../game/listening.js';
+import {MECHANISMS,mechanicalSource,mechanicalPreset} from '../game/steel.js';
+import {loadScores,addScore,loadFlipperProfile,saveFlipperProfile,createScoreSession} from '../game/persistence.js';
+import {loadListening,saveListening,saveListeningField} from '../game/listening.js';
 import {audioDevice} from './audio-device.mjs';
 import {readFileSync} from 'node:fs';
 
@@ -58,6 +59,7 @@ test('flipper profile and rankings are independently persisted',()=>{
 });
 test('new arcade track and chip accents are deterministic and bounded without modifying the archive',()=>{
   assert.equal(TRACKS.length,6);assert.equal(validateTrack(ARCADE_TRACK),ARCADE_TRACK);
+  assert.deepEqual([...ARCADE_CUES].sort(),MECHANISMS.filter(id=>id!=='rolling').sort());
   const composition=compileComposition(ARCADE_TRACK),pcm=composition.renderAll();
   assert(composition.frames<=32*48000);assert(pcm.some(x=>x>100));assert(pcm.some(x=>x< -100));
   assert.deepEqual(composition.renderRange(12345,180),pcm.slice(24690,25050));
@@ -88,4 +90,64 @@ test('independent arcade listening preferences and native voice ownership',async
   a.setEffects(false);assert.equal(a.transport().voices,0);assert.equal(a.transport().musicSources,1);
   a.setMusic(false);assert.equal(d.live.size,0);
   a.dispose();
+});
+
+test('profile shorthand, options and legacy tracing are unambiguous before contact or mutation',()=>{
+  const states=Array.from({length:3},()=>createGame());
+  const hits=[];
+  stepGame(states[0],INPUT.LEFT,'arcade');
+  stepGame(states[1],INPUT.LEFT,{profile:'arcade',trace:h=>hits.push(h)});
+  stepGame(states[2],INPUT.LEFT,undefined,'arcade');
+  assert.deepEqual(states[0],states[1]);assert.deepEqual(states[1],states[2]);
+  const a=createGame(),b=createGame();
+  physicsTick(a,true,false,'arcade');physicsTick(b,true,false,{profile:'arcade'});
+  assert.deepEqual(a,b);
+  for(const bad of [123,null,'bogus',{profile:'arcade',trace:'bad'},{profile:'arcade',extra:1}]){
+    const before=JSON.stringify(a);
+    assert.throws(()=>stepGame(a,INPUT.LEFT,bad));
+    assert.equal(JSON.stringify(a),before);
+    assert.throws(()=>physicsTick(a,true,false,bad));
+    assert.equal(JSON.stringify(a),before);
+  }
+  const contact=createGame();
+  contact.phase='playing';contact.inShooter=false;
+  Object.assign(contact.ball,{x:20,y:310,vx:-3,vy:0});
+  const copy=structuredClone(contact),legacy=[];
+  stepGame(contact,0,'arcade');stepGame(copy,0,{profile:'arcade',trace:h=>legacy.push(h)});
+  assert.deepEqual(contact,copy);assert(legacy.length>0);
+});
+test('session rankings survive profile switches, failed storage and independent equal-score games',()=>{
+  const map=new Map();let fail=true;
+  const storage={getItem:k=>map.get(k),setItem(k,v){if(fail)throw Error('quota');map.set(k,v);}};
+  const session=createScoreSession(storage,null);
+  assert.deepEqual(session.record('arcade',17),[17]);
+  assert.deepEqual(session.record('precision',25),[25]);
+  assert.deepEqual(session.get('arcade'),[17]);
+  fail=false;
+  assert.deepEqual(session.record('arcade',17),[17,17]);
+  assert.deepEqual(loadScores(storage,'arcade'),[17,17]);
+  assert.deepEqual(session.get('precision'),[25]);
+});
+test('same-origin score writes serialize and preserve tied scores with Web Locks',async()=>{
+  const map=new Map(),queues=new Map();
+  const storage={getItem:k=>map.get(k),setItem:(k,v)=>map.set(k,v)};
+  const locks={request(key,callback){
+    const done=(queues.get(key)??Promise.resolve()).then(callback);
+    queues.set(key,done);return done;
+  }};
+  const a=createScoreSession(storage,locks),b=createScoreSession(storage,locks);
+  a.record('arcade',80);b.record('arcade',80);a.record('precision',99);
+  await Promise.all(queues.values());
+  assert.deepEqual(loadScores(storage,'arcade'),[80,80]);
+  assert.deepEqual(loadScores(storage,'precision'),[99]);
+  assert.deepEqual(a.get('arcade'),[80,80]);assert.deepEqual(b.get('arcade'),[80,80]);
+});
+test('independent field writes from stale cabinet tabs preserve unrelated preferences',()=>{
+  const map=new Map(),store={getItem:k=>map.get(k),setItem:(k,v)=>map.set(k,v)},ids=['arcade','copper'];
+  const initial=loadListening(ids,store);
+  saveListening({...initial,volume:.3},store);
+  saveListeningField('music',false,ids,store);saveListeningField('track','copper',ids,store);
+  saveListeningField('effectsStyle','steel',ids,store);
+  saveListeningField('volume',-1,ids,store);
+  assert.deepEqual(loadListening(ids,store),{...initial,music:false,track:'copper',effectsStyle:'steel',volume:.3});
 });
