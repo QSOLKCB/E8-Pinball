@@ -60,7 +60,8 @@ function asset(key) {
     }
   } else if(key.startsWith('a/')) {
     const id=key.slice(2),steel=asset('s/'+id).data[0],chip=renderArcadeCue(id,steel.length);
-    data=[Float32Array.from(steel,(sample,i)=>sample*.58+chip[i]*.42)];
+    const blend=['rail','glance','guide-wall','brass-wall','spring','flipper-stop','flipper-release'].includes(id)?.18:.42;
+    data=[Float32Array.from(steel,(sample,i)=>sample*(1-blend)+chip[i]*blend)];
   } else if(key.startsWith('s/')) {
     const [,id,layer='field']=key.split('/');
     const preset=mechanicalPreset(id);
@@ -152,7 +153,7 @@ export function createAudio({AudioContext:Context=globalThis.AudioContext||globa
         for(const key of steelKeys) asset(key);
         if(effectsStyle==='arcade') for(const key of arcadeKeys) asset(key);
       }
-      if(music) {asset(firstKey(selected==='adaptive'?'copper':selected));asset('high/finale');asset('s/over');}
+      if(music) {asset(firstKey(selected==='adaptive'?'copper':selected));asset('high/finale');asset(effectsStyle==='arcade'?'a/over':'s/over');}
       if(!preparation) void warm().catch(()=>{});
       if(!context || context.state==='closed') {
         if(context) detach();
@@ -358,7 +359,7 @@ export function createAudio({AudioContext:Context=globalThis.AudioContext||globa
         if(music) {
           if(highScore) current=playPhrase('high',0,at,lastTick*FRAMES_PER_TICK,0,true);
           else {
-            current=source('s/over',.15);
+            current=source(effectsStyle==='arcade' && assets.has('a/over')?'a/over':'s/over',.15);
             if(current) {
               const v=current;v.id='over';v.at=at;v.node.onended=()=>drop(v);
               musicSources.add(v);maxMusicSources=Math.max(maxMusicSources,1);v.node.start(at);

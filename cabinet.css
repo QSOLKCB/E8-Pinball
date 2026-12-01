@@ -243,20 +243,26 @@ dialog:has(.sound-foundry){width:min(800px,96vw);max-height:94svh;padding:18px 2
 @keyframes score-register{from{color:#c18858}to{color:#f1ba76}}
 @media(prefers-reduced-motion:no-preference){.score-card.victory.illuminated strong{animation:score-register .8s ease-out}.counter{transition:border-color .3s}.award-lamps .counter{border-color:#c39860}}
 
-/* Arcade polish: use the full available height, without stretching table coordinates. */
+/* Arcade polish: size the center track against both dimensions of the room.
+   Header/footer use their actual grid heights; only the side panels may scroll. */
 #fullscreen{flex:none;padding-inline:10px;min-width:34px}
 @media(min-width:851px){
+  body{height:100svh;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
   .topbar{min-height:50px;padding:6px 2vw;gap:16px}
-  .arcade-room{--field-h:max(220px,calc(100svh - 78px));max-width:1800px;min-height:0;
+  footer{width:100%;padding:8px 2vw 9px}
+  .arcade-room{container-type:size;width:100%;max-width:1800px;min-height:0;margin:0 auto;
     padding:6px 2vw 10px;gap:clamp(10px,1.5vw,26px);align-items:start;
-    grid-template-columns:minmax(155px,230px) minmax(0,calc(var(--field-h)*360/494 + 18px)) minmax(180px,240px)}
-  .table-station{align-self:start}
-  .marquee,.operator{align-self:start;margin-top:12px}
+    grid-template-columns:clamp(155px,14vw,230px) minmax(0,1fr) clamp(180px,15vw,240px)}
+  .table-station{align-self:start;min-width:0;
+    width:min(100%,max(0px,calc((100cqh - 18px)*.729 + 18px)))}
+  .marquee,.operator{align-self:start;margin-top:12px;min-width:0;
+    max-height:max(0px,calc(100cqh - 12px));overflow:auto}
+  .marquee h1{font-size:clamp(26px,2.6vw,48px);overflow-wrap:anywhere}
   .tagline{margin:12px 0}.bank,.objective,.key-guide{padding:9px 0}
   .meters{padding:9px 0}.sound-panel{gap:6px}
 }
 @media(pointer:coarse) and (min-width:851px){
-  .arcade-room{--field-h:max(180px,calc(100svh - 122px))}
+  .table-station{width:min(100%,max(0px,calc((100cqh - 60px)*.729 + 18px)))}
 }
 @media(min-width:851px) and (max-height:760px){
   .art-frame,.tagline{display:none}

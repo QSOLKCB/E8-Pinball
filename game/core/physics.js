@@ -101,6 +101,27 @@ function hardware(s,trace) {
     } else s.sensorMask &= ~bit;
   }
 }
+// Preserve the historical positional trace API. A string is an explicit profile,
+// never a trace callback; the options form avoids optional-argument ambiguity.
+export function resolveStepOptions(traceOrOptions,profile) {
+  let trace=traceOrOptions;
+  if(typeof traceOrOptions==='string') {
+    if(profile!==undefined) throw TypeError('Duplicate flipper profile');
+    profile=traceOrOptions;trace=undefined;
+  } else if(traceOrOptions && typeof traceOrOptions==='object') {
+    if(profile!==undefined) throw TypeError('Duplicate flipper profile');
+    const descriptors=Object.getOwnPropertyDescriptors(traceOrOptions);
+    if(![Object.prototype,null].includes(Object.getPrototypeOf(traceOrOptions)) ||
+        Reflect.ownKeys(descriptors).some(k=>!['trace','profile'].includes(k)||!Object.hasOwn(descriptors[k],'value')))
+      throw TypeError('Invalid step options');
+    trace=descriptors.trace?.value;profile=descriptors.profile?.value;
+  }
+  if(trace!==undefined && typeof trace!=='function') throw TypeError('Trace must be a callback');
+  if(profile===undefined) profile='precision';
+  const tuning=flipperMechanics(profile);
+  return {trace,profile,tuning};
+}
+
 function moveFlipper(s,i,held,trace,tuning) {
   const f=s.flippers[i],span=f.active-f.rest;
   const goal=held ? 1 : 0;
@@ -149,8 +170,8 @@ function limitSpeed(b,trace) {
     if (trace) emitContact(trace,b,'speed-limit',-b.vx/MAX_SPEED,-b.vy/MAX_SPEED,vx,vy,energy);
   }
 }
-export function physicsTick(s,left,right,trace,profile='precision') {
-  const tuning=flipperMechanics(profile);
+export function physicsTick(s,left,right,traceOrOptions,profile) {
+  const {trace,tuning}=resolveStepOptions(traceOrOptions,profile);
   const b = s.ball;
   const onRail=(rail,impact,nx,ny)=>railImpact(s,rail,impact,nx,ny,trace);
   for (let i=0; i<SUBSTEPS; i++) {

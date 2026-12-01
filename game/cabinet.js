@@ -8,11 +8,11 @@ import {createLabPanel} from './lab.js';
 import {verifyRecording} from './verify-recording.js';
 import {createRenderer} from './render.js';
 import {createInput} from './input.js';
-import {loadListening, saveListening} from './listening.js';
+import {loadListening,saveListeningField} from './listening.js';
 import {TRACKS} from './tracker.js';
 import {ARCADE_TRACK} from './arcade-audio.js';
 import {createAudio} from './audio.js';
-import {loadScores,addScore,loadFlipperProfile,saveFlipperProfile} from './persistence.js';
+import {createScoreSession,loadFlipperProfile,saveFlipperProfile} from './persistence.js';
 
 const $ = id => document.getElementById(id);
 const text = (id, value) => {
@@ -33,13 +33,16 @@ let activeProfile=loadFlipperProfile();
 $('flipper-profile').value=activeProfile;
 let recorder = createRecorder(1,activeProfile);
 let demo = createGame(8);
-let scores = loadScores(undefined,activeProfile);
+const scoreSession=createScoreSession();
+let scores=scoreSession.get(activeProfile);
 let completed = null;
 let previousFrame;
 let cancelNext = false;
 const arrangements = [['adaptive','Adaptive · Geometry Machine'],['classic','Eightfold · Classic'],...[...TRACKS,ARCADE_TRACK].map(track => [track.id,track.title])];
 for (const [id,title] of arrangements) $('soundtrack').add(new Option(title,id));
-const listening = loadListening(arrangements.map(([id]) => id));
+const trackIds=arrangements.map(([id])=>id);
+const listening=loadListening(trackIds);
+const persistListening=name=>saveListeningField(name,listening[name],trackIds);
 $('soundtrack').value = listening.track;
 $('effects-style').value=listening.effectsStyle;
 audio.setEffectsStyle(listening.effectsStyle);
@@ -50,7 +53,7 @@ const monitor = createCopperPanel($('copper-display'));
 $('copper-enabled').checked = listening.copper;
 $('copper-enabled').onchange = e => {
   listening.copper = e.target.checked;
-  saveListening(listening);
+  persistListening('copper');
 };
 const foundryHost = element('section','');
 const foundry = createFoundry(foundryHost);
@@ -167,6 +170,7 @@ function downloadReplay() {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 function scoreList() {
+  scores=scoreSession.get(activeProfile);
   if (!scores.length) return element('p', 'Finish a three-ball game to set the first score.');
   const list = element('ol','');
   for (const score of scores) list.append(element('li',format(score)));
@@ -205,7 +209,7 @@ $('flipper-profile').onchange=e=>{
   const profile=e.target.value;
   if(!['precision','arcade'].includes(profile)){e.target.value=activeProfile;return;}
   activeProfile=profile;saveFlipperProfile(profile);
-  recorder=createRecorder(1,profile);demo=createGame(8);scores=loadScores(undefined,profile);
+  recorder=createRecorder(1,profile);demo=createGame(8);scores=scoreSession.get(profile);
   completed=null;personalBest=false;mode='attract';previousFrame=undefined;
   audio.reset();clock.reset();clock.setPaused(false);sync();
 };
@@ -258,7 +262,7 @@ for (const [id,setting] of [['sound','effects'],['music','music']]) {
     listening[setting] = !listening[setting];
     if (setting === 'music') audio.setMusic(listening.music);
     else audio.setEffects(listening.effects);
-    saveListening(listening);
+    persistListening(setting);
     if (mode === 'active') audio.activate();
     sync();
     if (e.detail && mode === 'active') focusTable();
@@ -268,17 +272,17 @@ $('volume').onpointerup = () => { if (mode === 'active') focusTable(); };
 $('volume').oninput = e => {
   listening.volume = Number(e.target.value);
   audio.setVolume(listening.volume);
-  saveListening(listening);
+  persistListening('volume');
 };
 $('soundtrack').onchange = e => {
   listening.track = e.target.value;
   audio.setSoundtrack(listening.track);
-  saveListening(listening);
+  persistListening('track');
   if (mode === 'active') focusTable();
 };
 $('effects-style').onchange=e=>{
   if(!['steel','arcade'].includes(e.target.value)){e.target.value=listening.effectsStyle;return;}
-  listening.effectsStyle=e.target.value;audio.setEffectsStyle(listening.effectsStyle);saveListening(listening);
+  listening.effectsStyle=e.target.value;audio.setEffectsStyle(listening.effectsStyle);persistListening('effectsStyle');
   if(mode==='active') focusTable();
 };
 audio.setEffects(listening.effects);
@@ -294,7 +298,10 @@ function tick() {
   cancelNext = false;
   recorder.step(mask);
   const s = recorder.state;
-  if (s.phase === 'over') personalBest = s.score > (scores[0] || 0);
+  if (s.phase === 'over') {
+    scores=scoreSession.get(activeProfile);
+    personalBest = s.score > (scores[0] || 0);
+  }
   audio.update(s,{highScore:personalBest});
   for (const event of s.events) {
     if (listening.copper && !motion.matches) {
@@ -313,7 +320,7 @@ function tick() {
     mode = 'ended';
     clock.setPaused(true);
     completed = s.tick <= HZ * 3600 ? recorder.finish() : null;
-    scores = addScore(scores,s.score,undefined,activeProfile);
+    scores=scoreSession.record(activeProfile,s.score);
     sync();
     summary();
   }

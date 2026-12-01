@@ -35,12 +35,15 @@ const cues=freezeTree({
   target:[72,79],rollover:[76],launch:[48,60,67,72],save:[67,72,79],
   'ramp-entry':[60,67], 'wire-entry':[72,76], 'wire-exit':[76,72],
   score:[72,79],'score-pair':[67,72,76],award:[60,64,67,72,79],
-  start:[48,55,60,67],warning:[57,54],tilt:[48,43,36],drain:[60,55,48,43]
+  start:[48,55,60,67],warning:[57,54],tilt:[48,43,36],drain:[60,55,48,43],
+  'flipper-stop':[43],'flipper-release':[52,43],spring:[57,48],rail:[60],glance:[72],
+  'plunger-compress':[43,48],'ramp-rollback':[64,55],'wire-reverse':[72,65],
+  'guide-wall':[76],'brass-wall':[67],nudge:[40,36],over:[67,64,60,48]
 });
 export const ARCADE_CUES=Object.freeze(Object.keys(cues));
 export function renderArcadeCue(id,frames) {
   if(!Object.hasOwn(cues,id) || !Number.isSafeInteger(frames) || frames<1000 || frames>CHIP_AUDIO_RATE) throw RangeError('Invalid arcade cue');
-  const notes=cues[id],sample=makeChipWave({wave:['flip','heel','tip','drain'].includes(id)?'triangle':'square',frames:32,duty:128});
+  const notes=cues[id],sample=makeChipWave({wave:['flip','heel','tip','drain','rail','glance','guide-wall','brass-wall','spring','flipper-stop','flipper-release','nudge','plunger-compress'].includes(id)?'triangle':'square',frames:32,duty:128});
   const events=notes.map((note,i)=>{
     const start=Math.floor(i*frames/notes.length);
     const duration=Math.floor((i+1)*frames/notes.length)-start;
