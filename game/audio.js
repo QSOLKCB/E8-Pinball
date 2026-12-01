@@ -4,6 +4,7 @@
 import {CHIP_AUDIO_RATE, PAULA_CLOCK, createChipAudio, makeChipWave} from '../vendor/vanillajs/modules/chip-audio/index.js';
 
 import {TRACKS, compilePattern, envelopeStage} from './tracker.js';
+import {ARCADE_TRACK,ARCADE_CUES,renderArcadeCue} from './arcade-audio.js';
 import {MAX_STRIKES, STEEL_GAINS, cabinetLevel, replacement, MECHANISMS, mechanicalPreset, mechanicalSource, rollingParameters, mapContact} from './steel.js';
 
 // "Eightfold": a four-bar tracker pattern. Triangle bass on the left, narrow
@@ -39,7 +40,8 @@ const RATE=CHIP_AUDIO_RATE;
 export const FRAMES_PER_TICK=400;
 export const AUDIO_LIMITS=Object.freeze({effects:MAX_STRIKES,rolling:1,musicSources:2,lookahead:.1,ledger:32});
 export const CABINET_GAINS=Object.freeze({music:.16,...STEEL_GAINS,rolling:1});
-const tracks=new Map(TRACKS.map(track=>[track.id,track]));
+const playbackTracks=[...TRACKS,ARCADE_TRACK];
+const tracks=new Map(playbackTracks.map(track=>[track.id,track]));
 // Only immutable, shipped presets enter this cache. Foundry renders stay private.
 const assets=new Map();
 function asset(key) {
@@ -56,6 +58,9 @@ function asset(key) {
       summary.push(...p.summary.map(e=>({...e,start:at+e.start})));
       rowFrames=p.rowFrames;at+=p.frames;
     }
+  } else if(key.startsWith('a/')) {
+    const id=key.slice(2),steel=asset('s/'+id).data[0],chip=renderArcadeCue(id,steel.length);
+    data=[Float32Array.from(steel,(sample,i)=>sample*.58+chip[i]*.42)];
   } else if(key.startsWith('s/')) {
     const [,id,layer='field']=key.split('/');
     const preset=mechanicalPreset(id);
@@ -78,13 +83,14 @@ function asset(key) {
 }
 const steelKeys=MECHANISMS.filter(id=>id!=='rolling').map(id=>'s/'+id)
   .concat(['field','ramp','wire'].map(layer=>'s/rolling/'+layer));
+const arcadeKeys=ARCADE_CUES.map(id=>'a/'+id);
 const firstKey=id=>id==='classic'?'classic/0':id+'/'+tracks.get(id).order[0];
 let preparation;
 function warm() {
   if(preparation) return preparation;
   // Warm the common cabinet first. Classic is prepared only when selected.
-  const keys=[firstKey('copper'),firstKey('high'),...steelKeys];
-  for(const track of TRACKS) track.patterns.forEach((_,i)=>keys.push(track.id+'/'+i));
+  const keys=[firstKey('copper'),firstKey('arcade'),firstKey('high'),...steelKeys,...arcadeKeys];
+  for(const track of playbackTracks) track.patterns.forEach((_,i)=>keys.push(track.id+'/'+i));
   keys.push('high/finale');
   let at=0;
   preparation=new Promise((resolve,reject)=>{
@@ -103,7 +109,7 @@ function warm() {
 
 export function createAudio({AudioContext:Context=globalThis.AudioContext||globalThis.webkitAudioContext}={}) {
   let context,master,mix,knee,roll,current,next,anchorTick,anchorTime,skipUntil=-1,lastTick=-1;
-  let selected='copper', music=true,effects=true,volume=.65,paused=false,disposed=false,ended=false;
+  let selected='copper',effectsStyle='steel',music=true,effects=true,volume=.65,paused=false,disposed=false,ended=false;
   let pending,decision, maxVoices=0,maxQueue=0,dropped=0,stolen=0,late=0,suspendedDevice=false;
   const lifts=[0,0];
   let previousMask=0,previousHeat=0;
@@ -142,7 +148,10 @@ export function createAudio({AudioContext:Context=globalThis.AudioContext||globa
     try {
       // Trusted interactions can arrive before the idle warm-up finished.
       // No procedural PCM rendering takes place in update().
-      if(effects) for(const key of steelKeys) asset(key);
+      if(effects) {
+        for(const key of steelKeys) asset(key);
+        if(effectsStyle==='arcade') for(const key of arcadeKeys) asset(key);
+      }
       if(music) {asset(firstKey(selected==='adaptive'?'copper':selected));asset('high/finale');asset('s/over');}
       if(!preparation) void warm().catch(()=>{});
       if(!context || context.state==='closed') {
@@ -199,7 +208,8 @@ export function createAudio({AudioContext:Context=globalThis.AudioContext||globa
   }
   function strike(cue,at) {
     if(!cue || !chooseSlot(cue.priority)) return;
-    const voice=source('s/'+cue.id,cue.strength*CABINET_GAINS[cue.bus],cue.pan);
+    const key=effectsStyle==='arcade' && ARCADE_CUES.includes(cue.id) && assets.has('a/'+cue.id)?'a/'+cue.id:'s/'+cue.id;
+    const voice=source(key,cue.strength*CABINET_GAINS[cue.bus],cue.pan);
     if(!voice) return;
     Object.assign(voice,{at,priority:cue.priority});
     voice.node.playbackRate.value=cue.rate;
@@ -303,7 +313,7 @@ export function createAudio({AudioContext:Context=globalThis.AudioContext||globa
     const now=context?.currentTime??0;
     for(const v of voices) if(v.at>now) queue++;
     for(const v of musicSources) if(v.at>now)queue++;
-    return {track:voice?.id??'',pattern,row,
+    return {track:voice?.id??'',pattern,row,effectsStyle,
       channels,voices:voices.size,rolling:roll?1:0,musicSources:musicSources.size,pendingTrack:pending?.id??'',lastCue,cueCounts:{...cueCounts},maxRolling,maxMusicSources,
       queue,maxVoices,maxQueue,dropped,stolen,late,buffers:buffers.size,device:context?.state??'inactive'};
   }
@@ -373,6 +383,13 @@ export function createAudio({AudioContext:Context=globalThis.AudioContext||globa
     } catch {detach();}
   }
   return {activate,prepare:warm,update,suspend,reset,transport,
+    needsActivation(){return !disposed && (music||effects) && (paused||context?.state!=='running'||!master);},
+    setEffectsStyle(value){
+      if(value!=='steel' && value!=='arcade') throw RangeError('Unknown effects style');
+      if(value===effectsStyle) return;
+      effectsStyle=value;quietEffects();
+      if(!disposed && value==='arcade' && context && effects) for(const key of arcadeKeys) asset(key);
+    },
     setMusic(value){music=Boolean(value);if(!music)quietMusic();},
     setEffects(value){effects=Boolean(value);if(!effects)quietEffects();},
     setVolume(value){if(Number.isFinite(value))volume=Math.max(0,Math.min(1,value));if(master)master.gain.value=volume;},

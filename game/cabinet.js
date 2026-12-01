@@ -10,8 +10,9 @@ import {createRenderer} from './render.js';
 import {createInput} from './input.js';
 import {loadListening, saveListening} from './listening.js';
 import {TRACKS} from './tracker.js';
+import {ARCADE_TRACK} from './arcade-audio.js';
 import {createAudio} from './audio.js';
-import {loadScores, addScore} from './persistence.js';
+import {loadScores,addScore,loadFlipperProfile,saveFlipperProfile} from './persistence.js';
 
 const $ = id => document.getElementById(id);
 const text = (id, value) => {
@@ -28,19 +29,23 @@ const audio = createAudio();
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const dialog = $('overlay');
 let mode = 'attract';
-let recorder = createRecorder(1);
+let activeProfile=loadFlipperProfile();
+$('flipper-profile').value=activeProfile;
+let recorder = createRecorder(1,activeProfile);
 let demo = createGame(8);
-let scores = loadScores();
+let scores = loadScores(undefined,activeProfile);
 let completed = null;
 let previousFrame;
 let cancelNext = false;
-const arrangements = [['adaptive','Adaptive · Geometry Machine'],['classic','Eightfold · Classic'],...TRACKS.map(track => [track.id,track.title])];
+const arrangements = [['adaptive','Adaptive · Geometry Machine'],['classic','Eightfold · Classic'],...[...TRACKS,ARCADE_TRACK].map(track => [track.id,track.title])];
 for (const [id,title] of arrangements) $('soundtrack').add(new Option(title,id));
 const listening = loadListening(arrangements.map(([id]) => id));
 $('soundtrack').value = listening.track;
+$('effects-style').value=listening.effectsStyle;
+audio.setEffectsStyle(listening.effectsStyle);
 $('volume').value = String(listening.volume);
 audio.setSoundtrack(listening.track);
-audio.prepare();
+void audio.prepare().catch(()=>{});
 const monitor = createCopperPanel($('copper-display'));
 $('copper-enabled').checked = listening.copper;
 $('copper-enabled').onchange = e => {
@@ -87,6 +92,7 @@ function sync() {
     ({attract:'Attract mode', paused:'Paused', ended:'Game over'})[mode]);
   text('primary-label', live ? 'Game in progress' : mode === 'paused' ? 'Resume game' : 'Start game');
   $('start').disabled = live;
+  $('flipper-profile').disabled = live || mode==='paused';
   $('pause').disabled = mode === 'attract' || mode === 'ended';
   text('pause', mode === 'paused' ? 'Resume' : 'Pause');
   $('pause').setAttribute('aria-label', mode === 'paused' ? 'Resume game' : 'Pause game');
@@ -99,7 +105,7 @@ function start() {
   if (dialog.open) return;
   if (mode === 'active' || mode === 'paused') { togglePause(); return; }
   audio.reset();
-  recorder = createRecorder(1);
+  recorder = createRecorder(1,activeProfile);
   noticeUntil = awardUntil = 0;
   personalBest = false;
   cancelNext = false;
@@ -135,8 +141,8 @@ function togglePause() {
 const input = createInput({
   window, document, onActivate(action) {
     if (dialog.open) return;
-    audio.activate();
     if (action && mode === 'attract') start();
+    if (audio.needsActivation()) audio.activate();
   }, onStart:start, onPause:togglePause, onBlur:pause
 });
 function show(title, ...nodes) {
@@ -181,12 +187,34 @@ function summary() {
     element('p',s.ascents+' ascents · '+s.returns+' returns'),
     element('h3','Local high scores'), scoreList(), save);
 }
-$('start').onclick = () => { audio.activate(); start(); };
+$('start').onclick = () => { start(); if(audio.needsActivation()) audio.activate(); };
+$('fullscreen').hidden=!document.fullscreenEnabled;
+$('fullscreen').setAttribute('aria-label','Toggle full screen');
+$('fullscreen').onclick=async()=>{
+  try {
+    if(document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch { /* Browser may deny the optional presentation mode. */ }
+  if(mode==='active') focusTable();
+};
+document.addEventListener('fullscreenchange',()=>{
+  $('fullscreen').setAttribute('aria-pressed',String(Boolean(document.fullscreenElement)));
+});
+$('flipper-profile').onchange=e=>{
+  if(mode==='active'||mode==='paused'){e.target.value=activeProfile;return;}
+  const profile=e.target.value;
+  if(!['precision','arcade'].includes(profile)){e.target.value=activeProfile;return;}
+  activeProfile=profile;saveFlipperProfile(profile);
+  recorder=createRecorder(1,profile);demo=createGame(8);scores=loadScores(undefined,profile);
+  completed=null;personalBest=false;mode='attract';previousFrame=undefined;
+  audio.reset();clock.reset();clock.setPaused(false);sync();
+};
 $('pause').onclick = togglePause;
 $('dialog-close').onclick = () => dialog.close();
 $('help').onclick = () => show('How to play',
   element('p','Hold Space to compress the spring. Release at 42–62% for a skill shot.'),
   element('p','Flip with left/right Shift, A/D or the arrow keys. Tap Z or X to nudge. Repeated nudges can tilt the machine. P or Escape pauses.'),
+  element('p','Arcade flippers have faster rise and return; Precision preserves the original machine. Select a profile before starting. Rankings are separate.'),
   element('p','Hit the eight numbered targets. Neighbouring dimensions earn sequence bonuses. Complete a bank to raise your bonus multiplier and open the Gosset jackpot.'),
   element('p','Aim up the brass Weyl Ascent. Cross the crest for 1,000 points and ride the Gosset Return to the left inlane. Repeat within ten seconds to build momentum up to 4×.'),
   element('p','After a return, hit dimension 5–8 or complete the orbit within six seconds for 1,800. Hit the indicated dimension within four more seconds for a 1,200-point Precision Bonus.'),
@@ -248,6 +276,11 @@ $('soundtrack').onchange = e => {
   saveListening(listening);
   if (mode === 'active') focusTable();
 };
+$('effects-style').onchange=e=>{
+  if(!['steel','arcade'].includes(e.target.value)){e.target.value=listening.effectsStyle;return;}
+  listening.effectsStyle=e.target.value;audio.setEffectsStyle(listening.effectsStyle);saveListening(listening);
+  if(mode==='active') focusTable();
+};
 audio.setEffects(listening.effects);
 audio.setMusic(listening.music);
 audio.setVolume(listening.volume);
@@ -280,7 +313,7 @@ function tick() {
     mode = 'ended';
     clock.setPaused(true);
     completed = s.tick <= HZ * 3600 ? recorder.finish() : null;
-    scores = addScore(scores,s.score);
+    scores = addScore(scores,s.score,undefined,activeProfile);
     sync();
     summary();
   }
@@ -293,7 +326,7 @@ function attractTick() {
   if (demo.phase === 'playing' && demo.ball.y > 379 && demo.ball.vy > 0) {
     mask = demo.ball.x < 172 ? INPUT.LEFT : INPUT.RIGHT;
   }
-  stepGame(demo,mask);
+  stepGame(demo,mask,undefined,activeProfile);
 }
 function frame(now) {
   input.poll();

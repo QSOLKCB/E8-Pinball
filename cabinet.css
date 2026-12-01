@@ -242,3 +242,26 @@ dialog:has(.sound-foundry){width:min(800px,96vw);max-height:94svh;padding:18px 2
 .score-card.victory{border-left:4px solid #c59560}
 @keyframes score-register{from{color:#c18858}to{color:#f1ba76}}
 @media(prefers-reduced-motion:no-preference){.score-card.victory.illuminated strong{animation:score-register .8s ease-out}.counter{transition:border-color .3s}.award-lamps .counter{border-color:#c39860}}
+
+/* Arcade polish: use the full available height, without stretching table coordinates. */
+#fullscreen{flex:none;padding-inline:10px;min-width:34px}
+@media(min-width:851px){
+  .topbar{min-height:50px;padding:6px 2vw;gap:16px}
+  .arcade-room{--field-h:max(220px,calc(100svh - 78px));max-width:1800px;min-height:0;
+    padding:6px 2vw 10px;gap:clamp(10px,1.5vw,26px);align-items:start;
+    grid-template-columns:minmax(155px,230px) minmax(0,calc(var(--field-h)*360/494 + 18px)) minmax(180px,240px)}
+  .table-station{align-self:start}
+  .marquee,.operator{align-self:start;margin-top:12px}
+  .tagline{margin:12px 0}.bank,.objective,.key-guide{padding:9px 0}
+  .meters{padding:9px 0}.sound-panel{gap:6px}
+}
+@media(pointer:coarse) and (min-width:851px){
+  .arcade-room{--field-h:max(180px,calc(100svh - 122px))}
+}
+@media(min-width:851px) and (max-height:760px){
+  .art-frame,.tagline{display:none}
+  .marquee h1{margin:12px 0}
+}
+@media(max-width:850px){
+  #fullscreen{padding:6px;min-width:28px}
+}
