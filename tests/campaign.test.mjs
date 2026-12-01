@@ -18,9 +18,9 @@ function rig(){
 const target=id=>({type:'target',id,points:300});
 function eventTick(s,tick,...events){
   s.tick=tick;s.events=events;s.score+=events.reduce((n,e)=>n+(e.points??0),0);
-  const before=s.score;advanceCampaign(s);
-  assert.equal(s.score-before,s.events.slice(events.length).reduce((n,e)=>n+(e.points??0),0));
-  return s.events.slice(events.length);
+  const before=s.score,prefix=events.length;advanceCampaign(s);
+  assert.equal(s.score-before,s.events.slice(prefix).reduce((n,e)=>n+(e.points??0),0));
+  return s.events.slice(prefix);
 }
 test('all four stages award once, advance in order and cycle; duplicates cannot farm progress',()=>{
   const s=rig();
