@@ -1,0 +1,475 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "E8 Table Project v1",
+  "description": "Structural interchange schema; production compiler performs additional semantic, physical and cross-field validation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "schemaVersion",
+    "name",
+    "author",
+    "sourceTable",
+    "theme",
+    "mechanics",
+    "bumperKick",
+    "rails",
+    "bumpers",
+    "targets",
+    "rollovers",
+    "flippers",
+    "route"
+  ],
+  "properties": {
+    "kind": {
+      "const": "e8-table-project"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "author": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "sourceTable": {
+      "enum": [
+        "geometry-machine",
+        "critical-mass",
+        "circuit-overdrive",
+        "orbital-relay",
+        "difference-engine",
+        "copper-paula",
+        "machine-dreams",
+        "beyond-lattice"
+      ]
+    },
+    "theme": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "mechanics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gravity",
+        "rollingDrag",
+        "railRestitution",
+        "railFriction",
+        "batRestitution",
+        "batFriction",
+        "riseSpeed",
+        "returnSpeed",
+        "riseAcceleration",
+        "returnAcceleration",
+        "springK",
+        "springPreload"
+      ],
+      "properties": {
+        "gravity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "rollingDrag": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "railRestitution": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "railFriction": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "batRestitution": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "batFriction": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "riseSpeed": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "returnSpeed": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "riseAcceleration": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "returnAcceleration": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "springK": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "springPreload": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        }
+      }
+    },
+    "bumperKick": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 4
+    },
+    "rails": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "a",
+          "b",
+          "r",
+          "kind"
+        ],
+        "properties": {
+          "a": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "prefixItems": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 360
+              },
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 494
+              }
+            ],
+            "items": false
+          },
+          "b": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "prefixItems": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 360
+              },
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 494
+              }
+            ],
+            "items": false
+          },
+          "r": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 8
+          },
+          "kind": {
+            "enum": [
+              "rail",
+              "return",
+              "sling"
+            ]
+          }
+        }
+      },
+      "minItems": 0,
+      "maxItems": 80
+    },
+    "bumpers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "x",
+          "y",
+          "r",
+          "label"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 7
+          },
+          "x": {
+            "type": "number",
+            "minimum": 8,
+            "maximum": 303
+          },
+          "y": {
+            "type": "number",
+            "minimum": 8,
+            "maximum": 450
+          },
+          "r": {
+            "type": "number",
+            "minimum": 3,
+            "maximum": 32
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12
+          }
+        }
+      },
+      "minItems": 2,
+      "maxItems": 5
+    },
+    "targets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "x",
+          "y",
+          "r",
+          "label"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 7
+          },
+          "x": {
+            "type": "number",
+            "minimum": 8,
+            "maximum": 303
+          },
+          "y": {
+            "type": "number",
+            "minimum": 8,
+            "maximum": 450
+          },
+          "r": {
+            "type": "number",
+            "minimum": 3,
+            "maximum": 32
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12
+          }
+        }
+      },
+      "minItems": 8,
+      "maxItems": 8
+    },
+    "rollovers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "x",
+          "y",
+          "r",
+          "label"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 7
+          },
+          "x": {
+            "type": "number",
+            "minimum": 8,
+            "maximum": 303
+          },
+          "y": {
+            "type": "number",
+            "minimum": 8,
+            "maximum": 450
+          },
+          "r": {
+            "type": "number",
+            "minimum": 3,
+            "maximum": 32
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12
+          }
+        }
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "flippers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "x",
+          "y",
+          "length",
+          "r",
+          "rest",
+          "active",
+          "control"
+        ],
+        "properties": {
+          "x": {
+            "type": "number",
+            "minimum": 25,
+            "maximum": 285
+          },
+          "y": {
+            "type": "number",
+            "minimum": 100,
+            "maximum": 435
+          },
+          "length": {
+            "type": "number",
+            "minimum": 20,
+            "maximum": 80
+          },
+          "r": {
+            "type": "number",
+            "minimum": 3,
+            "maximum": 8
+          },
+          "rest": {
+            "type": "number",
+            "minimum": -6.283185307179586,
+            "maximum": 6.283185307179586
+          },
+          "active": {
+            "type": "number",
+            "minimum": -6.283185307179586,
+            "maximum": 6.283185307179586
+          },
+          "control": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      },
+      "minItems": 2,
+      "maxItems": 4
+    },
+    "route": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "points",
+        "crest",
+        "mouthWidth",
+        "wireWidth",
+        "railRadius",
+        "verticalGravity",
+        "rollingDrag",
+        "wallRestitution"
+      ],
+      "properties": {
+        "points": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "prefixItems": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 360
+              },
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 494
+              },
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 64
+              }
+            ],
+            "items": false
+          },
+          "minItems": 6,
+          "maxItems": 48
+        },
+        "crest": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 45
+        },
+        "mouthWidth": {
+          "type": "number",
+          "minimum": 16,
+          "maximum": 48
+        },
+        "wireWidth": {
+          "type": "number",
+          "minimum": 16,
+          "maximum": 48
+        },
+        "railRadius": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 3
+        },
+        "verticalGravity": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 1
+        },
+        "rollingDrag": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.015
+        },
+        "wallRestitution": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    }
+  }
+}
