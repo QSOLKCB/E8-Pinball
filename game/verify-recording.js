@@ -3,7 +3,13 @@ import * as legacy from './legacy/v010/replay.js';
 import * as current from './core/replay.js';
 import {MATCH_VERSION,playMatchReplay,matchScores} from './core/match.js';
 
+import {MULTI_VERSION,playMultiReplay} from './core/multiball.js';
+
 export function verifyRecording(receipt) {
+  if(receipt?.gameVersion===MULTI_VERSION){
+    const s=playMultiReplay(receipt);
+    return {gameVersion:MULTI_VERSION,score:s.score,profile:s.multi.profile,ticks:s.tick,phase:s.phase,digest:current.stateDigest(s)};
+  }
   if(receipt?.gameVersion===MATCH_VERSION){
     const match=playMatchReplay(receipt),scores=matchScores(match);
     return {gameVersion:MATCH_VERSION,score:Math.max(...scores),scores,players:scores.length,

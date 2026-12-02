@@ -289,6 +289,58 @@ async function exerciseDuel(offline){
   return {turns:live.turns,scores:verified.scores,digest:verified.digest,ticks:verified.ticks,receipt};
 }
 
+
+async function exerciseMultiball(offline){
+  const module=offline?'e8/game/cabinet.js':'./game/cabinet.js';
+  const verifier=offline?'e8/game/verify-recording.js':'./game/verify-recording.js';
+  const persistence=offline?'e8/game/persistence.js':'./game/persistence.js';
+  const receipt=JSON.parse(await readFile(new URL('tests/fixtures/multiball-release.json',root),'utf8'));
+  const complete=JSON.parse(await readFile(new URL('tests/fixtures/multiball-complete.json',root),'utf8'));
+  await evaluate(`import(${JSON.stringify(module)}).then(m=>{window.readMulti=m.cabinetMatchStatus;})`);
+  const categories=['precision','arcade','beyond-precision','beyond-arcade','duel-precision','duel-arcade','multiball-precision','multiball-arcade'];
+  await evaluate(`import(${JSON.stringify(persistence)}).then(m=>{window.readMultiRankings=()=>Object.fromEntries(${JSON.stringify(categories)}.map(c=>[c,m.loadScores(undefined,c)]));})`);
+  const before=await evaluate('readMultiRankings()');
+  // The cabinet uses seed 1; drive the actual keyboard path with the witness.
+  assert.equal(receipt.seed,1);
+  await evaluate(`(()=>{
+    for(const [id,value] of [['game-rules','multiball'],['flipper-profile',${JSON.stringify(receipt.profile)}]]){
+      const n=document.getElementById(id);n.value=value;n.dispatchEvent(new Event('change'));
+    }
+    for(const id of ['sound','music']){const n=document.getElementById(id);if(n.getAttribute('aria-pressed')==='true')n.click();}
+    document.activeElement.blur();document.getElementById('start').click();driveStep(0);
+  })()`);
+  const actual=await evaluate(`(()=>{
+    const receipt=${JSON.stringify(receipt)},keys=[[1,'ShiftLeft'],[2,'ShiftRight'],[4,'Space'],[8,'KeyZ'],[16,'KeyX']];
+    let mask=0,tick=0;
+    const transitions=[...receipt.inputs,[receipt.ticks,0]];
+    for(const [next,newMask] of transitions){
+      while(tick<next){
+        const batch=Math.min(next-tick,8);
+        driveStep(batch*1000/120+.00001);tick+=batch;
+        if(readMulti().tick!==tick)throw Error('Multiball tick drift at '+tick);
+      }
+      if(next===receipt.ticks)break;
+      if(newMask&32)throw Error('Unsupported witness cancel transition');
+      for(const [bit,key] of keys)if((mask&bit)!==(newMask&bit))tapKey(key,!!(newMask&bit));
+      mask=newMask;
+    }
+    const state=readMulti();
+    for(const [bit,key] of keys)if(mask&bit)tapKey(key,false);
+    return {state,stage:document.getElementById('challenge-name').textContent,
+      progress:document.getElementById('challenge-progress').textContent};
+  })()`);
+  assert.equal(actual.state.rules,'multiball');assert.equal(actual.state.tick,receipt.ticks);
+  assert.equal(actual.state.players[0].score,receipt.finalScore);
+  assert.equal(actual.state.players[0].multiball.active,true);
+  assert.equal(actual.state.players[0].multiball.balls,3);
+  assert.equal(actual.stage,'MULTIBALL MADNESS');assert.equal(actual.progress,'3 balls live');
+  const verified=await evaluate(`import(${JSON.stringify(verifier)}).then(m=>m.verifyRecording(${JSON.stringify(complete)}))`);
+  assert.equal(verified.phase,'over');assert.equal(verified.digest,complete.finalDigest);
+  assert.equal(verified.score,complete.finalScore);
+  assert.deepEqual(await evaluate('readMultiRankings()'),before,'Partial play and verification do not publish scores');
+  return {release:actual,verified};
+}
+
 async function run(url,offline) {
   const {targetId}=await rpc('Target.createTarget',{url:'about:blank'});
   session=(await rpc('Target.attachToTarget',{targetId,flatten:true})).sessionId;
@@ -446,10 +498,12 @@ async function run(url,offline) {
   const foundry=await exerciseFoundry({evaluate,call,downloadJson,temp,screenshot:!offline && process.env.FOUNDRY_SCREENSHOT});
   const duel=await exerciseDuel(offline);
   await reload();
+  const multiball=await exerciseMultiball(offline);
+  await reload();
   if(!offline) {
     await call('Emulation.setDeviceMetricsOverride',{width:375,height:568,deviceScaleFactor:1,mobile:true});
     await call('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
-    for(const rules of ['classic','beyond','duel']){
+    for(const rules of ['classic','beyond','duel','multiball']){
       await evaluate(`(()=>{const n=document.getElementById('game-rules');n.value=${JSON.stringify(rules)};
         n.dispatchEvent(new Event('change'));window.scrollTo(0,0);drive(2);})()`);
       for(const state of ['attract','active']){
@@ -494,7 +548,7 @@ async function run(url,offline) {
   }
   err();
   await rpc('Target.closeTarget',{targetId});
-  return {...result,lab,foundry,duel,routeAudio,routeScore,legacyResult,resourceCount:reads.length,sampleRate:liveAudio.sampleRate,liveRms:liveAudio.rms,mutedRms:0};
+  return {...result,lab,foundry,duel,multiball,routeAudio,routeScore,legacyResult,resourceCount:reads.length,sampleRate:liveAudio.sampleRate,liveRms:liveAudio.rms,mutedRms:0};
 }
 
 // Measure diagnostic draw submission on one production-state trace. Exclude prediction,
@@ -665,6 +719,7 @@ try {
     assert.equal(web.digest,file.digest);
     assert.deepEqual(web.duel.receipt,file.duel.receipt,'Exact hosted/offline duel receipt, including every input');
     assert.deepEqual(web.duel.turns,file.duel.turns,'Hosted/offline duel turn order');
+    assert.deepEqual(web.multiball,file.multiball,'Exact hosted/offline multiball witness readings');
     const render=await benchmark();
     console.log('Rendering',render);
     const overlay=await overlayBenchmark();

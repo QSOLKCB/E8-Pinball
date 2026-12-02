@@ -154,7 +154,9 @@ export function renderMechanical(p) {
 
 const cues={ 'bat-contact':'heel','skill':'award','bank':'award','jackpot':'award',
   'ascent':'score-pair','symmetry-circuit':'award',precision:'award',symmetry:'score-pair',
-  sequence:'score-pair',orbit:'score-pair',bonus:'score' };
+  sequence:'score-pair',orbit:'score-pair',bonus:'score',
+  'multi-lock':'award','multi-start':'award','multi-jackpot':'award','multi-end':'score-pair',
+  'multi-collision':'rail','multi-ball-drain':'drain' };
 const scoring=new Set(['score','score-pair','award']);
 export const STEEL_GAINS=Object.freeze({mechanical:.24,score:.10,cabinet:.16});
 // Unitless sample amplitude at the master input. Unity slope to 0.70 FS,
@@ -180,6 +182,8 @@ export function replacement(voices,priority) {
   return oldest.priority<=priority?oldest:false;
 }
 export function mapContact(event,state) {
+  // The original stock drain/save cue owns the final loss of a live set.
+  if(event.type==='multi-ball-drain'&&state.events?.some(e=>e.type==='drain'||e.type==='save'))return null;
   if(event.type==='bonus' && !event.points) return null;
   const ball=state.ball, x=ball.x??180;
   let id=cues[event.type]??event.type;

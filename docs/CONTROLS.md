@@ -28,3 +28,7 @@ Choose **Eightfold · Classic**, a named arrangement or **Adaptive** under **Sou
 ## Beyond the High Score
 
 Choose Game rules and the flipper profile before starting. Beyond Solo is the default; Classic retains the released Vector Rush rules. Two-player Beyond uses shared controls, three balls each and automatic turn ownership. A real drain ends the turn, while a save serves another ball to the same player. During the handoff, no simulation ticks elapse. Release the previous player's controls and press Start or Enter; the first tick is deliberately neutral. The rules and mechanical profile selectors cannot change during a game, pause or handoff. See [the campaign card](BEYOND_HIGH_SCORE.md).
+
+## Multiball Madness
+
+Select Multiball Madness before starting. Hit two different numbered targets to arm either outer scoop. Capture one ball and launch the replacement; repeat, then launch a third ball to release both captured balls. The ordinary flippers control all live balls. Orbit and eligible return jackpots are active until one ball remains. See [the rules card](MULTIBALL.md).

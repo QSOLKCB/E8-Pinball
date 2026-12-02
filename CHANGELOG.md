@@ -1,6 +1,12 @@
 # Changelog
 
-## v0.4.0 candidate · Beyond the High Score
+## v0.5.0 candidate · Multiball Madness
+
+- Adds a selectable solo three-ball mode with two physical capture scoops, two captive balls, a third-ball launch release, shared flippers, equal-mass ground contacts and multiball jackpots.
+- Adds independent rankings and schema-4 deterministic replay verification; preserves schema-1/2/3 identities.
+- Adds bounded collision, lock, drain and replay regressions and a seeded stress driver. Native and owner qualification are separate release gates.
+
+## v0.4.0 · Beyond the High Score
 
 - Adds escalating distinct-shot chains, Dimension Relay, Vector Circuit, Root Storm and Gosset Finale, with deterministic deadlines and wizard cycles.
 - Adds local two-player alternating turns, independent three-ball games, winner/tie summary and separated rankings.

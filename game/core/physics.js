@@ -122,7 +122,7 @@ export function resolveStepOptions(traceOrOptions,profile) {
   return {trace,profile,tuning};
 }
 
-function moveFlipper(s,i,held,trace,tuning) {
+function advanceFlipper(s,i,held,tuning) {
   const f=s.flippers[i],span=f.active-f.rest;
   const goal=held ? 1 : 0;
   let omega=0;
@@ -139,8 +139,11 @@ function moveFlipper(s,i,held,trace,tuning) {
     f.tx=f.x+f.length*Math.cos(f.angle);
     f.ty=f.y+f.length*Math.sin(f.angle);
   }
+  return omega;
+}
+function flipperContact(s,i,omega,trace) {
   if (s.phase !== 'playing' || s.ball.layer!=='field') return;
-  const b=s.ball;
+  const f=s.flippers[i],b=s.ball;
   const dx=f.tx-f.x,dy=f.ty-f.y;
   const t=clamp(((b.x-f.x)*dx+(b.y-f.y)*dy)/(f.length*f.length),0,1);
   const cx=f.x+t*dx,cy=f.y+t*dy,rx=b.x-cx,ry=b.y-cy;
@@ -159,6 +162,9 @@ function moveFlipper(s,i,held,trace,tuning) {
     f.hitTick=s.tick;
     s.events.push({type:'bat-contact',id:i,impact});
   }
+}
+function moveFlipper(s,i,held,trace,tuning) {
+  flipperContact(s,i,advanceFlipper(s,i,held,tuning),trace);
 }
 function limitSpeed(b,trace) {
   const speed2 = b.vx*b.vx+b.vy*b.vy;
@@ -192,4 +198,76 @@ export function physicsTick(s,left,right,traceOrOptions,profile) {
     if ((!s.inShooter && b.y > TABLE.drainY) || b.y > TABLE.height+b.r) return true;
   }
   return false;
+}
+
+// E8-MULTI-001. Legacy integration order is retained above. The shared bats
+// advance once per substep; every live ball uses the moving-capsule contact.
+const SLOT_FIELDS=['inShooter','armedShot','sensorMask','orbitStart','orbitTick','orbitMiddle'];
+export function selectMultiBall(s,slot) {
+  s.ball=slot.ball;
+  for(const key of SLOT_FIELDS)s[key]=slot[key];
+}
+function storeMultiBall(s,slot) {
+  for(const key of SLOT_FIELDS)slot[key]=s[key];
+}
+export const BALL_RESTITUTION=.90;
+// Equal masses, symmetric separation, deterministic axis at coincidence.
+// Separating pairs receive no impulse; elevated layers are isolated.
+export function collideBalls(a,b) {
+  if(a.layer!=='field'||b.layer!=='field')return 0;
+  const dx=b.x-a.x,dy=b.y-a.y,reach=a.r+b.r,d2=dx*dx+dy*dy;
+  if(d2>=reach*reach)return 0;
+  const d=Math.sqrt(d2),nx=d?dx/d:1,ny=d?dy/d:0;
+  const correction=(reach-d)/2;
+  a.x-=nx*correction;a.y-=ny*correction;
+  b.x+=nx*correction;b.y+=ny*correction;
+  const approach=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;
+  if(approach>=0)return 0;
+  const impulse=-(1+BALL_RESTITUTION)*approach/2;
+  a.vx-=impulse*nx;a.vy-=impulse*ny;
+  b.vx+=impulse*nx;b.vy+=impulse*ny;
+  return -approach;
+}
+export function physicsMultiTick(s,slots,left,right,profile) {
+  const tuning=flipperMechanics(profile);
+  const onRail=(rail,impact,nx,ny)=>railImpact(s,rail,impact,nx,ny);
+  for(let i=0;i<SUBSTEPS;i++){
+    for(const slot of slots){
+      if(slot.status!=='live')continue;
+      selectMultiBall(s,slot);s.phase='playing';
+      const b=slot.ball;
+      if(b.layer!=='field')stepRoute(s,DT);
+      else {
+        const oldX=b.x,oldY=b.y;
+        rollVelocity(b,DT);limitSpeed(b);
+        advanceRails(b,DT,s.inShooter?TABLE.rails:closedRails,undefined,onRail);
+        hardware(s);
+        if(!slots.some(other=>other!==slot&&other.status==='live'&&other.ball.layer!=='field'))
+          tryEnterRoute(s,oldX,oldY);
+      }
+      storeMultiBall(s,slot);
+    }
+    for(let bat=0;bat<2;bat++){
+      const omega=advanceFlipper(s,bat,(bat?right:left)&&!s.tilted,tuning);
+      for(const slot of slots){
+        if(slot.status!=='live')continue;
+        selectMultiBall(s,slot);s.phase='playing';
+        flipperContact(s,bat,omega);
+      }
+    }
+    for(let a=0;a<slots.length;a++)for(let b=a+1;b<slots.length;b++){
+      const first=slots[a],second=slots[b];
+      if(first.status!=='live'||second.status!=='live'||first.inShooter||second.inShooter)continue;
+      const impact=collideBalls(first.ball,second.ball);
+      if(impact>.8)s.events.push({type:'multi-collision',impact,id:first.id,other:second.id});
+    }
+    for(const slot of slots){
+      if(slot.status!=='live')continue;
+      const b=slot.ball;
+      if(b.layer==='field')limitSpeed(b);
+      if((!slot.inShooter&&b.y>TABLE.drainY)||b.y>TABLE.height+b.r){
+        slot.status='drained';s.events.push({type:'multi-ball-drain',id:slot.id});
+      }
+    }
+  }
 }

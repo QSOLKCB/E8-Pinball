@@ -1,0 +1,44 @@
+{
+  "testedCommit": "05c358f8cf0fee5e7956abcc79b49b9632a5930f",
+  "kind": "V8 adapter executing committed focused test bodies and equivalent seeded stress driver, not native Node",
+  "tests": [
+    {
+      "name": "equal-mass collision preserves momentum and applies restitution; separating and elevated pairs do not attract",
+      "pass": true
+    },
+    {
+      "name": "two physical captures and the third launch release three balls, with one shared flipper and one stock",
+      "pass": true
+    },
+    {
+      "name": "unarmed scoop does not capture, and tilt prevents capture",
+      "pass": true
+    },
+    {
+      "name": "public input receipts round trip for both profiles and reject altered identity or scores",
+      "pass": true
+    },
+    {
+      "name": "multiball rankings remain separate from each other and released rules",
+      "pass": true
+    }
+  ],
+  "report": {
+    "games": 64,
+    "completed": 37,
+    "ticks": 1117451,
+    "replayedTicks": 1117451,
+    "locks": 471,
+    "starts": 203,
+    "jackpots": 1074,
+    "collisions": 2009,
+    "firstStart": {
+      "seed": 1,
+      "profile": "precision",
+      "ticks": 2272,
+      "score": 14750,
+      "digest": "9a4af9c3"
+    }
+  },
+  "witness": "tests/fixtures/multiball-release.json"
+}
