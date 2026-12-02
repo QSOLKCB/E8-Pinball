@@ -1,0 +1,48 @@
+{
+  "baseline": "4a31963233c3a917c2ca6cda7c5f47105440d209",
+  "kind": "Isolated V8 adapter; not native Node/ESM or Chromium",
+  "focusedTests": [
+    "presets have complete bounded fields and canonical normalisation ignores accessors and inherited values",
+    "cabinet settings persist independently and invalid or unavailable storage is safe",
+    "known cadence distributions are summarized without mutating observations",
+    "sampling has an exact 120-interval bound, anchor, cancellation and immutable result copies",
+    "standard-pad observations are bounded to mapped control bits, not device identifiers"
+  ],
+  "historical": [
+    {
+      "path": "tests/fixtures/geometry-v010.json",
+      "digest": "70310ac2"
+    },
+    {
+      "path": "tests/fixtures/geometry-v020.json",
+      "digest": "a974c90d"
+    },
+    {
+      "path": "tests/fixtures/weyl-ascent.json",
+      "digest": "685500aa"
+    },
+    {
+      "path": "tests/fixtures/weyl-rollback.json",
+      "digest": "ce3419e8"
+    },
+    {
+      "path": "tests/fixtures/beyond-finale.json",
+      "digest": "4fd1d1eb"
+    },
+    {
+      "path": "tests/fixtures/multiball-release.json",
+      "digest": "9a4af9c3"
+    },
+    {
+      "path": "tests/fixtures/multiball-complete.json",
+      "digest": "900bbaef"
+    }
+  ],
+  "unchangedPackagedModules": 44,
+  "standaloneModules": 47,
+  "standaloneBytes": 511578,
+  "limits": [
+    "Native ESM, browser, actual local file navigation and physical hardware measurements remain unexecuted.",
+    "The browser contract uses synthetic callback timestamps for deterministic checks, not physical FPS evidence."
+  ]
+}

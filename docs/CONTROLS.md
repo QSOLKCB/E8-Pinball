@@ -32,3 +32,7 @@ Choose Game rules and the flipper profile before starting. Beyond Solo is the de
 ## Multiball Madness
 
 Select Multiball Madness before starting. Hit two different numbered targets to arm either outer scoop. Capture one ball and launch the replacement; repeat, then launch a third ball to release both captured balls. The ordinary flippers control all live balls. Orbit and eligible return jackpots are active until one ball remains. See [the rules card](MULTIBALL.md).
+
+## The Virtual Arcade Cabinet
+
+Choose **Cabinet** to change the presentation preset, perspective, finish, glass, lighting or backing resolution. Opening the service panel pauses active play; close it and resume explicitly. The input probe accepts keyboard, standard gamepad and pointer observations without sending them into the game. Settings do not affect replay or high scores. [Hardware characterisation](VIRTUAL_CABINET.md).

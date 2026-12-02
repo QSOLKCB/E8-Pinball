@@ -294,3 +294,49 @@ body[data-mode=handoff] #start{background:#c3dfab;color:#182719}
   body[data-rules=duel] .table-station{width:min(100%,calc((100svh - 330px)*.729))}
   body[data-rules=classic] .table-station{width:min(100%,calc((100svh - 255px)*.729))}
 }
+
+
+/* E8-CABINET-001: project the existing complete table plane as one object.
+   The rim remains in normal layout, touch controls remain untransformed.
+   Static depth has no camera motion, animation or gameplay coordinate changes. */
+body[data-cabinet-view=inclined] .metal-rim{transform:perspective(1100px) rotateX(17deg);transform-origin:50% 100%;box-shadow:0 9px 0 #30332c,0 13px 0 #111612,0 20px 30px #0009,inset 0 1px #c5c6b5}
+body[data-cabinet-view=deep] .metal-rim{transform:perspective(900px) rotateX(27deg);transform-origin:50% 100%;box-shadow:0 12px 0 #2a302c,0 17px 0 #111612,0 24px 30px #0009,inset 0 1px #c5c6b5}
+body[data-cabinet-view=inclined] .touch-panel,body[data-cabinet-view=deep] .touch-panel{margin-top:12px}
+body[data-cabinet-trim=brass] .metal-rim{background:linear-gradient(90deg,#40301b,#c7a469 2%,#79603c 4%,#43311c 9%,#43311c 91%,#79603c 96%,#c7a469 98%,#40301b)}
+body[data-cabinet-trim=graphite] .metal-rim{background:linear-gradient(90deg,#101413,#5c6664 2%,#303735 5%,#171c1b 9%,#171c1b 91%,#303735 95%,#5c6664 98%,#101413)}
+body[data-cabinet-glass=reflective] .metal-rim:after{content:"";position:absolute;inset:9px;pointer-events:none;background:linear-gradient(127deg,transparent 0 34%,#fff0cc0a 35%,#fff0cc16 43%,transparent 44% 73%,#c3f4ff0b 74% 80%,transparent 81%);border:1px solid #f9f4da30;box-shadow:inset 0 0 22px #06100e44}
+body[data-cabinet-lighting=warm] #playfield{filter:sepia(.12) saturate(.94) brightness(1.06)}
+body[data-cabinet-lighting=service] #playfield{filter:brightness(1.13) contrast(1.06)}
+body[data-cabinet-lighting=warm] .marquee{border-color:#edbc79}
+body[data-cabinet-lighting=service] .marquee{border-color:#b9ccc4}
+/* Preserve the original flat mode's pixels; perspective is opt-in. */
+@media(max-width:850px){
+  body[data-cabinet-view=inclined] .metal-rim,body[data-cabinet-view=deep] .metal-rim{box-shadow:0 5px 0 #30332c,0 8px 0 #101412,0 10px 18px #0008}
+  body[data-cabinet-view=inclined] .touch-panel,body[data-cabinet-view=deep] .touch-panel{margin-top:9px}
+  body[data-cabinet-glass=reflective] .metal-rim:after{inset:6px}
+}
+@media(max-width:850px) and (min-height:451px){
+  body[data-rules=multiball] .table-station{width:min(100%,calc((100svh - 310px)*.729))}
+}
+@media(max-width:680px){
+  .topbar nav{gap:2px}.topbar nav button{padding:5px}
+  .topbar nav button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .topbar nav svg{width:18px;height:18px}
+}
+@media(max-width:350px){.topbar{gap:5px}.topbar nav{gap:1px}.topbar nav button{padding:4px}.brand span{font-size:16px}}
+dialog:has(.cabinet-service){width:min(680px,96vw);max-height:92svh;padding:18px 22px}
+.cabinet-service{font:12px/1.45 var(--mono);color:#d0d5c6}
+.cabinet-service h3{margin:16px 0 8px;color:#e5c99b;font:700 14px var(--sans)}
+.cabinet-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin:10px 0}
+.cabinet-fields label{display:grid;gap:3px;color:#b4c4b4;font-size:11px}
+.cabinet-fields select{width:100%;min-width:0;background:#1a2823;color:var(--ink);border:1px solid #54665b;border-radius:2px;padding:6px;font:12px var(--mono)}
+.cabinet-fields select:focus-visible,.cabinet-service [tabindex]:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.cabinet-presets{display:flex;flex-wrap:wrap;gap:4px}
+#dialog-body .cabinet-service button{font:600 11px var(--mono)}
+.cabinet-service pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#101b18;border:1px solid #405448;padding:10px;margin:8px 0;color:#bcddc5;font:11px/1.6 var(--mono)}
+.cabinet-service output{display:block;color:#e0c294;margin:6px 0;overflow-wrap:anywhere}
+#cabinet-input-probe{border:1px dashed #9ba98c;padding:12px;background:#152722;color:#d1e3d1;touch-action:manipulation;cursor:pointer}
+.cabinet-probe-lamps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;margin:7px 0}
+.cabinet-probe-lamps span{padding:5px 1px;text-align:center;background:#18221f;border:1px solid #48564a;font:10px var(--mono)}
+.cabinet-probe-lamps span.lit{background:#d6bf89;color:#1c221a;border-color:#f1d4a0}
+@media(max-width:450px){dialog:has(.cabinet-service){padding:12px}.cabinet-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.cabinet-probe-lamps{grid-template-columns:repeat(3,minmax(0,1fr))}}
