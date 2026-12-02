@@ -10,7 +10,7 @@ A lost 1996 arcade cabinet, imagined by QSOL-IMC. What began as a single E8-insp
 
 **v1.0.0 is published.** The original development roadmap is complete. The release consolidates the eight-machine collection and its creator tools without changing the released mechanical or recording identities.
 
-![The ball crossing the chrome Gosset Return after a timed right-flipper shot](docs/evidence/phys002/gosset-return.png)
+![E8 Pinball v1.0.0 — the ball crossing the Gosset Return](docs/screenshots/gosset-return-v1.0.0.png)
 
 ## The collection at a glance
 
@@ -204,7 +204,7 @@ bd7eecd1e3096b2c37d1caf142440022ba07241135eb4f75485a90b6dfdb1d24
 
 [Native qualification summary](docs/evidence/v100/native/README.md) · [Evidence checksums](docs/evidence/v100/native/SHA256SUMS) · [Release qualification](docs/RELEASE_QUALIFICATION.md) · [Verification history](docs/VERIFICATION.md)
 
-The original native archive's hash and all internal checksums are recorded in the repository; the raw archive itself is not in the tagged tree. Exact same-runtime replay verification is the contract. Universal bit-identical results across JavaScript runtimes, all possible shot paths, and physical controller, touch or audio acceptance are not established by the automated report.
+The [original native qualification archive](docs/evidence/v100/native/e8-v100-qualification.tar.gz), its hash and all internal checksums are preserved on main. The archive was added after the v1.0.0 tag and does not change the qualified runtime. Exact same-runtime replay verification is the contract. Universal bit-identical results across JavaScript runtimes, all possible shot paths, and physical controller, touch or audio acceptance are not established by the automated report.
 
 ## Build & verify
 
