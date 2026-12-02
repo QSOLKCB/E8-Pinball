@@ -24,3 +24,21 @@ New tables are revision 2, with schema-5 receipts binding the complete physical 
 ## Qualification
 
 Run `node --test tests/*.test.mjs`, `node tests/collection-stress.mjs 1000`, `node tests/multiball-stress.mjs 1000`, `node tests/match-stress.mjs 1000`, `node scripts/offline.mjs`, `git diff --exit-code -- dist/e8-pinball.html`, and `node scripts/browser.mjs`. Owner playtest all seven new layouts, especially auxiliary flipper timing, return feeds, lock releases and real input shot reachability. Prior revision-1 results are historical only and do not qualify revision 2. Controlled starts are mechanism checks, not proof of ordinary-input reachability.
+
+## Revision-2 executed evidence
+
+[Adapter record](evidence/tables002/adapter.json) binds the source/package commit `af5903dba4958f79d3902397d9f35067ddb3b665`. Nine focused test bodies passed, including all 56 new table/mode/profile combinations and 64 rankings. All seven historical Geometry Machine receipts retained their original digests. Controlled ground launches completed all 16 route traversals (eight tables, two profiles); the actual sampled path lengths and entry/crest/exit ticks are in the receipt. These are controlled starts, not owner gameplay.
+
+The 56-run public-input seeded workload finished 19 games, capped the other 37 at 24,000 ticks, and reconstructed 1,134,182 simulated ticks with zero divergence.
+
+| Table | Finished/8 | Machine awards | Returns (all wire exits) | Locks | Multiball starts |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| critical-mass | 7/8 | 278 | 22 | 8 | 3 |
+| circuit-overdrive | 3/8 | 80 | 53 | 17 | 8 |
+| orbital-relay | 1/8 | 55 | 70 | 9 | 4 |
+| difference-engine | 3/8 | 12 | 25 | 9 | 3 |
+| copper-paula | 1/8 | 193 | 97 | 7 | 3 |
+| machine-dreams | 4/8 | 21 | 58 | 7 | 2 |
+| beyond-lattice | 0/8 | 15 | 22 | 8 | 4 |
+
+Native Node, Chromium, native package byte comparison, 1,000-run endurance and physical playtest remain unexecuted. Coverage gaps must not be represented as qualified features.
