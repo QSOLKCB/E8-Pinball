@@ -94,7 +94,7 @@ function toTable(p){
  // shot reachability still need playtest; no universal feasibility claim.
  const [l,r]=t.flippers,tip=f=>[f.x+f.length*Math.cos(f.rest),f.y+f.length*Math.sin(f.rest)];
  const a=tip(l),b=tip(r);
- if(b[0]-a[0]-l.r-r.r<2*t.ballRadius+4)fail('Resting lower flippers block the center drain');
+ if(b[0]<=a[0]||Math.hypot(b[0]-a[0],b[1]-a[1])-l.r-r.r<2*t.ballRadius+4)fail('Resting lower flippers block the center drain');
  for(const f of t.flippers)for(let i=0;i<=16;i++){
   const angle=f.rest+(f.active-f.rest)*i/16,x=f.x+f.length*Math.cos(angle),y=f.y+f.length*Math.sin(angle);
   if(x-f.r<12||x+f.r>309||y-f.r<18||y+f.r>462)fail('Flipper sweep leaves playfield');

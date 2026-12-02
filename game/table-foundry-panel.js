@@ -42,10 +42,10 @@ export function createTableFoundryPanel(){
  }
  const transport=make('div',null);transport.className='tf-toolbar';transport.append(profile,start,pause,stop,exportRun);
  const editor=make('div',null);editor.className='tf-editor';
- const selection=make('div',null);selection.className='tf-toolbar';selection.append(select,label('X',x),label('Y',y),label('Z',z),move);
+ const selectionTools=make('div',null);selectionTools.className='tf-toolbar';selectionTools.append(select,label('X',x),label('Y',y),label('Z',z),move);
  const tools=make('div',null);tools.className='tf-toolbar';tools.append(add,addBumper,addBat,remove,label('Gravity',gravity),tune);
  const projectTools=make('div',null);projectTools.className='tf-toolbar';projectTools.append(template,fresh,save,exportProject,label('Import project',projectFile));
- editor.append(projectTools,selection,tools,label('Full project definition',json),apply,label('Verify practice receipt',verifyFile));
+ editor.append(projectTools,selectionTools,tools,label('Full project definition',json),apply,label('Verify practice receipt',verifyFile));
  const stage=make('div',null);stage.className='tf-stage';stage.append(canvas,controls,transport,reading);
  const grid=make('div',null);grid.className='tf-grid';grid.append(stage,editor);
  host.append(make('p',null,'Clone any released table. Select a geometry handle and click the playfield to move it, or enter exact coordinates. Edit the JSON for radii, lengths, materials, route width, elevations and theme. The outer cabinet and spring shooter are protected. Practice is silent, solo and unranked.'),status,grid);
@@ -57,7 +57,7 @@ export function createTableFoundryPanel(){
   // Do not let stale applied geometry be mistaken for the draft.
   start.disabled=playing||dirty||!compiled;save.disabled=playing||dirty||!compiled;exportProject.disabled=playing||dirty||!compiled;
   pause.disabled=!playing||rec.state.phase==='over'||rec.state.tick>=PRACTICE_MAX_TICKS;pause.textContent=running?'Pause':'Resume';
-  stop.disabled=!playing;exportRun.disabled=running||!lastReceipt;for(const b of touchButtons)b.disabled=!running;
+  stop.disabled=!playing;z.disabled=playing||selection()?.group!=='route';exportRun.disabled=running||!lastReceipt;for(const b of touchButtons)b.disabled=!running;
  }
  function clearInput(){held.clear();taps.clear();cancel=true;previous=null;debt=0;}
  function halt(){running=false;clearInput();if(rec)lastReceipt=rec.finish();setControls();}
@@ -95,7 +95,7 @@ export function createTableFoundryPanel(){
   ctx.fillStyle='#e6e5d0';ctx.font='8px monospace';ctx.fillText('PROTECTED CABINET / EDITABLE HANDLES',20,478);
  }
  function accept(text,preferred){
-  const next=compileProject(text);compiled=next;dirty=false;
+  const next=compileProject(text);epoch++;compiled=next;dirty=false;
   json.value=JSON.stringify(next.project,null,2);gravity.value=String(next.project.mechanics.gravity);
   lastReceipt=null;status.textContent='Valid project · '+next.digest+' · structural validation, playtest required';
   reading.textContent=next.project.name+' · '+next.project.author+'\n'+next.table.rails.length+' rails · '+next.table.bumpers.length+' bumpers · '+next.table.flippers.length+' bats · '+next.table.route.points.length+' route nodes';
