@@ -3,7 +3,7 @@
 import {validateRouteBall,routeCoordinates,nudgeRoute} from './route.js';
 import {expireRouteRules,resetRouteRules} from './rules.js';
 import {TABLE} from './table.js';
-import {getTable,tableForState} from './tables.js';
+import {getTable,tableForState,bindPracticeTable} from './tables.js';
 import {createMachineProgress,advanceMachine} from './machine-rules.js';
 import {kineticEnergy,emitContact,springSpeed} from './mechanics.js';
 import {physicsTick,resolveStepOptions} from './physics.js';
@@ -14,7 +14,13 @@ export const INPUT = Object.freeze({LEFT:1,RIGHT:2,PLUNGER:4,NUDGE_LEFT:8,NUDGE_
 const shooterBall = (table=TABLE) => ({x:table.shooter.x,y:table.shooter.y,vx:0,vy:0,r:table.ballRadius,spin:0,layer:'field',z:0,...routeCoordinates()});
 
 export function createGame(seed=1,tableId=TABLE.id) {
-  const table=getTable(tableId);
+  return initialGame(seed,getTable(tableId));
+}
+export function createPracticeGame(seed,table){
+  if(table?.id!=='foundry-machine'||!Object.isFrozen(table))throw Error('Invalid practice table');
+  return bindPracticeTable(initialGame(seed,table),table);
+}
+function initialGame(seed,table){
   if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) throw new Error('Invalid seed');
   return {tick:0,seed,phase:'shooter',ballNumber:1,ball:shooterBall(table),charge:0,chargeTicks:0,
     inShooter:true,armedShot:false,saveAvailable:true,saveTicks:0,tilted:false,tiltHeat:0,

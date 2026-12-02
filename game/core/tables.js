@@ -41,5 +41,12 @@ export const TABLES=Object.freeze([TABLE,...designs.map(build)]);
 export const TABLE_IDS=Object.freeze(TABLES.map(t=>t.id));
 const byId=new Map(TABLES.map(t=>[t.id,t]));
 export function getTable(id=TABLE.id){const t=byId.get(id);if(!t)throw RangeError('Unknown table');return t;}
-export const tableForState=s=>getTable(s.tableId);
+// Practice definitions are bound to individual state objects, not registered
+// in the released catalogue or looked up by an untrusted table ID.
+const practiceTables=new WeakMap();
+export function bindPracticeTable(state,table){
+ if(table.id!=='foundry-machine'||!Object.isFrozen(table)||state.tableId!==table.id||practiceTables.has(state))throw Error('Invalid practice table binding');
+ practiceTables.set(state,table);return state;
+}
+export const tableForState=s=>practiceTables.get(s)??getTable(s.tableId);
 export const tableName=t=>t.machine?.name??'The Geometry Machine';
