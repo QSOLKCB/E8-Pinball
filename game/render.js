@@ -352,7 +352,7 @@ export function createRenderer(canvas,table) {
   ink.scale(back.width/table.width,back.height/table.height);
   if(table.machine)paintMachineField(ink,table);else paintField(ink,table);
   printHardware(ink,table);
-  const elevatedSheet=createRouteArt(canvas,table);
+  const elevatedSheet=table.route?createRouteArt(canvas,table):null;
   return {draw(state,options={}){
     ctx.setTransform(1,0,0,1,0,0);
     ctx.drawImage(back,0,0,canvas.width,canvas.height);
@@ -402,7 +402,7 @@ export function createRenderer(canvas,table) {
       }
     }
     for(const b of balls)if(b.layer==='field')steelBall(ctx,b);
-    ctx.drawImage(elevatedSheet,0,0,table.width,table.height);
+    if(elevatedSheet)ctx.drawImage(elevatedSheet,0,0,table.width,table.height);
     for(const b of balls)if(b.layer!=='field')steelBall(ctx,b);
     if(state.ascents || state.ball.layer!=='field'){
       fillBox(ctx,110,369,97,10,'#172624');

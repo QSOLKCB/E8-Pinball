@@ -1,0 +1,777 @@
+{
+  "browser": "Chrome/156.0.8078.79",
+  "mode": "headless",
+  "standaloneTransport": "http",
+  "hardware": {
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "os": "#1 SMP Fri Nov 20 00:21:14 UTC 2026",
+    "kernel": "6.18.64",
+    "node": "v24.22.3",
+    "viewport": [
+      1440,
+      900
+    ],
+    "scale": 1,
+    "devices": [
+      {
+        "vendorId": 65535,
+        "deviceId": 65535,
+        "vendorString": "Google Inc. (Google)",
+        "deviceString": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+        "driverVendor": "SwANGLE",
+        "driverVersion": "5.0.0"
+      }
+    ]
+  },
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+  "compositing": "disabled_software",
+  "hosted": {
+    "balls": [
+      "1",
+      "2",
+      "3"
+    ],
+    "frames": 2293,
+    "mode": "ended",
+    "score": 28675,
+    "summary": "Game over",
+    "digest": "1ccd6c8b",
+    "gameOverTrack": "high",
+    "lab": {
+      "choices": [
+        "rolling",
+        "rail",
+        "capsule",
+        "flipper",
+        "timing",
+        "plunger",
+        "bumper",
+        "sling",
+        "spin",
+        "high-speed",
+        "nudge",
+        "energy",
+        "rate",
+        "ramp",
+        "wire"
+      ],
+      "ticks": 18,
+      "guideEvents": {
+        "ramp-entry": 1,
+        "ascent": 1,
+        "wire-entry": 1,
+        "guide-wall": 1,
+        "wire-exit": 1,
+        "rail": 4,
+        "sling": 2,
+        "bumper": 1
+      }
+    },
+    "foundry": {
+      "workbenches": 4,
+      "editedMidi": 72,
+      "nativeAnalyserRms": 0.028284414971947232,
+      "mutedRms": 0,
+      "sampleRate": 44100,
+      "rootIndex": 120,
+      "rootFrames": 46080,
+      "pcmSHA256": "f947168492378b2b0713f182e5b6cbbf072793137991d54327a2bddd5c5bb1c3",
+      "wavBytes": 184364,
+      "rootRenderControlRoundTripMs": 29.889118999999482,
+      "activeDisplayFrameP95Ms": 1.1000000000349246,
+      "displaySamples": 24,
+      "editAndRenderTrials": 12,
+      "editAndRenderMedianMs": 29.100000000034925,
+      "editAndRenderMaxMs": 35.5,
+      "heapBefore": 4242888,
+      "heapAfterClose": 3676476,
+      "closed": true
+    },
+    "duel": {
+      "turns": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1
+      ],
+      "scores": [
+        48475,
+        14150
+      ],
+      "digest": "41f1d633",
+      "ticks": 7969,
+      "receipt": {
+        "schemaVersion": 3,
+        "gameVersion": "0.4.0",
+        "tableId": "geometry-machine",
+        "tableRevision": 6,
+        "profile": "arcade",
+        "playerCount": 2,
+        "simulation": {
+          "physicsVersion": "mechanical-precision-route-arcade-1",
+          "rulesVersion": "beyond-high-score-2",
+          "hz": 120,
+          "substeps": 3,
+          "maxImpacts": 3,
+          "railSolver": "swept-capsule-v1"
+        },
+        "seed": 1,
+        "inputs": [
+          [
+            0,
+            4
+          ],
+          [
+            26,
+            0
+          ],
+          [
+            1536,
+            4
+          ],
+          [
+            1549,
+            0
+          ],
+          [
+            2873,
+            4
+          ],
+          [
+            2899,
+            0
+          ],
+          [
+            4416,
+            4
+          ],
+          [
+            4430,
+            0
+          ],
+          [
+            5425,
+            4
+          ],
+          [
+            5451,
+            0
+          ],
+          [
+            6968,
+            4
+          ],
+          [
+            6982,
+            0
+          ]
+        ],
+        "ticks": 7969,
+        "finalScores": [
+          48475,
+          14150
+        ],
+        "finalScore": 48475,
+        "finalDigest": "41f1d633"
+      }
+    },
+    "multiball": {
+      "release": {
+        "state": {
+          "mode": "active",
+          "rules": "multiball",
+          "profile": "precision",
+          "tick": 2272,
+          "active": 0,
+          "players": [
+            {
+              "tick": 2272,
+              "phase": "playing",
+              "ball": 1,
+              "score": 14750,
+              "chargeTicks": 0,
+              "campaign": null,
+              "multiball": {
+                "balls": 3,
+                "locked": 0,
+                "ready": false,
+                "active": true,
+                "armed": false,
+                "targets": 0,
+                "starts": 1,
+                "jackpots": 0,
+                "collisions": 0,
+                "locks": 2
+              }
+            }
+          ]
+        },
+        "stage": "MULTIBALL MADNESS",
+        "progress": "3 balls live"
+      },
+      "verified": {
+        "gameVersion": "0.5.0",
+        "score": 124725,
+        "profile": "arcade",
+        "ticks": 6949,
+        "phase": "over",
+        "digest": "900bbaef"
+      }
+    },
+    "cabinet": {
+      "settings": {
+        "view": "deep",
+        "trim": "brass",
+        "glass": "reflective",
+        "lighting": "warm",
+        "resolution": "economy"
+      },
+      "callbackSamples": 120,
+      "callbackHz": 60,
+      "keyboard": 1,
+      "touch": 1,
+      "pausedTick": 4
+    },
+    "collection": [
+      {
+        "table": "critical-mass",
+        "title": "CRITICAL MASS",
+        "objective": false,
+        "stored": "critical-mass",
+        "tick": 0
+      },
+      {
+        "table": "circuit-overdrive",
+        "title": "CIRCUIT OVERDRIVE",
+        "objective": false,
+        "stored": "circuit-overdrive",
+        "tick": 0
+      },
+      {
+        "table": "orbital-relay",
+        "title": "ORBITAL RELAY",
+        "objective": false,
+        "stored": "orbital-relay",
+        "tick": 0
+      },
+      {
+        "table": "difference-engine",
+        "title": "THE DIFFERENCE ENGINE",
+        "objective": false,
+        "stored": "difference-engine",
+        "tick": 0
+      },
+      {
+        "table": "copper-paula",
+        "title": "COPPER & PAULA",
+        "objective": false,
+        "stored": "copper-paula",
+        "tick": 0
+      },
+      {
+        "table": "machine-dreams",
+        "title": "THE MACHINE DREAMS",
+        "objective": false,
+        "stored": "machine-dreams",
+        "tick": 0
+      },
+      {
+        "table": "beyond-lattice",
+        "title": "BEYOND THE LATTICE",
+        "objective": false,
+        "stored": "beyond-lattice",
+        "tick": 0
+      },
+      {
+        "table": "geometry-machine",
+        "title": "THEGEOMETRYMACHINE",
+        "objective": true,
+        "stored": "geometry-machine",
+        "tick": 0
+      }
+    ],
+    "theatre": {
+      "final": "The Geometry Machine\nmultiball · precision · producer 0.5.0\nTick 2272 / 2272 · 18.933 s\nPlayer 1 / 1 · playing\nScores 14750\nInput mask 0\nState digest 9a4af9c3\nFinal verified digest 9a4af9c3\nBall 0:1 · field\n  x 50.20 y 96.42 z 0.00\n  vx 1.200 vy 2.433\nBall 0:2 · field\n  x 72.10 y 95.82 z 0.00\n  vx 2.100 vy 2.833\nBall 0:3 · field\n  x 331.00 y 446.11 z 0.00\n  vx 0.000 vy -8.876",
+      "total": "Championship complete · 2213 / 8,000 points · 221,475 total score"
+    },
+    "routeAudio": {
+      "track": "copper",
+      "pattern": 1,
+      "row": 14,
+      "effectsStyle": "steel",
+      "channels": [
+        21,
+        16,
+        11,
+        28
+      ],
+      "voices": 2,
+      "rolling": 1,
+      "musicSources": 1,
+      "pendingTrack": "steel",
+      "lastCue": "rail",
+      "cueCounts": {
+        "start": 1,
+        "plunger-compress": 1,
+        "launch": 1,
+        "rail": 6,
+        "rollover": 5,
+        "bumper": 2,
+        "glance": 1,
+        "flip": 1,
+        "tip": 1,
+        "flipper-stop": 1,
+        "ramp-entry": 1,
+        "flipper-release": 1,
+        "brass-wall": 1,
+        "spring": 1,
+        "score-pair": 1,
+        "wire-entry": 1,
+        "guide-wall": 1,
+        "wire-exit": 1
+      },
+      "maxRolling": 1,
+      "maxMusicSources": 2,
+      "queue": 0,
+      "maxVoices": 3,
+      "maxQueue": 2,
+      "dropped": 0,
+      "stolen": 0,
+      "late": 0,
+      "buffers": 23,
+      "device": "running"
+    },
+    "routeScore": 1825,
+    "legacyResult": "Verified · 15,625 points · 70310ac2",
+    "resourceCount": 57,
+    "sampleRate": 44100,
+    "liveRms": 0.005768946669744485,
+    "mutedRms": 0
+  },
+  "offline": {
+    "balls": [
+      "1",
+      "2",
+      "3"
+    ],
+    "frames": 2293,
+    "mode": "ended",
+    "score": 28675,
+    "summary": "Game over",
+    "digest": "1ccd6c8b",
+    "gameOverTrack": "high",
+    "lab": {
+      "choices": [
+        "rolling",
+        "rail",
+        "capsule",
+        "flipper",
+        "timing",
+        "plunger",
+        "bumper",
+        "sling",
+        "spin",
+        "high-speed",
+        "nudge",
+        "energy",
+        "rate",
+        "ramp",
+        "wire"
+      ],
+      "ticks": 18,
+      "guideEvents": {
+        "ramp-entry": 1,
+        "ascent": 1,
+        "wire-entry": 1,
+        "guide-wall": 1,
+        "wire-exit": 1,
+        "rail": 4,
+        "sling": 2,
+        "bumper": 1
+      }
+    },
+    "foundry": {
+      "workbenches": 4,
+      "editedMidi": 72,
+      "nativeAnalyserRms": 0.026991686251540824,
+      "mutedRms": 0,
+      "sampleRate": 44100,
+      "rootIndex": 120,
+      "rootFrames": 46080,
+      "pcmSHA256": "f947168492378b2b0713f182e5b6cbbf072793137991d54327a2bddd5c5bb1c3",
+      "wavBytes": 184364,
+      "rootRenderControlRoundTripMs": 21.751750000003085,
+      "activeDisplayFrameP95Ms": 0.5999999999767169,
+      "displaySamples": 24,
+      "editAndRenderTrials": 12,
+      "editAndRenderMedianMs": 26.600000000034925,
+      "editAndRenderMaxMs": 34,
+      "heapBefore": 3265500,
+      "heapAfterClose": 3215356,
+      "closed": true
+    },
+    "duel": {
+      "turns": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1
+      ],
+      "scores": [
+        48475,
+        14150
+      ],
+      "digest": "41f1d633",
+      "ticks": 7969,
+      "receipt": {
+        "schemaVersion": 3,
+        "gameVersion": "0.4.0",
+        "tableId": "geometry-machine",
+        "tableRevision": 6,
+        "profile": "arcade",
+        "playerCount": 2,
+        "simulation": {
+          "physicsVersion": "mechanical-precision-route-arcade-1",
+          "rulesVersion": "beyond-high-score-2",
+          "hz": 120,
+          "substeps": 3,
+          "maxImpacts": 3,
+          "railSolver": "swept-capsule-v1"
+        },
+        "seed": 1,
+        "inputs": [
+          [
+            0,
+            4
+          ],
+          [
+            26,
+            0
+          ],
+          [
+            1536,
+            4
+          ],
+          [
+            1549,
+            0
+          ],
+          [
+            2873,
+            4
+          ],
+          [
+            2899,
+            0
+          ],
+          [
+            4416,
+            4
+          ],
+          [
+            4430,
+            0
+          ],
+          [
+            5425,
+            4
+          ],
+          [
+            5451,
+            0
+          ],
+          [
+            6968,
+            4
+          ],
+          [
+            6982,
+            0
+          ]
+        ],
+        "ticks": 7969,
+        "finalScores": [
+          48475,
+          14150
+        ],
+        "finalScore": 48475,
+        "finalDigest": "41f1d633"
+      }
+    },
+    "multiball": {
+      "release": {
+        "state": {
+          "mode": "active",
+          "rules": "multiball",
+          "profile": "precision",
+          "tick": 2272,
+          "active": 0,
+          "players": [
+            {
+              "tick": 2272,
+              "phase": "playing",
+              "ball": 1,
+              "score": 14750,
+              "chargeTicks": 0,
+              "campaign": null,
+              "multiball": {
+                "balls": 3,
+                "locked": 0,
+                "ready": false,
+                "active": true,
+                "armed": false,
+                "targets": 0,
+                "starts": 1,
+                "jackpots": 0,
+                "collisions": 0,
+                "locks": 2
+              }
+            }
+          ]
+        },
+        "stage": "MULTIBALL MADNESS",
+        "progress": "3 balls live"
+      },
+      "verified": {
+        "gameVersion": "0.5.0",
+        "score": 124725,
+        "profile": "arcade",
+        "ticks": 6949,
+        "phase": "over",
+        "digest": "900bbaef"
+      }
+    },
+    "cabinet": {
+      "settings": {
+        "view": "deep",
+        "trim": "brass",
+        "glass": "reflective",
+        "lighting": "warm",
+        "resolution": "economy"
+      },
+      "callbackSamples": 120,
+      "callbackHz": 60,
+      "keyboard": 1,
+      "touch": 1,
+      "pausedTick": 4
+    },
+    "collection": [
+      {
+        "table": "critical-mass",
+        "title": "CRITICAL MASS",
+        "objective": false,
+        "stored": "critical-mass",
+        "tick": 0
+      },
+      {
+        "table": "circuit-overdrive",
+        "title": "CIRCUIT OVERDRIVE",
+        "objective": false,
+        "stored": "circuit-overdrive",
+        "tick": 0
+      },
+      {
+        "table": "orbital-relay",
+        "title": "ORBITAL RELAY",
+        "objective": false,
+        "stored": "orbital-relay",
+        "tick": 0
+      },
+      {
+        "table": "difference-engine",
+        "title": "THE DIFFERENCE ENGINE",
+        "objective": false,
+        "stored": "difference-engine",
+        "tick": 0
+      },
+      {
+        "table": "copper-paula",
+        "title": "COPPER & PAULA",
+        "objective": false,
+        "stored": "copper-paula",
+        "tick": 0
+      },
+      {
+        "table": "machine-dreams",
+        "title": "THE MACHINE DREAMS",
+        "objective": false,
+        "stored": "machine-dreams",
+        "tick": 0
+      },
+      {
+        "table": "beyond-lattice",
+        "title": "BEYOND THE LATTICE",
+        "objective": false,
+        "stored": "beyond-lattice",
+        "tick": 0
+      },
+      {
+        "table": "geometry-machine",
+        "title": "THEGEOMETRYMACHINE",
+        "objective": true,
+        "stored": "geometry-machine",
+        "tick": 0
+      }
+    ],
+    "theatre": {
+      "final": "The Geometry Machine\nmultiball · precision · producer 0.5.0\nTick 2272 / 2272 · 18.933 s\nPlayer 1 / 1 · playing\nScores 14750\nInput mask 0\nState digest 9a4af9c3\nFinal verified digest 9a4af9c3\nBall 0:1 · field\n  x 50.20 y 96.42 z 0.00\n  vx 1.200 vy 2.433\nBall 0:2 · field\n  x 72.10 y 95.82 z 0.00\n  vx 2.100 vy 2.833\nBall 0:3 · field\n  x 331.00 y 446.11 z 0.00\n  vx 0.000 vy -8.876",
+      "total": "Championship complete · 2213 / 8,000 points · 221,475 total score"
+    },
+    "routeAudio": {
+      "track": "copper",
+      "pattern": 1,
+      "row": 14,
+      "effectsStyle": "steel",
+      "channels": [
+        21,
+        16,
+        11,
+        28
+      ],
+      "voices": 2,
+      "rolling": 1,
+      "musicSources": 1,
+      "pendingTrack": "steel",
+      "lastCue": "rail",
+      "cueCounts": {
+        "start": 1,
+        "plunger-compress": 1,
+        "launch": 1,
+        "rail": 6,
+        "rollover": 5,
+        "bumper": 2,
+        "glance": 1,
+        "flip": 1,
+        "tip": 1,
+        "flipper-stop": 1,
+        "ramp-entry": 1,
+        "flipper-release": 1,
+        "brass-wall": 1,
+        "spring": 1,
+        "score-pair": 1,
+        "wire-entry": 1,
+        "guide-wall": 1,
+        "wire-exit": 1
+      },
+      "maxRolling": 1,
+      "maxMusicSources": 2,
+      "queue": 2,
+      "maxVoices": 3,
+      "maxQueue": 2,
+      "dropped": 0,
+      "stolen": 0,
+      "late": 0,
+      "buffers": 23,
+      "device": "running"
+    },
+    "routeScore": 1825,
+    "legacyResult": "Verified · 15,625 points · 70310ac2",
+    "resourceCount": 1,
+    "sampleRate": 44100,
+    "liveRms": 0.0055462352693991445,
+    "mutedRms": 0
+  },
+  "render": {
+    "frames": 150,
+    "bitmap": [
+      720,
+      988
+    ],
+    "drawMedianMs": 0.20000000001164153,
+    "drawP95Ms": 0.6000000000349246,
+    "rafP95Ms": 16.799999999999727,
+    "meanFps": 58.82583630730622
+  },
+  "overlay": {
+    "frames": 150,
+    "canvas": [
+      600,
+      540
+    ],
+    "drawMedianMs": 0.20000000001164153,
+    "drawP95Ms": 0.30000000004656613
+  },
+  "copper": {
+    "size": [
+      120,
+      25
+    ],
+    "draws": 2000,
+    "batchMedianMs": 0.023999999999650756,
+    "batchP95Ms": 0.028000000000465663
+  },
+  "liveGame": {
+    "tracks": [
+      "copper",
+      "steel",
+      "high"
+    ],
+    "audio": {
+      "track": "steel",
+      "pattern": 0,
+      "row": 12,
+      "effectsStyle": "steel",
+      "channels": [
+        16,
+        0,
+        0,
+        20
+      ],
+      "voices": 2,
+      "rolling": 1,
+      "musicSources": 1,
+      "pendingTrack": "",
+      "lastCue": "spring",
+      "cueCounts": {
+        "start": 1,
+        "plunger-compress": 2,
+        "launch": 2,
+        "rail": 38,
+        "rollover": 12,
+        "flip": 48,
+        "flipper-stop": 48,
+        "flipper-release": 48,
+        "score-pair": 7,
+        "spring": 47,
+        "target": 8,
+        "bumper": 17,
+        "sling": 9,
+        "award": 4,
+        "glance": 3,
+        "ramp-entry": 2,
+        "brass-wall": 3,
+        "wire-entry": 2,
+        "wire-exit": 2,
+        "heel": 1,
+        "tip": 1
+      },
+      "maxRolling": 1,
+      "maxMusicSources": 2,
+      "queue": 0,
+      "maxVoices": 12,
+      "maxQueue": 8,
+      "dropped": 0,
+      "stolen": 0,
+      "late": 1,
+      "buffers": 28,
+      "device": "running"
+    },
+    "reactiveLamps": true,
+    "elapsedMs": 15016.099999999999,
+    "frames": 895,
+    "liveFrames": 882,
+    "completedGames": 0,
+    "previousScore": 0,
+    "rafP50Ms": 16.699999999999818,
+    "rafP99Ms": 16.80000000000109,
+    "meanFps": 59.60269310939592,
+    "rafP95Ms": 16.799999999999272,
+    "maxIntervalMs": 50,
+    "finalPhase": "playing",
+    "score": 15650
+  }
+}

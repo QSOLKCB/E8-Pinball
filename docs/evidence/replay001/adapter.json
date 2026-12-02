@@ -1,0 +1,156 @@
+{
+  "testedSourceCommit": "342bf717597b1b36d6bf3236f3ffd6b72e3f2ed2",
+  "kind": "Isolated V8 adapter; not native Node/Chromium",
+  "historical": [
+    {
+      "path": "tests/fixtures/geometry-v010.json",
+      "ticks": 3036,
+      "digest": "70310ac2",
+      "checkpoints": 6
+    },
+    {
+      "path": "tests/fixtures/geometry-v020.json",
+      "ticks": 2727,
+      "digest": "a974c90d",
+      "checkpoints": 5
+    },
+    {
+      "path": "tests/fixtures/weyl-ascent.json",
+      "ticks": 446,
+      "digest": "685500aa",
+      "checkpoints": 1
+    },
+    {
+      "path": "tests/fixtures/weyl-rollback.json",
+      "ticks": 398,
+      "digest": "ce3419e8",
+      "checkpoints": 1
+    },
+    {
+      "path": "tests/fixtures/beyond-finale.json",
+      "ticks": 8105,
+      "digest": "4fd1d1eb",
+      "checkpoints": 14
+    },
+    {
+      "path": "tests/fixtures/multiball-release.json",
+      "ticks": 2272,
+      "digest": "9a4af9c3",
+      "checkpoints": 4
+    },
+    {
+      "path": "tests/fixtures/multiball-complete.json",
+      "ticks": 6949,
+      "digest": "900bbaef",
+      "checkpoints": 12
+    }
+  ],
+  "championship": {
+    "profile": "arcade",
+    "rounds": [
+      {
+        "tableId": "geometry-machine",
+        "score": 31450,
+        "ticks": 2727,
+        "digest": "fa63b352",
+        "points": 314,
+        "medal": "Bronze"
+      },
+      {
+        "tableId": "critical-mass",
+        "score": 18900,
+        "ticks": 1300,
+        "digest": "faee8db3",
+        "points": 189,
+        "medal": "Finisher"
+      },
+      {
+        "tableId": "circuit-overdrive",
+        "score": 45925,
+        "ticks": 6633,
+        "digest": "cbfa7389",
+        "points": 459,
+        "medal": "Bronze"
+      },
+      {
+        "tableId": "orbital-relay",
+        "score": 24475,
+        "ticks": 4194,
+        "digest": "c064e111",
+        "points": 244,
+        "medal": "Finisher"
+      },
+      {
+        "tableId": "difference-engine",
+        "score": 52800,
+        "ticks": 9699,
+        "digest": "ab25b923",
+        "points": 528,
+        "medal": "Silver"
+      },
+      {
+        "tableId": "copper-paula",
+        "score": 45425,
+        "ticks": 4437,
+        "digest": "bc41f675",
+        "points": 454,
+        "medal": "Bronze"
+      },
+      {
+        "tableId": "machine-dreams",
+        "score": 2000,
+        "ticks": 824,
+        "digest": "061453b7",
+        "points": 20,
+        "medal": "Finisher"
+      },
+      {
+        "tableId": "beyond-lattice",
+        "score": 375,
+        "ticks": 2199,
+        "digest": "9fac200f",
+        "points": 3,
+        "medal": "Finisher"
+      }
+    ],
+    "points": 2211,
+    "score": 221350,
+    "complete": true,
+    "nextTable": null
+  },
+  "standaloneModules": 55,
+  "standaloneBytes": 591127,
+  "finalTestedSourceCommit": "5e87ab953fef591fbda926333bf04a1a1558cf5c",
+  "focusedTests": [
+    {
+      "name": "theatre reconstructs historical fixtures with bounded checkpoints, backwards seeks and detached readings",
+      "pass": true
+    },
+    {
+      "name": "multiball checkpoint seeks preserve live slot identity and reconstruction",
+      "pass": true
+    },
+    {
+      "name": "duel handoff and collection modes reconstruct exact model digests at arbitrary ticks",
+      "pass": true
+    },
+    {
+      "name": "divergent and malformed replay files never expose a frame",
+      "pass": true
+    },
+    {
+      "name": "championship advances only by verified ordered completed rounds; totals are derived",
+      "pass": true
+    },
+    {
+      "name": "championship storage is isolated and unavailable storage is recoverable",
+      "pass": true
+    }
+  ],
+  "browserContractSyntaxChecked": true,
+  "limits": [
+    "Adapter executes production module bodies with transformed imports and a UTF-8 byte-count shim, not native ESM.",
+    "Browser contracts authored and syntax-checked, not executed.",
+    "Native packager byte comparison and physical owner play remain outstanding."
+  ]
+}

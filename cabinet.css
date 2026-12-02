@@ -184,7 +184,7 @@ dialog:has(.physics-lab){width:min(840px,96vw);max-height:94svh;padding:18px 22p
   #dialog-body .lab-description{font-size:10px}
 }
 
-.track-select{display:grid;gap:4px;width:100%;font:600 10px var(--mono);color:var(--dim)}
+.track-select{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;width:100%;font:600 10px var(--mono);color:var(--dim)}
 .track-select select{max-width:100%;padding:5px 7px;color:var(--ink);background:#1c2622;border:1px solid var(--hair);font:12px var(--mono)}
 
 .copper-insert{margin-top:17px;background:#141e1a;border:1px solid #52574a;padding:10px 12px;color:#b7b6a0;font:600 9px/1.5 var(--mono);letter-spacing:.055em}
@@ -350,3 +350,26 @@ body[data-table]:not([data-table=geometry-machine]) #machine-title{color:var(--m
 #dialog-body .machine-list li.selected{background:#303024;border-color:#a48c61;color:#ffe1ad}
 #dialog-body .machine-list li button{margin:0;text-align:left;padding:5px;font-size:12px;white-space:normal}
 #dialog-body .machine-list li button[aria-pressed=true]{opacity:1;border-color:#a48c61;color:#ffe1ad}
+
+/* Replay Theatre and championship: isolated dialog surfaces. */
+dialog:has(.replay-theatre){width:min(900px,96vw);max-height:94svh;padding:16px 20px}
+dialog:has(.championship-panel){width:min(650px,96vw);max-height:92svh}
+.replay-theatre,.championship-panel{font:12px/1.5 var(--mono);color:#d0d5c6}
+.replay-theatre label,.championship-panel label{display:block;margin:8px 0;overflow-wrap:anywhere}
+.replay-theatre input[type=file],.championship-panel input[type=file]{max-width:100%}
+.replay-theatre output,.championship-panel output{display:block;color:#e8c491;margin:8px 0;overflow-wrap:anywhere}
+#theatre-timeline{width:100%;accent-color:#d4b981}
+.theatre-transport{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin:8px 0}
+#dialog-body .theatre-transport button{margin:0;font:600 11px var(--mono)}
+.theatre-transport select,.championship-panel select{background:#172824;color:var(--ink);padding:5px;border:1px solid var(--hair)}
+.theatre-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,.65fr);gap:10px}
+#theatre-canvas{display:block;width:100%;height:auto;max-height:55svh;object-fit:contain;background:#142323}
+#theatre-reading{white-space:pre-wrap;overflow-wrap:anywhere;background:#101b18;border:1px solid #405448;margin:0;padding:9px;font:11px/1.55 var(--mono)}
+.tour-rounds{display:grid;gap:5px;padding-left:22px!important}
+.tour-rounds li{border-bottom:1px solid #405448}
+.tour-rounds small{display:block;color:#d9bd8c}
+@media(max-width:570px){.theatre-grid{grid-template-columns:1fr}#theatre-canvas{max-height:42svh}dialog:has(.replay-theatre){padding:10px}}
+/* Eight menu entries must fit short portrait and desktop cabinet bounds. */
+@media(max-width:1250px){.topbar nav{gap:3px}.topbar nav button{padding:6px}.topbar nav button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media(max-width:420px){.topbar{gap:4px;padding-inline:5px}.topbar nav{gap:1px}.topbar nav button{padding:4px}.topbar nav svg{width:16px;height:16px}.brand span{font-size:16px}.brand svg{width:32px}}
+@media(max-width:350px){.brand{gap:4px}.brand svg{width:24px}}

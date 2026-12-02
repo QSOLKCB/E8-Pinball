@@ -1,6 +1,12 @@
 # Changelog
 
-## v0.7.0 candidate · The Eight Machines
+## v0.8.0 candidate · Replay Theatre & Championships
+
+- Adds read-only verified schema-1–5 visual playback, tick stepping, seeking, playback speeds and bounded per-ball trajectory inspection.
+- Adds an ordered eight-machine Beyond Solo championship with fixed seed/profile, derived points and medals, verified completed-round receipts, local persistence and JSON import/export.
+- Preserves all gameplay mechanics and ranking identities. No new runtime dependencies.
+
+## v0.7.0 · The Eight Machines
 
 - Replaces the shared ramp and lower hardware on the seven unreleased tables with independent revision-2 paths, moving bats, bumper counts, return channels, guide islands and lock geometry. Original Geometry Machine remains unchanged.
 - Adds upper auxiliary bats to three machines and one/two-scoop locks with two/three-target arming. New layout-2 rankings and replay identities reject stale candidate receipts.
