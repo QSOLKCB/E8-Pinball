@@ -2,11 +2,13 @@
 
 *Eight dimensions. One steel ball. Infinite possibilities.*
 
-A lost 1996 arcade cabinet, imagined by QSOL-IMC. **The Geometry Machine** is the first of eight proposed original machines. Shoot the side targets to light the dimension bank, collect roots and open the upper orbit for a Gosset jackpot. One early ball save gives you a second chance. The other seven cabinets appear in the collection menu as future machines.
+A lost 1996 arcade cabinet, imagined by QSOL-IMC. **The Geometry Machine** is the first of eight proposed original machines: a deterministic, E8-inspired pinball table with physical ramps, original chip music, a playable wizard campaign and local two-player competition. Shoot the side targets to light the dimension bank, collect roots and open the upper orbit for a Gosset jackpot. One early ball save gives you a second chance. The other seven cabinets appear in the collection menu as future machines.
 
 ![The ball crossing the chrome Gosset Return after a timed right-flipper shot](docs/evidence/phys002/gosset-return.png)
 
-**[Play E8 Pinball on GitHub Pages](https://qsolkcb.github.io/E8-Pinball/)** · [v0.3.1 release notes](https://github.com/QSOLKCB/E8-Pinball/releases/tag/v0.3.1)
+**[Play E8 Pinball on GitHub Pages](https://qsolkcb.github.io/E8-Pinball/)** · [Latest published release: v0.3.1](https://github.com/QSOLKCB/E8-Pinball/releases/tag/v0.3.1) · [Changelog](CHANGELOG.md)
+
+**Current development milestone:** v0.4.0 — Beyond the High Score ([merged PR #9](https://github.com/QSOLKCB/E8-Pinball/pull/9)). Release tagging and remaining device acceptance are separate from the merged implementation.
 
 ## Play
 
@@ -21,7 +23,7 @@ For local development, run `uv run --no-project python -m http.server 3000 --bin
 
 | Action | Keyboard |
 | --- | --- |
-| Start | Enter, or press a play control in attract mode |
+| Start / confirm player handoff | Enter, or the cabinet Start control; a play control also starts from attract mode |
 | Flip left / right | Left / Right Shift, A / D, or left / right arrow |
 | Plunge | Hold Space, release to launch. The skill band runs from 42% through 62%. |
 | Nudge | Z left, X or N right |
@@ -29,13 +31,42 @@ For local development, run `uv run --no-project python -m http.server 3000 --bin
 
 Touch controls sit below the table on small screens. Standard gamepads use the shoulder buttons for flippers and A for the plunger. See [controls](docs/CONTROLS.md).
 
-## Beyond the High Score · v0.4.0 candidate
+## Beyond the High Score · v0.4.0 (merged candidate)
 
-Choose **Game rules** in the scoreboard: Beyond · Solo (default), Beyond · 2 players, or Vector Rush · Classic. In Beyond, link distinct numbered targets, upper-orbit completions and Gosset Returns inside a six-second rolling window for escalating chain rewards. Complete four timed challenges to reach the two wizard modes and repeat the campaign for a new cycle.
+Three ways to play, selectable under **Game rules** before starting:
 
-Two players take alternating turns, three balls each. A saved ball stays with its owner. The next player explicitly presses Start or Enter after each real drain; their score, dimension bank and campaign progress are independent. Both players use the selected flipper profile. Classic, Beyond solo and duel rankings are separate for each mechanical profile. All prior replay formats remain verifiable.
+| Mode | Rules |
+| --- | --- |
+| Beyond · Solo (default) | Three-ball campaign with escalating shot chains and repeatable wizard cycles. |
+| Beyond · 2 players | Local, alternating three-ball games with independent player progress and a winner/tie summary. |
+| Vector Rush · Classic | The original released rules, with the existing mechanical profiles and replay identities preserved. |
 
-Eleven original stereo chip reward phrases use the existing VANILLAJS mixer. The campaign display shows the challenge, timer, remaining shots, chain and wizard cycles. See [rules and qualification](docs/BEYOND_HIGH_SCORE.md).
+### Campaign and wizard modes
+
+Link distinct numbered dimension targets, completed upper orbits and eligible Gosset Returns inside a six-second rolling window. Each new shot extends the chain and earns an escalating bonus; duplicates neither score a chain bonus nor extend the window. A ten-shot chain is possible.
+
+| Stage | Objective | Deadline | Completion award |
+| --- | --- | --- | --- |
+| Dimension Relay | Three distinct numbered targets | 18 s | 3,000 |
+| Vector Circuit | Upper orbit and eligible Gosset Return | 25 s | 5,000 |
+| Root Storm · Wizard I | Four distinct numbered targets | 25 s | 7,500 + 750 per new target |
+| Gosset Finale · Wizard II | Upper orbit and eligible Gosset Return | 30 s | 15,000 |
+
+Deadlines start at the first qualifying shot and use fixed simulation ticks, not wall-clock time. Failed stages can be retried; a completed finale begins a fresh wizard cycle. Tilt, ball save and actual drain clear unfinished objectives and shot chains while preserving completed stages. A disqualified wire exit earns no campaign credit. The challenge HUD shows the active stage, remaining shots, timer, chain and wizard cycles.
+
+### Local two-player competition
+
+Both players share the selected flipper profile and seed, but have independent physical state, score, dimension bank and campaign progress. A real drain alternates turns; a saved ball stays with its owner. Release the outgoing controls and press **Start** or **Enter** to hand over. Simulation time stops during the handoff and the first incoming tick is deliberately neutral.
+
+The final scorecard names the winner or declares a tie. Classic, Beyond Solo and Beyond Duel each have separate local rankings for Arcade and Precision (six categories). No online account, server or network multiplayer is required.
+
+### Sound and replay
+
+Eleven original stereo chip reward phrases use the pinned VANILLAJS mixer and bounded effects bus. The existing Effects mute, master volume and Steel style remain available. The outgoing player's earned drain and bonus cues play once during handoff; the final music cue is reserved for the end of the match.
+
+Beyond recordings use schema 3, producer 0.4.0, rules identity `beyond-high-score-2` and table revision 5 (Precision) or 6 (Arcade). Receipts bind player count, mechanical identity, seed, tick-indexed input, ordered scores and a full-match digest. The original schema-1/2 verifiers and Classic recording identities are preserved; earlier unreleased `beyond-high-score-1` receipts are rejected. Replay verification never writes to the rankings.
+
+[Full rules card and qualification](docs/BEYOND_HIGH_SCORE.md) · [Replay compatibility](docs/REPLAY_COMPATIBILITY.md) · [Seeded wizard-cycle witness](tests/fixtures/beyond-finale.json)
 
 ## Arcade polish · v0.3.1
 
@@ -55,13 +86,13 @@ Choose a **Soundtrack** beside the cabinet volume. Try *Eightfold: Copper Editio
 
 Aim at the brass **Weyl Ascent** just above the right flipper. A strong shot climbs to the crest, scores 1,000 points and rides the **Gosset Return** to the left inlane. A weak shot rolls back. After a return, shoot the opposite bank or orbit within six seconds for a Symmetry Circuit. The cabinet then names the next target for a Precision Bonus. [Ramp mechanics and awards](docs/RAMP_MECHANICS.md)
 
-Open **Physics lab** in the cabinet menu to run repeatable bench experiments against the production solver, step one tick, inspect contacts and export measurements. The **High scores** menu includes a local replay verifier for v0.1.0, v0.2.0 and v0.3.0 recordings. [Laboratory guide](docs/PHYSICS_LAB.md) · [Replay compatibility](docs/REPLAY_COMPATIBILITY.md)
+Open **Physics lab** in the cabinet menu to run repeatable bench experiments against the production solver, step one tick, inspect contacts and export measurements. The **High scores** menu includes a local replay verifier for historical v0.1.0–v0.3.1 recordings and current Beyond schema-3 receipts. [Laboratory guide](docs/PHYSICS_LAB.md) · [Replay compatibility](docs/REPLAY_COMPATIBILITY.md)
 
 ## Inside the machine
 
-- One three-ball table with a spring plunger, moving flippers, three powered bumpers, two slings, side targets, return lanes, rollovers and an upper orbit.
+- One playable table with three balls per player, a spring plunger, moving flippers, three powered bumpers, two slings, side targets, return lanes, rollovers and an upper orbit.
 - Integer enumeration of all 240 scaled E8 roots. Gameplay assigns them as collectibles. Each newly lit dimension builds a ball-end bonus. Mirrored and ascending shots award extra points.
-- A painted playfield, original amber matrix numerals, mechanical animation and a silent attract game. The classic four-bar *Eightfold* and six new four-channel arrangements accompany the ball, with independent music and effects switches and a master level.
+- A painted playfield, original amber matrix numerals, mechanical animation and a silent attract game. The classic four-bar *Eightfold*, six Copper-era four-channel arrangements and Vector Rush accompany the ball, with independent music and effects switches, a master level and Beyond reward phrases.
 - Bounded 120 Hz simulation, tick-indexed input recording, a game-over scorecard and a downloadable replay receipt. High scores persist in the local browser when storage is available.
 - The simulation and input build on Games2's Orbital Pinball. The vendored VANILLAJS clock is byte-identical to its predecessor in that cabinet. The receipt includes the exact revisions, original paths, hashes and licences. [Upstream inspection](docs/UPSTREAM.md) · [Engine receipt](vendor/ENGINE_PIN.json)
 
@@ -71,6 +102,7 @@ Use Node 22 or later. The browser harness drives a temporary local Chrome profil
 
 ```sh
 node --test tests/*.test.mjs
+node tests/match-stress.mjs 1000
 node --expose-gc tests/core-stress.mjs 1000
 node tests/route-endurance.mjs 1000
 node tests/mechanics-stress.mjs 1000
@@ -78,11 +110,43 @@ node --expose-gc tests/tracker-qualification.mjs 1000
 node --expose-gc tests/audio-endurance.mjs mechanical 1000
 node --expose-gc tests/audio-endurance.mjs lifecycle 1000
 node scripts/offline.mjs
+git diff --exit-code -- dist/e8-pinball.html
 node scripts/browser.mjs
+E8_REPLAY_MATRIX=/tmp/e8-replay-matrix.json node scripts/browser.mjs
+node scripts/replay.mjs tests/fixtures/beyond-finale.json
 node scripts/replay.mjs path/to/e8-geometry-replay.json
 ```
 
-Read the [verification record](docs/VERIFICATION.md) for workloads, measured results and outstanding hardware checks. The simulation uses JavaScript floating point. Replay verification covers the tested runtime.
+### Recorded PR #9 qualification
+
+| Check | Recorded result |
+| --- | --- |
+| Native Node regressions | 104 passed, 0 failed |
+| Seeded matches | 1,000 matches / 1,500 player games across both flipper profiles |
+| Deterministic simulation and replay | 5,729,916 ticks each; 2,500 neutral handoffs |
+| Campaign coverage | 1,333 relays, 239 circuits, 81 Root Storms, 8 Gosset Finales |
+| Audio lifecycle | 1,000 trials passed |
+| Chromium | Hosted and disconnected HTTP standalone duel receipts identical; 12-case audio/replay matrix passed |
+| Offline packaging | Two identical builds; 44 modules, 464,445 bytes |
+
+These are recorded results from [PR #9's correction evidence](docs/evidence/rules001/pr9/qualification.json), not a new test run. Managed Chromium blocked actual `file://` navigation, so standalone qualification used a local HTTP load followed by network isolation. Physical controller, display, speaker and owner playtest acceptance remain separate gates. The simulation uses JavaScript floating point; verification establishes reproducibility in the tested runtime, not universal cross-browser equivalence.
+
+Read the [verification record](docs/VERIFICATION.md) and [Beyond qualification commands](docs/BEYOND_HIGH_SCORE.md) for the full workload and remaining checks.
+
+## Roadmap · The Lost Arcade Collection
+
+The first five milestones culminate in the merged Beyond campaign. The remaining proposed releases are:
+
+| Version | Mission | Scope |
+| --- | --- | --- |
+| v0.5.0 | E8-MULTI-001 · Multiball Madness | Physical locks, multiball collisions and releases |
+| v0.6.0 | E8-CABINET-001 · The Virtual Arcade Cabinet | Cabinet options, 2.5D rendering and hardware characterisation |
+| v0.7.0 | E8-TABLES-001 · The Eight Machines | Seven additional hand-tuned tables |
+| v0.8.0 | E8-REPLAY-001 · Replay Theatre & Championships | Frame stepping, trajectory inspection and championship progression |
+| v0.9.0 | E8-FOUNDRY-001 · The Table Foundry | Custom table creation and creator interoperability |
+| v1.0.0 | The Lost Arcade Collection | Eight-machine collection and release qualification |
+
+Multiball is deliberately outside v0.4.0. See the [full roadmap](ROADMAP.md).
 
 ## Deployment and licence
 
