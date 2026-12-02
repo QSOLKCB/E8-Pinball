@@ -29,3 +29,19 @@ node scripts/browser.mjs
 ```
 
 Owner acceptance: play all machines and both profiles, inspect layouts, flipper feel, drains, multiball capture/release, shot reachability and music on physical hardware. Synthetic rule tests establish arithmetic, not public-input reachability. Report actual seeded coverage and outstanding goals rather than claiming unmeasured results.
+
+## Recorded adapter evidence
+
+[Exact-source adapter record](evidence/tables001/adapter.json): five focused test bodies passed, including 56 short replay combinations and 64 ranking categories; seven historical receipts retained their original digests. The committed stress driver ran with 56 seeds, one per new table/mode/profile combination, 39 complete games, 17 bounded partial games, 919,219 simulated and 919,219 replayed ticks, zero divergences.
+
+| Table | Runs | Finished | Ticks | Machine awards | Locks | Multiball starts |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| critical-mass | 8 | 8 | 115,945 | 240 | 18 | 7 |
+| circuit-overdrive | 8 | 6 | 114,582 | 52 | 14 | 6 |
+| orbital-relay | 8 | 4 | 162,564 | 61 | 23 | 11 |
+| difference-engine | 8 | 6 | 122,283 | 18 | 17 | 7 |
+| copper-paula | 8 | 5 | 147,917 | 195 | 12 | 6 |
+| machine-dreams | 8 | 5 | 135,387 | 17 | 13 | 6 |
+| beyond-lattice | 8 | 5 | 120,541 | 29 | 15 | 6 |
+
+Zero coverage in a row is not a proof that the corresponding shot is impossible or that the objective is qualified. Native 1,000-run and browser gates remain open. Standalone: 50 modules, 539,432 bytes.
