@@ -41,7 +41,7 @@ function parse(text){
 function circle(p,i,label){
  keys(p,['id','x','y','r','label'],label);
  if(p.id!==i)fail('Non-contiguous '+label+' ID');
- return {id:i,x:finite(p.x,8,301,label+' x'),y:finite(p.y,8,450,label+' y'),r:finite(p.r,3,32,label+' radius'),label:str(p.label,12,label+' label')};
+ return {id:i,x:finite(p.x,8,303,label+' x'),y:finite(p.y,8,450,label+' y'),r:finite(p.r,3,32,label+' radius'),label:str(p.label,12,label+' label')};
 }
 function segment(p,i){
  keys(p,['a','b','r','kind'],'rail '+i);

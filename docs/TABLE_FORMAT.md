@@ -43,3 +43,7 @@ The `route` record names one ordered three-layer sequence: field, ramp and wire.
 Eighteen control points in `[x,y,z]` form the surveyed centerline. The validator bounds point count to 6–48, requires at least four horizontal units between successive points, checks working dimensions, permits heights from 0 to 64 and requires level ends and a raised crest. Height rises monotonically to the crest and falls monotonically afterward. The mouth normal and width generate two short ground capsules. Validation checks that those collision shoes agree with the route. Sampled edges define the elevated walls. Other lower-playfield rails retain ordinary field-layer ownership.
 
 The brass mouth is 36 units wide; the wireform tapers to 21 units. Width is measured between the centerlines of rail stock. Each rail has radius 1.4. A ball center may move laterally up to half this width minus the ball and stock radii. [Path mechanics](RAMP_MECHANICS.md)
+
+## Creator interchange (v0.9.0)
+
+The released internal table definitions remain version 3. The separate data-only `e8-table-project` schema 1 is the supported creator interchange boundary; see [Table Foundry](TABLE_FOUNDRY.md). It compiles to the protected cabinet footprint with generated route shoes. Custom tables never register in the eight-machine catalogue.

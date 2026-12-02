@@ -6,9 +6,9 @@ A lost 1996 arcade cabinet, imagined by QSOL-IMC. **The Geometry Machine** is th
 
 ![The ball crossing the chrome Gosset Return after a timed right-flipper shot](docs/evidence/phys002/gosset-return.png)
 
-**[Play E8 Pinball on GitHub Pages](https://qsolkcb.github.io/E8-Pinball/)** · [Latest published release: v0.7.0](https://github.com/QSOLKCB/E8-Pinball/releases/tag/v0.7.0) · [Changelog](CHANGELOG.md)
+**[Play E8 Pinball on GitHub Pages](https://qsolkcb.github.io/E8-Pinball/)** · [Latest published release: v0.8.0](https://github.com/QSOLKCB/E8-Pinball/releases/tag/v0.8.0) · [Changelog](CHANGELOG.md)
 
-**Current development milestone:** v0.8.0 — Replay Theatre & Championships (candidate). The Eight Machines is published as v0.7.0. Release tagging and device acceptance are separate from development.
+**Current development milestone:** v0.9.0 — The Table Foundry (candidate). Replay Theatre & Championships is published as v0.8.0. Release tagging and device acceptance are separate from development.
 
 ## Play
 
@@ -31,7 +31,13 @@ For local development, run `uv run --no-project python -m http.server 3000 --bin
 
 Touch controls sit below the table on small screens. Standard gamepads use the shoulder buttons for flippers and A for the plunger. See [controls](docs/CONTROLS.md).
 
-## Replay Theatre & Championships · v0.8.0 candidate
+## The Table Foundry · v0.9.0 candidate
+
+Open **Table Foundry** to clone any of the eight machines and author a custom project. Select a geometry handle and click the plan or enter coordinates; add guide rails, bumpers and auxiliary bats; adjust gravity and edit the portable JSON for materials, dimensions, route nodes, elevation and artwork. Validate, save and export a project locally. Test play uses the production 120 Hz physics in a separate silent, unranked solo cabinet. Practice receipts include the complete custom project and can be verified independently. The official machines, rankings and championships never register custom definitions.
+
+See [Table Foundry creator format and workflow](docs/TABLE_FOUNDRY.md).
+
+## Replay Theatre & Championships · v0.8.0
 
 Open **Replay Theatre**, import a saved replay or choose Watch replay on the game-over panel. Verified schema-1–5 recordings can be played silently, paused, stepped one 120 Hz tick at a time, scrubbed and inspected with per-ball coordinates, velocities, layer and one-second trajectory trails. The original legacy table is reconstructed without the later elevated guide. No replay changes scores or gameplay.
 

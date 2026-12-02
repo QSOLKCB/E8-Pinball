@@ -373,3 +373,23 @@ dialog:has(.championship-panel){width:min(650px,96vw);max-height:92svh}
 @media(max-width:1250px){.topbar nav{gap:3px}.topbar nav button{padding:6px}.topbar nav button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 @media(max-width:420px){.topbar{gap:4px;padding-inline:5px}.topbar nav{gap:1px}.topbar nav button{padding:4px}.topbar nav svg{width:16px;height:16px}.brand span{font-size:16px}.brand svg{width:32px}}
 @media(max-width:350px){.brand{gap:4px}.brand svg{width:24px}}
+
+/* Table Foundry: coordinate editor and isolated test bench. */
+dialog:has(.table-foundry){width:min(1060px,96vw);max-height:94svh;padding:14px 18px}
+.table-foundry{font:12px/1.45 var(--mono);color:#d0d5c6}
+.table-foundry output{display:block;color:#e4c38e;margin:8px 0;overflow-wrap:anywhere}
+.tf-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:12px}
+#tf-canvas{display:block;width:min(100%,calc(60svh * 360 / 494));height:auto;background:#13201e;border:1px solid #5e756a;cursor:crosshair}
+#tf-canvas:focus-visible{outline:2px solid var(--mint)}
+.tf-toolbar,.tf-controls{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin:7px 0}
+#dialog-body .table-foundry button{margin:0;font:600 11px var(--mono);padding:5px 7px}
+.tf-controls button{touch-action:none;user-select:none;flex:1}
+.table-foundry label{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}
+.table-foundry select,.table-foundry input[type=number],#tf-json{background:#14231f;color:var(--ink);border:1px solid #506458;border-radius:2px;padding:5px;font:12px var(--mono)}
+.table-foundry input[type=number]{width:76px}
+.table-foundry input[type=file]{max-width:100%;font:11px var(--mono)}
+#tf-json{display:block;width:100%;min-height:145px;resize:vertical;tab-size:2}
+.tf-editor>label{display:block}
+#tf-reading{white-space:pre-wrap;overflow-wrap:anywhere;background:#10201c;border:1px solid #405448;padding:8px;font:11px/1.5 var(--mono)}
+@media(max-width:700px){.tf-grid{grid-template-columns:1fr}dialog:has(.table-foundry){padding:10px}#tf-canvas{width:min(100%,calc(48svh * 360 / 494))}}
+@media(max-width:420px){.topbar nav svg{width:15px;height:15px}.topbar nav button{padding:3px}.topbar{gap:3px}.brand span{font-size:15px}}

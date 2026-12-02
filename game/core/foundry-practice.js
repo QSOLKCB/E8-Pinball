@@ -25,7 +25,7 @@ export function verifyPractice(text){
  if(typeof text!=='string'||text.length>PRACTICE_MAX_BYTES||new TextEncoder().encode(text).length>PRACTICE_MAX_BYTES)throw Error('Practice receipt exceeds size limit');
  const r=JSON.parse(text);
  if(!r||r.kind!==PRACTICE_KIND||r.schemaVersion!==1||r.mechanics!=='foundry-practice-1'||!Number.isSafeInteger(r.ticks)||r.ticks<0||r.ticks>PRACTICE_MAX_TICKS||
-  !Number.isInteger(r.seed)||r.seed<0||r.seed>0xffffffff||!Number.isSafeInteger(r.finalScore)||r.finalScore<0||!/^[0-9a-f]{8}$/.test(r.finalDigest)||
+  !['arcade','precision'].includes(r.profile)||!Number.isInteger(r.seed)||r.seed<0||r.seed>0xffffffff||!Number.isSafeInteger(r.finalScore)||r.finalScore<0||!/^[0-9a-f]{8}$/.test(r.finalDigest)||
   !Array.isArray(r.inputs)||r.inputs.length>r.ticks)throw Error('Invalid practice receipt');
  const recorder=createPracticeRecorder(JSON.stringify(r.project),r.profile,r.seed);
  if(recorder.projectDigest!==r.projectDigest)throw Error('Project identity mismatch');

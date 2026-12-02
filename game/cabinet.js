@@ -14,6 +14,7 @@ import {createLabPanel} from './lab.js';
 import {verifyRecording} from './verify-recording.js';
 import {createRenderer} from './render.js';
 import {createTheatrePanel} from './replay-theatre-panel.js';
+import {createTableFoundryPanel} from './table-foundry-panel.js';
 import {createChampionshipPanel} from './championship-panel.js';
 import {loadCabinet,normalizeCabinet,canvasDimensions} from './cabinet-options.js';
 import {createCabinetService} from './cabinet-service.js';
@@ -92,6 +93,8 @@ const foundryHost = element('section','');
 const foundry = createFoundry(foundryHost);
 let inFoundry = false;
 const theatre=createTheatrePanel();
+const tableFoundry=createTableFoundryPanel();
+$('table-foundry-menu').onclick=()=>{show('The Table Foundry',tableFoundry.host);tableFoundry.open();};
 const completedJSON=()=>completed?JSON.stringify(completed):null;
 const championship=createChampionshipPanel({getCompleted:completedJSON,canLaunch:()=>!['active','paused','handoff'].includes(mode),launchRound(id,profile){
   if(['active','paused','handoff'].includes(mode))throw Error('Finish current game first');
@@ -115,10 +118,10 @@ $('foundry').onclick = () => {
 };
 dialog.addEventListener('close',() => {
   if (!dialog.open && inFoundry) { foundry.close(); inFoundry = false; }
-  if (!dialog.open) {cabinetService.close();theatre.close();championship.close();}
+  if (!dialog.open) {cabinetService.close();theatre.close();championship.close();tableFoundry.close();}
 });
-window.addEventListener('blur',() => { foundry.stop(); theatre.interrupt(); cabinetService.interrupt('Window lost focus'); audio.suspend(); });
-document.addEventListener('visibilitychange',() => { if (document.hidden) {theatre.interrupt();cabinetService.interrupt('Document hidden');audio.suspend();} });
+window.addEventListener('blur',() => { foundry.stop(); tableFoundry.interrupt(); theatre.interrupt(); cabinetService.interrupt('Window lost focus'); audio.suspend(); });
+document.addEventListener('visibilitychange',() => { if (document.hidden) {tableFoundry.interrupt();theatre.interrupt();cabinetService.interrupt('Document hidden');audio.suspend();} });
 let lastNotice = '';
 let noticeUntil = 0;
 let awardUntil = 0;
@@ -256,7 +259,7 @@ const input = createInput({
   }, onStart:start, onPause:togglePause, onBlur:pause
 });
 function show(title, ...nodes) {
-  theatre.close();championship.close();cabinetService.close();
+  tableFoundry.close();theatre.close();championship.close();cabinetService.close();
   pause();
   if (title !== 'Game over') audio.suspend();
   input.release();
@@ -521,11 +524,11 @@ function frame(now) {
   const measuring=cabinetService.measuring(),drawStart=measuring?performance.now():0;
   renderer.draw(animateDemo ? demo : recorder.state,{attract:mode === 'attract',reducedMotion:motion.matches,now});
   cabinetService.frame(now,measuring?performance.now()-drawStart:0);
-  theatre.frame(now);championship.frame();
+  theatre.frame(now);championship.frame();tableFoundry.frame(now);
   requestAnimationFrame(frame);
 }
 window.addEventListener('pagehide',event => {
-  foundry?.stop();cabinetService.close();theatre.close();championship.close();
+  foundry?.stop();cabinetService.close();theatre.close();championship.close();tableFoundry.close();
   if (event.persisted) audio.suspend();
   else audio.dispose();
 });
