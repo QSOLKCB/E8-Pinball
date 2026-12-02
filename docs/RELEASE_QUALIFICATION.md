@@ -43,3 +43,11 @@ The v0.8.0 cross-runtime floating-point caveat remains: exact same-runtime diges
 ## Evidence boundaries
 
 Historical adapter and native evidence from previous releases remains in its original locations. New release evidence must identify the tested source. An adapter assay is useful for deterministic kernel coverage but is not native Node, actual browser or physical-device evidence.
+
+## Executed candidate evidence (adapter)
+
+The complete-game matrix was executed against source/package commit `901b1371f1ac7153d96f263a9c558d1d3ac56e0a`: 64/64 completed cases, 465,098 simulated and replayed ticks, 240 real stock drains, 24 saves, 64 ranking categories and zero divergences. All seven historical replay fixtures, the eight-round championship and custom-practice witness verified. [Full matrix receipts](evidence/v100/matrix-adapter.json).
+
+The activation gate was executed against `d739302f7870f661ff65d8cc25c755f5948ae992`: 16/16 pairs reached three live balls, 19 bounded attempts, 83,646 simulated and independently reconstructed ticks. [Activation receipts](evidence/v100/multiball-adapter.json). All 64 protected game/vendor Git blobs match the published v0.9.0 baseline. The standalone retains all 58 embedded runtime modules byte-for-byte; only the release footer changed.
+
+These are isolated V8 adapter results, not native Node or Chromium qualification. The 1,000-trial workloads, native release runner, direct-file browser and owner acceptance are still open. The release candidate must not be represented as fully qualified based on these results alone.
