@@ -4,7 +4,7 @@ const PROFILE_KEY = 'qsol.e8-pinball.flippers.v1';
 function scoreKey(profile) {
   if(profile==='precision') return KEY;
   if(profile==='arcade') return KEY+'.arcade';
-  if(['beyond-arcade','beyond-precision','duel-arcade','duel-precision'].includes(profile))return KEY+'.'+profile;
+  if(['beyond-arcade','beyond-precision','duel-arcade','duel-precision','multiball-arcade','multiball-precision'].includes(profile))return KEY+'.'+profile;
   throw RangeError('Unknown ranking category');
 }
 export function loadFlipperProfile(storage) {
@@ -99,7 +99,7 @@ export function createScoreSession(storage,locks=globalThis.navigator?.locks) {
 
 // Game rules are independent of the mechanical profile and listening settings.
 const RULES_KEY='qsol.e8-pinball.rules.v1';
-export const GAME_MODES=Object.freeze(['beyond','duel','classic']);
+export const GAME_MODES=Object.freeze(['beyond','duel','classic','multiball']);
 export function loadRulesMode(storage){
   try{
     const value=(storage??window.localStorage).getItem(RULES_KEY);

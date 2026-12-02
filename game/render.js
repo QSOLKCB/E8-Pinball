@@ -2,6 +2,7 @@
 // Geometry Machine's original playfield print and physical hardware, in table units.
 // Cache the printed field, static rails and dormant caps together at display resolution.
 import {createRouteArt,projectedBallY} from './route-art.js';
+import {LOCK_SCOOPS,LOCK_RADIUS,multiStatus} from './core/multiball.js';
 const TAU = 2 * Math.PI;
 
 function line(ctx, points, color, width = 1, close = false) {
@@ -341,9 +342,23 @@ export function createRenderer(canvas,table) {
       polygon(ctx,[[331,y],[340,y-3],[340,y+3]],inBand?'#c6f5ce':'#ffc989');
       print(ctx,Math.round(state.charge*100)+'%',331,431,7,inBand?'#c6f5ce':'#ffdaa6');
     }
-    if(state.phase!=='over' && state.ball.layer==='field')steelBall(ctx,state.ball);
+    const multi=multiStatus(state);
+    const balls=state.phase==='over'?[]:state.multi?state.multi.slots.map(slot=>slot.ball):[state.ball];
+    if(multi){
+      for(const p of LOCK_SCOOPS){
+        ctx.beginPath();ctx.arc(p.x,p.y,LOCK_RADIUS,0,Math.PI*2);
+        ctx.fillStyle=multi.armed&&!multi.active?'#80612b':'#192b2a';ctx.fill();
+        ctx.strokeStyle=multi.armed&&!multi.active?'#ffe5a4':'#887a57';ctx.lineWidth=1.6;ctx.stroke();
+        print(ctx,'LOCK',p.x,p.y+1,4,'#e9d6a2');
+      }
+      fillBox(ctx,15,23,38,18,'#1b2826');
+      for(const x of [25,43]){
+        ctx.beginPath();ctx.arc(x,32,7.5,0,Math.PI*2);ctx.strokeStyle='#bb9b63';ctx.lineWidth=1.2;ctx.stroke();
+      }
+    }
+    for(const b of balls)if(b.layer==='field')steelBall(ctx,b);
     ctx.drawImage(elevatedSheet,0,0,table.width,table.height);
-    if(state.phase!=='over' && state.ball.layer!=='field')steelBall(ctx,state.ball);
+    for(const b of balls)if(b.layer!=='field')steelBall(ctx,b);
     if(state.ascents || state.ball.layer!=='field'){
       fillBox(ctx,110,369,97,10,'#172624');
       const name=state.ball.layer==='wire'?'GOSSET RETURN':state.ball.layer==='ramp'?'WEYL ASCENT':'ASCENTS '+state.ascents;

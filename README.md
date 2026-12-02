@@ -6,9 +6,9 @@ A lost 1996 arcade cabinet, imagined by QSOL-IMC. **The Geometry Machine** is th
 
 ![The ball crossing the chrome Gosset Return after a timed right-flipper shot](docs/evidence/phys002/gosset-return.png)
 
-**[Play E8 Pinball on GitHub Pages](https://qsolkcb.github.io/E8-Pinball/)** · [Latest published release: v0.3.1](https://github.com/QSOLKCB/E8-Pinball/releases/tag/v0.3.1) · [Changelog](CHANGELOG.md)
+**[Play E8 Pinball on GitHub Pages](https://qsolkcb.github.io/E8-Pinball/)** · [Latest published release: v0.4.0](https://github.com/QSOLKCB/E8-Pinball/releases/tag/v0.4.0) · [Changelog](CHANGELOG.md)
 
-**Current development milestone:** v0.4.0 — Beyond the High Score ([merged PR #9](https://github.com/QSOLKCB/E8-Pinball/pull/9)). Release tagging and remaining device acceptance are separate from the merged implementation.
+**Current development milestone:** v0.5.0 — Multiball Madness (candidate). Beyond the High Score is published as v0.4.0. Release tagging and device acceptance are separate from development.
 
 ## Play
 
@@ -31,9 +31,15 @@ For local development, run `uv run --no-project python -m http.server 3000 --bin
 
 Touch controls sit below the table on small screens. Standard gamepads use the shoulder buttons for flippers and A for the plunger. See [controls](docs/CONTROLS.md).
 
-## Beyond the High Score · v0.4.0 (merged candidate)
+## Multiball Madness · v0.5.0 candidate
 
-Three ways to play, selectable under **Game rules** before starting:
+Choose **Multiball Madness** before starting. Hit two distinct dimensions to arm the outer lock scoops. Capture the first ball, launch a replacement and repeat. Launch the third ball to release the two captured balls into the playfield. Orbit jackpots pay 2,500 and eligible Gosset Returns pay 5,000 until only one live ball remains. The stock advances only when the final live ball drains.
+
+Multiball uses one shared pair of physical flippers and equal-mass ground-plane contacts, with separate rankings and schema-4 receipts. The elevated guide admits one ball at a time. Classic and Beyond remain selectable and keep their historical replay identities. See [Multiball rules and qualification](docs/MULTIBALL.md).
+
+## Beyond the High Score · v0.4.0
+
+The three v0.4.0 rules modes remain selectable under **Game rules** before starting:
 
 | Mode | Rules |
 | --- | --- |
@@ -103,6 +109,7 @@ Use Node 22 or later. The browser harness drives a temporary local Chrome profil
 ```sh
 node --test tests/*.test.mjs
 node tests/match-stress.mjs 1000
+node tests/multiball-stress.mjs 1000
 node --expose-gc tests/core-stress.mjs 1000
 node tests/route-endurance.mjs 1000
 node tests/mechanics-stress.mjs 1000
@@ -135,7 +142,7 @@ Read the [verification record](docs/VERIFICATION.md) and [Beyond qualification c
 
 ## Roadmap · The Lost Arcade Collection
 
-The first five milestones culminate in the merged Beyond campaign. The remaining proposed releases are:
+The published Beyond campaign is followed by the Multiball Madness candidate and these proposed releases:
 
 | Version | Mission | Scope |
 | --- | --- | --- |
@@ -146,7 +153,7 @@ The first five milestones culminate in the merged Beyond campaign. The remaining
 | v0.9.0 | E8-FOUNDRY-001 · The Table Foundry | Custom table creation and creator interoperability |
 | v1.0.0 | The Lost Arcade Collection | Eight-machine collection and release qualification |
 
-Multiball is deliberately outside v0.4.0. See the [full roadmap](ROADMAP.md).
+Multiball is isolated from the v0.4.0 rules and replay identities. See the [full roadmap](ROADMAP.md).
 
 ## Deployment and licence
 

@@ -4,6 +4,7 @@ import {TABLE, HZ, INPUT, createGame, stepGame} from './core/game.js';
 import {createRecorder} from './core/replay.js';
 import {createMatchRecorder,matchScores,MAX_MATCH_TICKS} from './core/match.js';
 import {campaignStatus} from './core/campaign.js';
+import {createMultiRecorder,multiStatus,LOCK_SHOTS} from './core/multiball.js';
 import {createFoundry} from './foundry.js';
 import {createCopperPanel} from './copper-panel.js';
 import {createLabPanel} from './lab.js';
@@ -36,7 +37,7 @@ $('flipper-profile').value=activeProfile;
 let rulesMode=loadRulesMode();
 $('game-rules').value=rulesMode;
 const ranking=()=>rankingCategory(rulesMode,activeProfile);
-const newRecorder=()=>rulesMode==='classic'?createRecorder(1,activeProfile):createMatchRecorder(1,activeProfile,rulesMode==='duel'?2:1);
+const newRecorder=()=>rulesMode==='classic'?createRecorder(1,activeProfile):rulesMode==='multiball'?createMultiRecorder(1,activeProfile):createMatchRecorder(1,activeProfile,rulesMode==='duel'?2:1);
 let recorder=newRecorder();
 let demo = createGame(8);
 const scoreSession=createScoreSession();
@@ -96,8 +97,14 @@ function sync() {
   text('player-label',duel?(mode==='ended'?'Winning score':'Player '+(match.active+1)+' score'):'Player score');
   text('score', String(duel&&mode==='ended'?Math.max(...matchScores(match)):s.score).padStart(7,'0'));
   const challenge=campaignStatus(s);
-  $('campaign-hud').hidden=!challenge;
-  if(challenge){
+  const multi=multiStatus(s);
+  $('campaign-hud').hidden=!challenge&&!multi;
+  if(multi){
+    text('challenge-name',multi.active?'MULTIBALL MADNESS':'Physical ball locks');
+    text('challenge-progress',multi.active?multi.balls+' balls live':multi.locked+'/2 locked');
+    text('challenge-goal',multi.active?'Orbit +2,500 · Return +5,000':multi.locked===2?'Launch to release all three':multi.ready?'Launch the next ball':multi.armed?'Shoot either lit outer scoop':'Hit '+(LOCK_SHOTS-multi.targets)+' distinct dimension'+(LOCK_SHOTS-multi.targets===1?'':'s'));
+    text('chain-info','Starts '+multi.starts+' · Jackpots '+multi.jackpots);
+  }else if(challenge){
     text('challenge-name',challenge.name);
     text('challenge-progress',challenge.active?challenge.progress+'/'+challenge.goal+' · '+Math.ceil(challenge.remaining/HZ)+'s':'Ready');
     text('challenge-goal',challenge.objective);
@@ -112,7 +119,7 @@ function sync() {
   text('objective', mode === 'attract' ? 'Light all eight dimensions' :
     mode === 'paused' ? 'Press P to resume' : mode === 'handoff' ? 'Pass controls to Player '+(match.active+1)+' · press Start or Enter' : mode === 'ended' ? (duel?'Six balls complete':'Three balls complete') :
     s.tick < noticeUntil ? lastNotice : s.phase === 'shooter' ? 'Hold Space, then release to launch' : s.objective);
-  text('status', live ? (s.phase === 'shooter' ? 'Ball in shooter' : ({ramp:'Climbing Weyl Ascent',wire:'On Gosset Return',field:'Ball in play'})[s.ball.layer]) :
+  text('status', live ? (multi?.active ? multi.balls+' balls in play' : s.phase === 'shooter' ? 'Ball in shooter' : ({ramp:'Climbing Weyl Ascent',wire:'On Gosset Return',field:'Ball in play'})[s.ball.layer]) :
     ({attract:'Attract mode', paused:'Paused', handoff:'Player '+((match?.active??0)+1)+' ready', ended:'Game over'})[mode]);
   text('primary-label', live ? 'Game in progress' : mode === 'paused' ? 'Resume game' : mode==='handoff'?'P'+(match.active+1)+' start':'Start game');
   $('start').disabled = live;
@@ -231,6 +238,7 @@ function summary() {
     element('p', 'Banks completed: ' + s.banks + ' · Final ball bonus: ' + format(s.bonusPaid)),
     element('p',s.ascents+' ascents · '+s.returns+' returns'),
     ...(s.campaign?[element('p','Best chain '+s.campaign.bestChain+' · Campaign bonus '+format(s.campaign.bonus)+' · Wizard cycles '+s.campaign.cycles)]:[]),
+    ...(s.multi?[element('p','Multiball starts '+s.multi.starts+' · Jackpots '+s.multi.jackpots+' · Ball locks '+s.multi.locks)]:[]),
     element('h3','Local high scores'), scoreList(), save);
 }
 $('start').onclick = () => { start(); if(audio.needsActivation()) audio.activate(); };
@@ -270,6 +278,7 @@ $('help').onclick = () => show('How to play',
   element('p','Arcade flippers have faster rise and return; Precision preserves the original machine. Select a profile and rules before starting. Rankings are separate.'),
   element('p','Beyond: link distinct dimensions, the upper orbit and Gosset Return within six seconds for escalating chain awards. Complete Dimension Relay (3 targets in 18 seconds), Vector Circuit (orbit and return in 25 seconds), Root Storm (4 targets in 25 seconds) and Gosset Finale (orbit and return in 30 seconds). Each challenge starts at its first qualifying shot. Completed stages survive a lost ball; unfinished timers and chains do not.'),
   element('p','Two players: three balls each, alternate after a real drain, keep the same turn on a ball save. Pass controls and press Enter or Start. Both players share the chosen mechanical profile. Classic uses the original rules.'),
+  element('p','Multiball Madness: hit two distinct dimensions to light the outer scoops. Capture a ball at either scoop, launch the replacement and repeat. Launch the third ball to release all three. Orbit and eligible return jackpots remain lit until one ball remains. The stock advances only when the last live ball drains.'),
   element('p','Hit the eight numbered targets. Neighbouring dimensions earn sequence bonuses. Complete a bank to raise your bonus multiplier and open the Gosset jackpot.'),
   element('p','Aim up the brass Weyl Ascent. Cross the crest for 1,000 points and ride the Gosset Return to the left inlane. Repeat within ten seconds to build momentum up to 4×.'),
   element('p','After a return, hit dimension 5–8 or complete the orbit within six seconds for 1,800. Hit the indicated dimension within four more seconds for a 1,200-point Precision Bonus.'),
@@ -348,6 +357,7 @@ const notices = {skill:'Skill shot!', symmetry:'Symmetry combination', sequence:
   'circuit-start':'Vector Circuit armed','circuit-complete':'Vector Circuit +5,000',
   'storm-start':'ROOT STORM · Wizard I','storm-complete':'Root Storm +7,500',
   'finale-start':'GOSSET FINALE · Wizard II','finale-complete':'Gosset Finale +15,000',
+  'multi-lock':'Ball locked · launch again','multi-start':'MULTIBALL MADNESS!','multi-end':'Multiball complete',
   'challenge-expired':'Challenge expired · retry the stage','challenge-cancelled':'Challenge cleared · retry the stage'};
 function tick() {
   let mask;
@@ -372,6 +382,8 @@ function tick() {
     if (event.type === 'bonus' && event.points) {
       lastNotice = 'Ball bonus +' + format(event.points);
       noticeUntil = s.tick + 2*HZ;
+    } else if(event.type==='multi-jackpot'){
+      lastNotice='MULTIBALL JACKPOT +'+format(event.points);noticeUntil=s.tick+HZ;
     } else if(event.type==='shot-chain'){
       lastNotice='Chain '+event.id+' · +'+format(event.points);noticeUntil=s.tick+HZ;
     } else if(event.type==='storm-hit'){
@@ -440,6 +452,6 @@ export function cabinetMatchStatus(){
   return {mode,rules:rulesMode,profile:activeProfile,tick:match?.tick??recorder.state.tick,
     active:match?.active??0,players:(match?.players??[recorder.state]).map(s=>({
       tick:s.tick,phase:s.phase,ball:s.ballNumber,score:s.score,chargeTicks:s.chargeTicks,
-      campaign:campaignStatus(s)
+      campaign:campaignStatus(s),multiball:multiStatus(s)
     }))};
 }

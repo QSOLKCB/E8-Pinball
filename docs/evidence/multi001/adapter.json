@@ -1,0 +1,35 @@
+{
+  "base": "6a3d2d24c152de7abbbf66e140596f802c6a62a6",
+  "kind": "isolated JavaScript V8 module adapter; not native ESM/Node/Chromium",
+  "controlledProfiles": 2,
+  "publicInputReplayProfiles": 2,
+  "equalMassContact": true,
+  "historical": [
+    {
+      "path": "tests/fixtures/geometry-v010.json",
+      "digest": "70310ac2"
+    },
+    {
+      "path": "tests/fixtures/geometry-v020.json",
+      "digest": "a974c90d"
+    },
+    {
+      "path": "tests/fixtures/weyl-ascent.json",
+      "digest": "685500aa"
+    },
+    {
+      "path": "tests/fixtures/weyl-rollback.json",
+      "digest": "ce3419e8"
+    },
+    {
+      "path": "tests/fixtures/beyond-finale.json",
+      "digest": "4fd1d1eb"
+    }
+  ],
+  "standaloneModules": 45,
+  "standaloneBytes": 484316,
+  "limits": [
+    "Controlled lock captures use synthetic states, not a public-input full multiball witness.",
+    "Native tests, seeded stress, native packager and browser qualification not run."
+  ]
+}
