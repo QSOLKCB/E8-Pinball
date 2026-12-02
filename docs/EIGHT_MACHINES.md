@@ -50,3 +50,19 @@ Native Node, Chromium, native package byte comparison, 1,000-run endurance and p
 ## Neutral center-drain correction (PR #13 review)
 
 Orbital Relay and The Difference Engine originally left resting tip gaps of 7.51 and 2.89 table units, smaller than the 12-unit ball diameter. The exact reported fixture (171,425), velocity (0,1), no input, remained trapped for 3,000 ticks in both profiles. Shortened only the two lower pairs: Orbital Relay 65→59, Difference Engine 62→54. The resulting gaps are 18.27 and 17.23 units. Pivots, return rails and auxiliary bats are unchanged. The new regression requires at least 4 units of margin beyond ball diameter and a real stock drain for every table/profile. [Before/after evidence](evidence/tables002/center-drain.json). Earlier workload results describe the pre-review geometry; the new table digests invalidate stale receipts for the two corrected tables.
+
+### Post-center-drain workload
+
+[Review-fix qualification](evidence/tables002/center-drain-stress.json) identifies source/package commit `afb65356c42077d5d30a9f1a56bb7c9dea5d9c4e`. All seven historical receipts verify unchanged. Across 56 seeded runs, 47 completed and 9 were bounded partial runs; 765,135 ticks simulated and 765,135 replayed, zero divergences.
+
+| Table | Finished/8 | Machine awards | Wire exits | Locks | Multiball starts |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| critical-mass | 8/8 | 294 | 13 | 13 | 6 |
+| circuit-overdrive | 7/8 | 51 | 69 | 11 | 5 |
+| orbital-relay | 7/8 | 22 | 51 | 18 | 8 |
+| difference-engine | 4/8 | 20 | 24 | 16 | 7 |
+| copper-paula | 7/8 | 101 | 54 | 2 | 0 |
+| machine-dreams | 7/8 | 12 | 34 | 7 | 3 |
+| beyond-lattice | 7/8 | 11 | 17 | 16 | 6 |
+
+Isolated V8 adapter only; native Node/Chromium, full endurance and physical acceptance remain separate gates.
