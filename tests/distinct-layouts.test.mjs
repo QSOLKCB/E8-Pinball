@@ -74,3 +74,27 @@ test('revised outlanes leave a free corridor beside the shooter divider',()=>{
   assert.ok(drained,t.id+' '+profile+' right outlane failed to drain');
  }
 });
+
+test('released lower flippers leave a ball-width center drain on every machine',()=>{
+ for(const t of TABLES){
+  const [left,right]=t.flippers;
+  const dx=right.x+right.length*Math.cos(right.rest)-left.x-left.length*Math.cos(left.rest);
+  const dy=right.y+right.length*Math.sin(right.rest)-left.y-left.length*Math.sin(left.rest);
+  const gap=Math.hypot(dx,dy)-left.r-right.r;
+  assert.ok(gap>=2*t.ballRadius+4,t.id+' resting tip clearance '+gap);
+  for(const profile of ['precision','arcade']){
+   const s=createGame(1,t.id);
+   s.phase='playing';s.inShooter=false;
+   Object.assign(s.ball,{x:171,y:425,vx:0,vy:1});
+   let drainTick=null;
+   for(let tick=1;tick<=3000;tick++){
+    stepGame(s,0,profile);
+    if(s.events.some(e=>e.type==='drain')){drainTick=tick;break;}
+   }
+   assert.ok(drainTick!==null,t.id+' '+profile+' neutral center feed trapped');
+   assert.equal(s.ballNumber,2);
+   assert.equal(s.phase,'shooter');
+   assert.ok(s.flippers.every(f=>f.lift===0));
+  }
+ }
+});

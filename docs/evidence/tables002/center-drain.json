@@ -1,0 +1,542 @@
+{
+  "reviewedHead": "467a06571071bfd4bba78585c0cc7e5ee1a91ae2",
+  "kind": "Isolated V8 adapter executing production kernel and focused test bodies; not native Node or browser",
+  "fixture": {
+    "x": 171,
+    "y": 425,
+    "vx": 0,
+    "vy": 1,
+    "mask": 0,
+    "maxTicks": 3000
+  },
+  "before": [
+    {
+      "table": "geometry-machine",
+      "lengths": [
+        65,
+        65
+      ],
+      "gap": 21.51317532168173,
+      "profiles": [
+        {
+          "profile": "precision",
+          "drain": 26,
+          "ball": 2,
+          "final": {
+            "x": 331,
+            "y": 455,
+            "vx": 0,
+            "vy": 0
+          }
+        },
+        {
+          "profile": "arcade",
+          "drain": 26,
+          "ball": 2,
+          "final": {
+            "x": 331,
+            "y": 455,
+            "vx": 0,
+            "vy": 0
+          }
+        }
+      ]
+    },
+    {
+      "table": "critical-mass",
+      "lengths": [
+        64,
+        64
+      ],
+      "gap": 33.30528031673277,
+      "profiles": [
+        {
+          "profile": "precision",
+          "drain": 26,
+          "ball": 2,
+          "final": {
+            "x": 331,
+            "y": 455,
+            "vx": 0,
+            "vy": 0
+          }
+        },
+        {
+          "profile": "arcade",
+          "drain": 26,
+          "ball": 2,
+          "final": {
+            "x": 331,
+            "y": 455,
+            "vx": 0,
+            "vy": 0
+          }
+        }
+      ]
+    },
+    {
+      "table": "circuit-overdrive",
+      "lengths": [
+        65,
+        63
+      ],
+      "gap": 17.318728044187008,
+      "profiles": [
+        {
+          "profile": "precision",
+          "drain": 25,
+          "ball": 2,
+          "final": {
+            "x": 331,
+            "y": 455,
+            "vx": 0,
+            "vy": 0
+          }
+        },
+        {
+          "profile": "arcade",
+          "drain": 25,
+          "ball": 2,
+          "final": {
+            "x": 331,
+            "y": 455,
+            "vx": 0,
+            "vy": 0
+          }
+        }
+      ]
+    },
+    {
+      "table": "orbital-relay",
+      "lengths": [
+        65,
+        65
+      ],
+      "gap": 7.513175321681729,
+      "profiles": [
+        {
+          "profile": "precision",
+          "drain": null,
+          "ball": 1,
+          "final": {
+            "x": 170.999709050175,
+            "y": 439.87068966584224,
+            "vx": -0.0011880166738004695,
+            "vy": -0.0036874405630430472
+          }
+        },
+        {
+          "profile": "arcade",
+          "drain": null,
+          "ball": 1,
+          "final": {
+            "x": 170.999709050175,
+            "y": 439.87068966584224,
+            "vx": -0.0011880166738004695,
+            "vy": -0.0036874405630430472
+          }
+        }
+      ]
+    },
+    {
+      "table": "difference-engine",
+      "lengths": [
+        62,
+        62
+      ],
+      "gap": 2.8894903068348796,
+      "profiles": [
+        {
+          "profile": "precision",
+          "drain": null,
+          "ball": 1,
+          "final": {
+            "x": 171.00030665366387,
+            "y": 436.1130699596975,
+            "vx": 0.0014094105202984084,
+            "vy": -0.004336548922996044
+          }
+        },
+        {
+          "profile": "arcade",
+          "drain": null,
+          "ball": 1,
+          "final": {
+            "x": 171.00030665366387,
+            "y": 436.1130699596975,
+            "vx": 0.0014094105202984084,
+            "vy": -0.004336548922996044
+          }
+        }
+      ]
+    },
+    {
+      "table": "copper-paula",
+      "lengths": [
+        70,
+        70
+      ],
+      "gap": 16.55265034642649,
+      "profiles": [
+        {
+          "profile": "precision",
+          "drain": 27,
+          "ball": 2,
+          "final": {
+            "x": 331,
+            "y": 455,
+            "vx": 0,
+            "vy": 0
+          }
+        },
+        {
+          "profile": "arcade",
+          "drain": 27,
+          "ball": 2,
+          "final": {
+            "x": 331,
+            "y": 455,
+            "vx": 0,
+            "vy": 0
+          }
+        }
+      ]
+    },
+    {
+      "table": "machine-dreams",
+      "lengths": [
+        65,
+        66
+      ],
+      "gap": 20.620143948912464,
+      "profiles": [
+        {
+          "profile": "precision",
+          "drain": 27,
+          "ball": 2,
+          "final": {
+            "x": 331,
+            "y": 455,
+            "vx": 0,
+            "vy": 0
+          }
+        },
+        {
+          "profile": "arcade",
+          "drain": 27,
+          "ball": 2,
+          "final": {
+            "x": 331,
+            "y": 455,
+            "vx": 0,
+            "vy": 0
+          }
+        }
+      ]
+    },
+    {
+      "table": "beyond-lattice",
+      "lengths": [
+        66,
+        65
+      ],
+      "gap": 16.170466551383594,
+      "profiles": [
+        {
+          "profile": "precision",
+          "drain": 26,
+          "ball": 2,
+          "final": {
+            "x": 331,
+            "y": 455,
+            "vx": 0,
+            "vy": 0
+          }
+        },
+        {
+          "profile": "arcade",
+          "drain": 26,
+          "ball": 2,
+          "final": {
+            "x": 331,
+            "y": 455,
+            "vx": 0,
+            "vy": 0
+          }
+        }
+      ]
+    }
+  ],
+  "after": [
+    {
+      "table": "geometry-machine",
+      "lengths": [
+        65,
+        65
+      ],
+      "gap": 21.51317532168173,
+      "profiles": [
+        {
+          "profile": "precision",
+          "drain": 26,
+          "ball": 2,
+          "final": {
+            "x": 331,
+            "y": 455,
+            "vx": 0,
+            "vy": 0
+          }
+        },
+        {
+          "profile": "arcade",
+          "drain": 26,
+          "ball": 2,
+          "final": {
+            "x": 331,
+            "y": 455,
+            "vx": 0,
+            "vy": 0
+          }
+        }
+      ]
+    },
+    {
+      "table": "critical-mass",
+      "lengths": [
+        64,
+        64
+      ],
+      "gap": 33.30528031673277,
+      "profiles": [
+        {
+          "profile": "precision",
+          "drain": 26,
+          "ball": 2,
+          "final": {
+            "x": 331,
+            "y": 455,
+            "vx": 0,
+            "vy": 0
+          }
+        },
+        {
+          "profile": "arcade",
+          "drain": 26,
+          "ball": 2,
+          "final": {
+            "x": 331,
+            "y": 455,
+            "vx": 0,
+            "vy": 0
+          }
+        }
+      ]
+    },
+    {
+      "table": "circuit-overdrive",
+      "lengths": [
+        65,
+        63
+      ],
+      "gap": 17.318728044187008,
+      "profiles": [
+        {
+          "profile": "precision",
+          "drain": 25,
+          "ball": 2,
+          "final": {
+            "x": 331,
+            "y": 455,
+            "vx": 0,
+            "vy": 0
+          }
+        },
+        {
+          "profile": "arcade",
+          "drain": 25,
+          "ball": 2,
+          "final": {
+            "x": 331,
+            "y": 455,
+            "vx": 0,
+            "vy": 0
+          }
+        }
+      ]
+    },
+    {
+      "table": "orbital-relay",
+      "lengths": [
+        59,
+        59
+      ],
+      "gap": 18.265805291988038,
+      "profiles": [
+        {
+          "profile": "precision",
+          "drain": 27,
+          "ball": 2,
+          "final": {
+            "x": 331,
+            "y": 455,
+            "vx": 0,
+            "vy": 0
+          }
+        },
+        {
+          "profile": "arcade",
+          "drain": 27,
+          "ball": 2,
+          "final": {
+            "x": 331,
+            "y": 455,
+            "vx": 0,
+            "vy": 0
+          }
+        }
+      ]
+    },
+    {
+      "table": "difference-engine",
+      "lengths": [
+        54,
+        54
+      ],
+      "gap": 17.226330267243277,
+      "profiles": [
+        {
+          "profile": "precision",
+          "drain": 27,
+          "ball": 2,
+          "final": {
+            "x": 331,
+            "y": 455,
+            "vx": 0,
+            "vy": 0
+          }
+        },
+        {
+          "profile": "arcade",
+          "drain": 27,
+          "ball": 2,
+          "final": {
+            "x": 331,
+            "y": 455,
+            "vx": 0,
+            "vy": 0
+          }
+        }
+      ]
+    },
+    {
+      "table": "copper-paula",
+      "lengths": [
+        70,
+        70
+      ],
+      "gap": 16.55265034642649,
+      "profiles": [
+        {
+          "profile": "precision",
+          "drain": 27,
+          "ball": 2,
+          "final": {
+            "x": 331,
+            "y": 455,
+            "vx": 0,
+            "vy": 0
+          }
+        },
+        {
+          "profile": "arcade",
+          "drain": 27,
+          "ball": 2,
+          "final": {
+            "x": 331,
+            "y": 455,
+            "vx": 0,
+            "vy": 0
+          }
+        }
+      ]
+    },
+    {
+      "table": "machine-dreams",
+      "lengths": [
+        65,
+        66
+      ],
+      "gap": 20.620143948912464,
+      "profiles": [
+        {
+          "profile": "precision",
+          "drain": 27,
+          "ball": 2,
+          "final": {
+            "x": 331,
+            "y": 455,
+            "vx": 0,
+            "vy": 0
+          }
+        },
+        {
+          "profile": "arcade",
+          "drain": 27,
+          "ball": 2,
+          "final": {
+            "x": 331,
+            "y": 455,
+            "vx": 0,
+            "vy": 0
+          }
+        }
+      ]
+    },
+    {
+      "table": "beyond-lattice",
+      "lengths": [
+        66,
+        65
+      ],
+      "gap": 16.170466551383594,
+      "profiles": [
+        {
+          "profile": "precision",
+          "drain": 26,
+          "ball": 2,
+          "final": {
+            "x": 331,
+            "y": 455,
+            "vx": 0,
+            "vy": 0
+          }
+        },
+        {
+          "profile": "arcade",
+          "drain": 26,
+          "ball": 2,
+          "final": {
+            "x": 331,
+            "y": 455,
+            "vx": 0,
+            "vy": 0
+          }
+        }
+      ]
+    }
+  ],
+  "focusedTests": [
+    "eight physically different guides, mouths and exits; seven layout-2 tables",
+    "production solver traverses the individual guides from controlled ground entries",
+    "auxiliary flippers follow the corresponding existing input bit",
+    "lock arming uses the table-specific threshold and rejects old receipt identities",
+    "revised outlanes leave a free corridor beside the shooter divider",
+    "released lower flippers leave a ball-width center drain on every machine",
+    "eight immutable tables have distinct physical identities and no legacy state fields",
+    "interleaved tables keep independent hardware and gravity",
+    "each machine objective pays once and rejects invalid returns, duplicate pair and tilt",
+    "all 56 new table/mode/profile combinations reconstruct and reject substitution",
+    "64 table/mode/profile ranking categories are isolated; selection storage fails safely"
+  ],
+  "standaloneBytes": 553893
+}

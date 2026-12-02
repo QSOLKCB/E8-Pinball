@@ -46,3 +46,7 @@ The 56-run public-input seeded workload finished 48 games, capped the other 8 at
 | beyond-lattice | 7/8 | 11 | 17 | 16 | 6 |
 
 Native Node, Chromium, native package byte comparison, 1,000-run endurance and physical playtest remain unexecuted. Bounded runs do not imply completion. Standalone: 51 modules, 553,753 bytes.
+
+## Neutral center-drain correction (PR #13 review)
+
+Orbital Relay and The Difference Engine originally left resting tip gaps of 7.51 and 2.89 table units, smaller than the 12-unit ball diameter. The exact reported fixture (171,425), velocity (0,1), no input, remained trapped for 3,000 ticks in both profiles. Shortened only the two lower pairs: Orbital Relay 65→59, Difference Engine 62→54. The resulting gaps are 18.27 and 17.23 units. Pivots, return rails and auxiliary bats are unchanged. The new regression requires at least 4 units of margin beyond ball diameter and a real stock drain for every table/profile. [Before/after evidence](evidence/tables002/center-drain.json). Earlier workload results describe the pre-review geometry; the new table digests invalidate stale receipts for the two corrected tables.
