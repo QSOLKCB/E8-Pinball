@@ -58,3 +58,7 @@ Owner acceptance: edit an elevated path and lower hardware, clone each template,
 [Qualification record](evidence/foundry001/adapter.json) identifies tested source/package commit `b018e44f8bf9ad5895f178ff5854edd5006a57bc`. Six focused test bodies passed, eight template clones compiled, 16 template/profile practice recordings reconstructed, all seven historical fixtures retained their digests, and the edited demonstrator completed in 2,070 ticks with 4,425 score (digest `2c6f94b0`). Championship verification: passed, eight rounds, 2213 points. Browser contract syntax checked; native Node/CLI, Chromium, packager byte comparison and owner play remain separate gates. Standalone: 58 modules, 631,189 bytes.
 
 Machine-readable structural schema: [schemas/e8-table-project.schema.json](../schemas/e8-table-project.schema.json). The compiler additionally enforces semantic constraints not expressible in the structural schema.
+
+## Template selector correction
+
+The original selector only changed a pending dropdown value, leaving the applied project unchanged until Clone template was clicked. The correction makes selection immediately load a validated clone, guards edits with confirmation and synchronizes source selection after all successful applies. [Regression evidence](evidence/foundry001/template-selection.json) reproduces the original mismatch and exercises all eight switches through the actual packaged panel handlers using DOM/canvas/storage doubles. Native browser qualification remains separate.

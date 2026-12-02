@@ -1,0 +1,78 @@
+{
+  "baseline": "3cf4fbd812e644862107dfcbe7e5bb0e74a77f3b",
+  "testedSourceCommit": "72c889085500bcf1a2a22334f163e8edafa40cdb",
+  "kind": "Isolated V8 adapter running actual packaged panel handlers with minimal DOM/canvas/storage doubles; not Chromium",
+  "reproduced": {
+    "selected": "circuit-overdrive",
+    "applied": "geometry-machine",
+    "handler": "undefined"
+  },
+  "templates": [
+    {
+      "id": "critical-mass",
+      "digest": "8db50969",
+      "firstBumper": 83,
+      "drawCalls": 157
+    },
+    {
+      "id": "circuit-overdrive",
+      "digest": "fcfd3d25",
+      "firstBumper": 86,
+      "drawCalls": 157
+    },
+    {
+      "id": "orbital-relay",
+      "digest": "89f28569",
+      "firstBumper": 113,
+      "drawCalls": 155
+    },
+    {
+      "id": "difference-engine",
+      "digest": "893f0527",
+      "firstBumper": 87,
+      "drawCalls": 161
+    },
+    {
+      "id": "copper-paula",
+      "digest": "76118ee6",
+      "firstBumper": 83,
+      "drawCalls": 157
+    },
+    {
+      "id": "machine-dreams",
+      "digest": "5f36cf33",
+      "firstBumper": 97,
+      "drawCalls": 159
+    },
+    {
+      "id": "beyond-lattice",
+      "digest": "93aed255",
+      "firstBumper": 88,
+      "drawCalls": 165
+    },
+    {
+      "id": "geometry-machine",
+      "digest": "d74fa644",
+      "firstBumper": 103,
+      "drawCalls": 157
+    }
+  ],
+  "checks": [
+    "eight template changes without clone click",
+    "inspector and gravity synchronized",
+    "draw called with updated geometry",
+    "unapplied draft retained on cancellation",
+    "applied edits retained on cancellation",
+    "confirmed switch",
+    "reset to selected template",
+    "JSON apply synchronizes source",
+    "local saved project reload synchronizes source",
+    "practice prevents switching",
+    "standalone only panel module changed"
+  ],
+  "browserContractSyntaxChecked": true,
+  "limitations": [
+    "No native browser or native Node execution; canvas calls observed, not screenshots.",
+    "No real import file-picker interaction tested by adapter."
+  ]
+}
