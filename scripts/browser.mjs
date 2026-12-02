@@ -464,6 +464,54 @@ async function exerciseReplayTheatre(){
   return {final,total};
 }
 
+async function exerciseTableFoundry(){
+  const before=await evaluate('readCollection()');
+  const rankings=await evaluate("JSON.stringify(Object.keys(localStorage).filter(k=>k.startsWith('qsol.e8-pinball.scores')).sort().map(k=>[k,localStorage.getItem(k)]))");
+  await evaluate("document.getElementById('table-foundry-menu').click()");
+  assert.ok(await evaluate("document.getElementById('tf-status').textContent.startsWith('Valid project')"));
+  await evaluate(`(()=>{const select=document.getElementById('tf-part');select.value='bumpers:0';select.dispatchEvent(new Event('change'));
+   document.getElementById('tf-x').value='110';document.getElementById('tf-y').value='120';document.getElementById('tf-move').click();
+   document.getElementById('tf-add-rail').click();document.getElementById('tf-gravity').value='.035';document.getElementById('tf-tune').click();
+   document.getElementById('tf-export').click();})()`);
+  const project=await downloadJson('e8-table-project.json');
+  assert.equal(project.bumpers[0].x,110);assert.equal(project.bumpers[0].y,120);assert.equal(project.mechanics.gravity,.035);
+  await evaluate(`(()=>{const n=document.getElementById('tf-json');n.value='{}';n.dispatchEvent(new Event('input'));document.getElementById('tf-apply').click();})()`);
+  assert.equal(await evaluate("document.getElementById('tf-start').disabled"),true);
+  await evaluate(`(()=>{const n=document.getElementById('tf-json');n.value=${JSON.stringify(JSON.stringify(project))};document.getElementById('tf-apply').click();
+   document.getElementById('tf-start').click();drive(2);})()`);
+  await call('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:2});
+  // Deliver the entire gesture, including implicit capture loss, between simulation frames.
+  for(const [bit,end] of [[1,'touchEnd'],[8,'touchEnd'],[4,'touchCancel'],[4,'touchEnd']]){
+    const point=await evaluate(`(()=>{
+      const button=document.getElementById('tf-control-'+${bit});
+      button.scrollIntoView({block:'center'});
+      window.foundryGestureEnded=new Promise(resolve=>
+        button.addEventListener(${JSON.stringify(end==='touchCancel'?'pointercancel':'pointerup')},()=>resolve(),{once:true}));
+      const r=button.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};
+    })()`);
+    await call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
+    await call('Input.dispatchTouchEvent',{type:end,touchPoints:[]});
+    await evaluate('foundryGestureEnded.then(()=>drive(2))');
+  }
+  await call('Emulation.setTouchEmulationEnabled',{enabled:false});
+  await evaluate(`(()=>{const c=document.getElementById('tf-canvas');
+   c.dispatchEvent(new KeyboardEvent('keydown',{code:'Space',bubbles:true,cancelable:true}));drive(13);
+   c.dispatchEvent(new KeyboardEvent('keyup',{code:'Space',bubbles:true,cancelable:true}));drive(30);
+   document.getElementById('tf-pause').click();document.getElementById('tf-receipt').click();})()`);
+  const receipt=await downloadJson('e8-foundry-practice.json');assert.equal(receipt.kind,'e8-foundry-practice');assert.ok(receipt.ticks>25);
+  assert.deepEqual(receipt.inputs.slice(0,8).map(([,mask])=>mask),[1,0,8,0,32,0,4,0]);
+  assert.deepEqual(receipt.project,project);
+  await evaluate("document.getElementById('tf-stop').click();document.getElementById('tf-save').click()");
+  assert.equal(await evaluate("JSON.parse(localStorage.getItem('qsol.e8-pinball.table-foundry.v1')).bumpers[0].x"),110);
+  await evaluate(`(()=>{const n=document.getElementById('tf-verify'),d=new DataTransfer();d.items.add(new File([${JSON.stringify(JSON.stringify(receipt))}],'practice.json',{type:'application/json'}));n.files=d.files;n.dispatchEvent(new Event('change'));})()`);
+  for(let i=0;i<100;i++){if(await evaluate("document.getElementById('tf-status').textContent.startsWith('Practice verified')"))break;await new Promise(r=>setTimeout(r,10));}
+  assert.ok(await evaluate("document.getElementById('tf-status').textContent.startsWith('Practice verified')"));
+  assert.deepEqual(await evaluate('readCollection()'),before);
+  assert.equal(await evaluate("JSON.stringify(Object.keys(localStorage).filter(k=>k.startsWith('qsol.e8-pinball.scores')).sort().map(k=>[k,localStorage.getItem(k)]))"),rankings);
+  await evaluate("document.getElementById('dialog-close').click();localStorage.removeItem('qsol.e8-pinball.table-foundry.v1')");
+  return {projectDigest:receipt.projectDigest,ticks:receipt.ticks,digest:receipt.finalDigest};
+}
+
 async function run(url,offline) {
   const {targetId}=await rpc('Target.createTarget',{url:'about:blank'});
   session=(await rpc('Target.attachToTarget',{targetId,flatten:true})).sessionId;
@@ -514,6 +562,7 @@ async function run(url,offline) {
   await evaluate('document.getElementById("dialog-close").click();document.activeElement.blur()');
   const collection=await exerciseMachines(offline);
   const theatre=await exerciseReplayTheatre();
+  const tableFoundry=await exerciseTableFoundry();
   const lab=await exerciseLab(offline);
   const cabinetModule=offline?'e8/game/cabinet.js':'./game/cabinet.js';
   await evaluate(`import(${JSON.stringify(cabinetModule)}).then(m=>{window.readAudio=m.cabinetAudioStatus})`);
@@ -681,7 +730,7 @@ async function run(url,offline) {
   }
   err();
   await rpc('Target.closeTarget',{targetId});
-  return {...result,lab,foundry,duel,multiball,cabinet,collection,theatre,routeAudio,routeScore,legacyResult,resourceCount:reads.length,sampleRate:liveAudio.sampleRate,liveRms:liveAudio.rms,mutedRms:0};
+  return {...result,lab,foundry,duel,multiball,cabinet,collection,theatre,tableFoundry,routeAudio,routeScore,legacyResult,resourceCount:reads.length,sampleRate:liveAudio.sampleRate,liveRms:liveAudio.rms,mutedRms:0};
 }
 
 // Measure diagnostic draw submission on one production-state trace. Exclude prediction,
@@ -855,6 +904,7 @@ try {
     assert.deepEqual(web.multiball,file.multiball,'Exact hosted/offline multiball witness readings');
     assert.deepEqual(web.collection,file.collection,'Hosted/offline table selection');
     assert.deepEqual(web.theatre,file.theatre,'Hosted/offline verified theatre and championship');
+    assert.deepEqual(web.tableFoundry,file.tableFoundry,'Hosted/offline custom practice');
     assert.deepEqual(web.cabinet,file.cabinet,'Hosted/offline cabinet service contracts (synthetic callback cadence, not physical timing)');
     const render=await benchmark();
     console.log('Rendering',render);

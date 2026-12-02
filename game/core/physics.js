@@ -11,6 +11,7 @@ export const PHYSICS_VERSION = 'mechanical-precision-route-1';
 export const ARCADE_PHYSICS_VERSION = 'mechanical-precision-route-arcade-1';
 export const ARCADE_TABLE_REVISION = 4;
 export const SUBSTEPS = 3;
+export const MAX_FLIPPER_OMEGA = .5;
 const DT = 1 / SUBSTEPS;
 const MAX_SPEED = 11;
 const closedRails = Object.freeze([...TABLE.rails,TABLE.shooter.gate]);

@@ -1,6 +1,12 @@
 # Changelog
 
-## v0.8.0 candidate · Replay Theatre & Championships
+## v0.9.0 candidate · The Table Foundry
+
+- Adds a data-only versioned portable table project, interactive geometry handles, editable JSON, template cloning, validation, local persistence and import/export.
+- Adds isolated silent practice using production mechanics, with custom project-bound deterministic receipts. Protects the released catalogue, rankings and championships.
+- Adds a CLI creator/verification interface and regression contracts. No runtime dependencies.
+
+## v0.8.0 · Replay Theatre & Championships
 
 - Adds read-only verified schema-1–5 visual playback, tick stepping, seeking, playback speeds and bounded per-ball trajectory inspection.
 - Adds an ordered eight-machine Beyond Solo championship with fixed seed/profile, derived points and medals, verified completed-round receipts, local persistence and JSON import/export.

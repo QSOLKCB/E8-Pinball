@@ -46,3 +46,7 @@ The revised new tables have their own ramp labels and lock locations. Circuit Ov
 ## Replay Theatre and Championships
 
 Open Replay Theatre or Watch replay after a game. Choose a JSON recording, wait for full verification, then play/pause, seek, step one tick or inspect the last second of ball trajectories. Playback is silent. Open Championships, select a profile, create a tour, launch the next round and submit the completed game from its summary or import the round receipt. The tour accepts only completed Beyond Solo games with seed 1 in the specified order. Export the tour to retain or share local progress.
+
+## Table Foundry
+
+Choose Table Foundry, clone a template, select a geometry handle and click the plan to reposition it, or enter exact coordinates. Apply JSON changes before saving/exporting or test play. Focus the practice canvas for A/D, Shift, arrows, Space, Z/X, or use its dedicated touch buttons. Pause and export an unranked practice receipt; Back to editor returns to the validated project. No official game or score is modified.
