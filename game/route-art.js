@@ -61,12 +61,12 @@ export function createRouteArt(canvas,table) {
   }
   ctx.font='bold 4.7px monospace';ctx.textAlign='center';
   ctx.fillStyle='#0e2129';ctx.fillRect(-17,4,34,8);
-  ctx.fillStyle='#f7d39a';ctx.fillText('WEYL ASCENT',0,10);
+  ctx.fillStyle='#f7d39a';ctx.fillText(table.machine?.ramp??'WEYL ASCENT',0,10);
   ctx.restore();
   const w=wire[Math.floor(wire.length*.55)];
   ctx.save();ctx.translate(w.x,w.y-w.z*lift);ctx.rotate(Math.atan2(w.ty,w.tx)-Math.PI/2);
   ctx.fillStyle='#17252a';ctx.fillRect(-13,-3,26,6);
-  ctx.fillStyle='#d8c49c';ctx.font='bold 4.5px monospace';ctx.textAlign='center';ctx.fillText('GOSSET',0,1.7);
+  ctx.fillStyle='#d8c49c';ctx.font='bold 4.5px monospace';ctx.textAlign='center';ctx.fillText(table.machine?.return??'GOSSET',0,1.7);
   ctx.restore();
   return sheet;
 }

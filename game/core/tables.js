@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Hand-authored variants sharing the proven cabinet footprint and guide.
+// Hand-authored machine variants sharing only the proven outer footprint and shooter.
 import {TABLE,validateTable} from './table.js';
 import {applyLayout} from './layouts.js';
 const freeze=o=>{if(o&&typeof o==='object'&&!Object.isFrozen(o)){for(const v of Object.values(o))freeze(v);Object.freeze(o);}return o;};

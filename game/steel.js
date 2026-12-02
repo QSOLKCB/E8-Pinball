@@ -197,7 +197,7 @@ export function mapContact(event,state) {
   const speed=ball.layer==='wire'||ball.layer==='ramp'?Math.hypot(ball.pathV,ball.lateralV):Math.hypot(ball.vx,ball.vy);
   const dynamic=event.impact??(event.type==='launch'||event.type==='target'||event.type==='bumper'?speed+1:8);
   let pan=Math.max(-.85,Math.min(.85,(x-180)/180));
-  if(['flip','spring','flipper-stop','flipper-release'].includes(id)) pan=event.id===1?.55:-.55;
+  if(['flip','spring','flipper-stop','flipper-release'].includes(id)) pan=(state.flippers?.[event.id]?.control??event.id)===1?.55:-.55;
   // Settling a stock ball replaces its position with shooter coordinates.
   if(id==='drain'||id==='save'||event.type==='bonus') pan=0;
   if(id==='nudge') pan=((state.previousMask&16?1:0)-(state.previousMask&8?1:0))*.82;

@@ -2,7 +2,7 @@
 // Geometry Machine's original playfield print and physical hardware, in table units.
 // Cache the printed field, static rails and dormant caps together at display resolution.
 import {createRouteArt,projectedBallY} from './route-art.js';
-import {LOCK_SCOOPS,LOCK_RADIUS,multiStatus} from './core/multiball.js';
+import {lockGeometry,multiStatus} from './core/multiball.js';
 const TAU = 2 * Math.PI;
 
 function line(ctx, points, color, width = 1, close = false) {
@@ -295,7 +295,8 @@ function printHardware(ctx,t){
   for(const s of t.rails)rail(ctx,s);
   const g=t.shooter.gate;
   ctx.save();ctx.setLineDash([3,1]);line(ctx,[g.a,g.b],'#a9b9a391',1);ctx.restore();
-  for(const [x,y] of [[12,129],[309,112],[44,392],[280,391],[43,289],[88,355],[279,289],[237,355],[33,343],[289,343]])bolt(ctx,x,y,3.4);
+  const mounts=t.machine?t.rails.filter(r=>r.kind==='sling'||r.kind==='return').map(r=>r.a):[[12,129],[309,112],[44,392],[280,391],[43,289],[88,355],[279,289],[237,355],[33,343],[289,343]];
+  for(const [x,y] of mounts)bolt(ctx,x,y,3.4);
   for(const p of t.targets)target(ctx,p,false);
   for(const p of t.bumpers)cap(ctx,p);
   print(ctx,'D I M E N S I O N S',161,332,5.7,'#e4d0a1');
@@ -387,15 +388,17 @@ export function createRenderer(canvas,table) {
     const multi=multiStatus(state);
     const balls=state.phase==='over'?[]:state.multi?state.multi.slots.map(slot=>slot.ball):[state.ball];
     if(multi){
-      for(const p of LOCK_SCOOPS){
-        ctx.beginPath();ctx.arc(p.x,p.y,LOCK_RADIUS,0,Math.PI*2);
+      const lock=lockGeometry(table);
+      for(const p of lock.scoops){
+        ctx.beginPath();ctx.arc(p.x,p.y,lock.radius,0,Math.PI*2);
         ctx.fillStyle=multi.armed&&!multi.active?'#80612b':'#192b2a';ctx.fill();
         ctx.strokeStyle=multi.armed&&!multi.active?'#ffe5a4':'#887a57';ctx.lineWidth=1.6;ctx.stroke();
         print(ctx,'LOCK',p.x,p.y+1,4,'#e9d6a2');
       }
-      fillBox(ctx,15,23,38,18,'#1b2826');
-      for(const x of [25,43]){
-        ctx.beginPath();ctx.arc(x,32,7.5,0,Math.PI*2);ctx.strokeStyle='#bb9b63';ctx.lineWidth=1.2;ctx.stroke();
+      if(!table.machine)fillBox(ctx,15,23,38,18,'#1b2826');
+      for(const {x,y} of lock.pockets){
+        if(table.machine)disc(ctx,x,y,9,'#1b2826');
+        ctx.beginPath();ctx.arc(x,y,7.5,0,Math.PI*2);ctx.strokeStyle='#bb9b63';ctx.lineWidth=1.2;ctx.stroke();
       }
     }
     for(const b of balls)if(b.layer==='field')steelBall(ctx,b);
@@ -403,7 +406,7 @@ export function createRenderer(canvas,table) {
     for(const b of balls)if(b.layer!=='field')steelBall(ctx,b);
     if(state.ascents || state.ball.layer!=='field'){
       fillBox(ctx,110,369,97,10,'#172624');
-      const name=state.ball.layer==='wire'?'GOSSET RETURN':state.ball.layer==='ramp'?'WEYL ASCENT':'ASCENTS '+state.ascents;
+      const name=state.ball.layer==='wire'?(table.machine?.return??'GOSSET RETURN'):state.ball.layer==='ramp'?(table.machine?.ramp??'WEYL ASCENT'):'ASCENTS '+state.ascents;
       print(ctx,name,159,376,6.2,state.ball.layer==='field'?'#c4aa79':'#f9d191');
     }
   }};

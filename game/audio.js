@@ -118,7 +118,7 @@ export function createAudio({AudioContext:Context=globalThis.AudioContext||globa
   let context,master,mix,knee,roll,current,next,anchorTick,anchorTime,skipUntil=-1,lastTick=-1;
   let selected='copper',effectsStyle='steel',music=true,effects=true,volume=.65,paused=false,disposed=false,ended=false;
   let pending,decision, maxVoices=0,maxQueue=0,dropped=0,stolen=0,late=0,suspendedDevice=false;
-  const lifts=[0,0];
+  const lifts=[0,0,0,0];
   let previousMask=0,previousHeat=0;
   const buffers=new Map(), voices=new Set(), musicSources=new Set();
   const cueCounts=Object.create(null);
@@ -343,7 +343,7 @@ export function createAudio({AudioContext:Context=globalThis.AudioContext||globa
     if(lastTick===1) play({type:'start'});
     if(state.chargeTicks===1) play({type:'plunger-compress'});
     for(let i=0;i<(state.flippers?.length??0);i++) {
-      const lift=state.flippers[i].lift,bit=1<<i;
+      const lift=state.flippers[i].lift,bit=1<<(state.flippers[i].control??i);
       if(lift===1 && lifts[i]<1) play({type:'flipper-stop',id:i});
       if(lifts[i]>0 && lift===0) play({type:'spring',id:i});
       if((previousMask&bit) && !(mask&bit) && lifts[i]>0) play({type:'flipper-release',id:i});
