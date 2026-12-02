@@ -2,6 +2,7 @@
 // Adapted from QSOLKCB/Games2 pinball/src/world.js. See NOTICE and engine receipt.
 import {stepRoute,tryEnterRoute} from './route.js';
 import {TABLE} from './table.js';
+import {tableForState} from './tables.js';
 import {award,hitTarget,hitRollover} from './rules.js';
 
 import {advanceRails,contactImpulse,emitContact,kineticEnergy,rollVelocity} from './mechanics.js';
@@ -15,9 +16,20 @@ const MAX_SPEED = 11;
 const closedRails = Object.freeze([...TABLE.rails,TABLE.shooter.gate]);
 const M = TABLE.mechanics;
 const arcade = Object.freeze({...M,riseSpeed:.32,riseAcceleration:.40,returnSpeed:.22,returnAcceleration:.32});
-export function flipperMechanics(profile='precision') {
-  if(profile==='precision') return M;
-  if(profile==='arcade') return arcade;
+const closedByTable=new WeakMap(),arcadeByTable=new WeakMap();
+function tableRails(table,shooter){
+ if(shooter)return table.rails;
+ if(table===TABLE)return closedRails;
+ if(!closedByTable.has(table))closedByTable.set(table,Object.freeze([...table.rails,table.shooter.gate]));
+ return closedByTable.get(table);
+}
+export function flipperMechanics(profile='precision',table=TABLE) {
+ if(profile==='precision')return table.mechanics;
+ if(profile==='arcade'){
+  if(table===TABLE)return arcade;
+  if(!arcadeByTable.has(table))arcadeByTable.set(table,Object.freeze({...table.mechanics,riseSpeed:.32,riseAcceleration:.40,returnSpeed:.22,returnAcceleration:.32}));
+  return arcadeByTable.get(table);
+ }
   throw RangeError('Unknown flipper profile');
 }
 const clamp = (value,low,high) => Math.min(high, Math.max(low,value));
@@ -44,7 +56,7 @@ export function capsule(ball,x,y,tx,ty,thickness,tipVX=0,tipVY=0,restitution=.81
   ball.y += ny*(reach-distance);
   return rebound(ball,nx,ny,restitution,t*tipVX,t*tipVY);
 }
-function postContact(s,post,isBumper,trace) {
+function postContact(s,post,isBumper,trace,table) {
   const b = s.ball, dx = b.x-post.x, dy = b.y-post.y;
   const limit = b.r+post.r, d2 = dx*dx+dy*dy;
   if (d2 >= limit*limit) return;
@@ -59,8 +71,9 @@ function postContact(s,post,isBumper,trace) {
   hits[post.id] = s.tick;
   if (isBumper) {
     const vx=b.vx,vy=b.vy,K=trace?kineticEnergy(b):0;
-    b.vx += nx*2.2;
-    b.vy += ny*2.2;
+    const kick=table.machine?.bumperKick??2.2;
+    b.vx += nx*kick;
+    b.vy += ny*kick;
     if (trace) emitContact(trace,b,'bumper-coil',nx,ny,vx,vy,K,{id:post.id});
     award(s,'bumper',100,post.id);
     s.bonusBase += 25;
@@ -83,16 +96,16 @@ function railImpact(s,rail,impact,nx,ny,trace) {
     s.events.push({type:'rail',impact});
   }
 }
-function hardware(s,trace) {
+function hardware(s,trace,table) {
   const b = s.ball;
-  if (s.inShooter && b.x < TABLE.shooter.gate.a[0]-10) {
+  if (s.inShooter && b.x < table.shooter.gate.a[0]-10) {
     s.inShooter = false;
     if (s.armedShot) award(s,'skill',250);
     s.armedShot = false;
   }
-  for (const p of TABLE.bumpers) postContact(s,p,true,trace);
-  for (const p of TABLE.targets) postContact(s,p,false,trace);
-  for (const sensor of TABLE.rollovers) {
+  for (const p of table.bumpers) postContact(s,p,true,trace,table);
+  for (const p of table.targets) postContact(s,p,false,trace,table);
+  for (const sensor of table.rollovers) {
     const dx = b.x-sensor.x, dy = b.y-sensor.y;
     const bit = 1 << sensor.id;
     if (dx*dx+dy*dy < sensor.r*sensor.r) {
@@ -141,7 +154,7 @@ function advanceFlipper(s,i,held,tuning) {
   }
   return omega;
 }
-function flipperContact(s,i,omega,trace) {
+function flipperContact(s,i,omega,trace,tuning=M) {
   if (s.phase !== 'playing' || s.ball.layer!=='field') return;
   const f=s.flippers[i],b=s.ball;
   const dx=f.tx-f.x,dy=f.ty-f.y;
@@ -154,7 +167,7 @@ function flipperContact(s,i,omega,trace) {
   b.x=cx+nx*R;b.y=cy+ny*R;
   const qx=t*dx+nx*f.r,qy=t*dy+ny*f.r;
   const vx=b.vx,vy=b.vy,energy=trace?kineticEnergy(b):0;
-  const impact=contactImpulse(b,nx,ny,M.batRestitution,M.batFriction,-omega*qy,omega*qx);
+  const impact=contactImpulse(b,nx,ny,tuning.batRestitution,tuning.batFriction,-omega*qy,omega*qx);
   if (!impact) return;
   if (trace) emitContact(trace,b,'flipper',nx,ny,vx,vy,energy,
     {id:i,fraction:t,angle:f.angle,omega,penetration:R-distance});
@@ -164,7 +177,7 @@ function flipperContact(s,i,omega,trace) {
   }
 }
 function moveFlipper(s,i,held,trace,tuning) {
-  flipperContact(s,i,advanceFlipper(s,i,held,tuning),trace);
+  flipperContact(s,i,advanceFlipper(s,i,held,tuning),trace,tuning);
 }
 function limitSpeed(b,trace) {
   const speed2 = b.vx*b.vx+b.vy*b.vy;
@@ -177,7 +190,8 @@ function limitSpeed(b,trace) {
   }
 }
 export function physicsTick(s,left,right,traceOrOptions,profile) {
-  const {trace,tuning}=resolveStepOptions(traceOrOptions,profile);
+  const options=resolveStepOptions(traceOrOptions,profile),trace=options.trace;
+  const table=tableForState(s),tuning=flipperMechanics(options.profile,table),material=table.mechanics;
   const b = s.ball;
   const onRail=(rail,impact,nx,ny)=>railImpact(s,rail,impact,nx,ny,trace);
   for (let i=0; i<SUBSTEPS; i++) {
@@ -186,10 +200,10 @@ export function physicsTick(s,left,right,traceOrOptions,profile) {
     } else if (s.phase === 'playing') {
       const oldX=b.x,oldY=b.y;
       // Limit displacement BEFORE contacts as well as after bat accelerations.
-      rollVelocity(b,DT);
+      rollVelocity(b,DT,material.gravity,material);
       limitSpeed(b,trace);
-      advanceRails(b,DT,s.inShooter?TABLE.rails:closedRails,trace,onRail);
-      hardware(s,trace);
+      advanceRails(b,DT,tableRails(table,s.inShooter),trace,onRail,material);
+      hardware(s,trace,table);
       tryEnterRoute(s,oldX,oldY);
     }
     moveFlipper(s,0,left && !s.tilted,trace,tuning);
@@ -229,7 +243,7 @@ export function collideBalls(a,b) {
   return -approach;
 }
 export function physicsMultiTick(s,slots,left,right,profile) {
-  const tuning=flipperMechanics(profile);
+  const table=tableForState(s),tuning=flipperMechanics(profile,table),material=table.mechanics;
   const onRail=(rail,impact,nx,ny)=>railImpact(s,rail,impact,nx,ny);
   for(let i=0;i<SUBSTEPS;i++){
     for(const slot of slots){
@@ -239,9 +253,9 @@ export function physicsMultiTick(s,slots,left,right,profile) {
       if(b.layer!=='field')stepRoute(s,DT);
       else {
         const oldX=b.x,oldY=b.y;
-        rollVelocity(b,DT);limitSpeed(b);
-        advanceRails(b,DT,s.inShooter?TABLE.rails:closedRails,undefined,onRail);
-        hardware(s);
+        rollVelocity(b,DT,material.gravity,material);limitSpeed(b);
+        advanceRails(b,DT,tableRails(table,s.inShooter),undefined,onRail,material);
+        hardware(s,undefined,table);
         if(!slots.some(other=>other!==slot&&other.status==='live'&&other.ball.layer!=='field'))
           tryEnterRoute(s,oldX,oldY);
       }
@@ -252,7 +266,7 @@ export function physicsMultiTick(s,slots,left,right,profile) {
       for(const slot of slots){
         if(slot.status!=='live')continue;
         selectMultiBall(s,slot);s.phase='playing';
-        flipperContact(s,bat,omega);
+        flipperContact(s,bat,omega,undefined,tuning);
       }
     }
     for(let a=0;a<slots.length;a++)for(let b=a+1;b<slots.length;b++){

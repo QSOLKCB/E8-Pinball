@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import {TABLE} from './table.js';
+import {tableForState} from './tables.js';
 import {buildRouteModel,sampleRoute} from './route-geometry.js';
 import {kineticEnergy} from './mechanics.js';
 import {award,updateObjective} from './rules.js';
@@ -7,7 +8,6 @@ export {sampleRoute};
 export const routeModel=(table=TABLE)=>buildRouteModel(table);
 export const routeCoordinates=()=>({pathS:0,pathV:0,lateral:0,lateralV:0,ascentArmed:false,returnArmed:false});
 const model=routeModel(), mouth=model.nodes[0];
-const gravityY=TABLE.mechanics.gravity;
 const coefficients=TABLE.route;
 
 function syncBall(b,p) {
@@ -96,6 +96,7 @@ export function nudgeRoute(b,dx,dy) {
 }
 
 export function stepRoute(s,dt,trace) {
+  const gravityY=tableForState(s).mechanics.gravity;
   const b=s.ball,p=sampleRoute(model,b.pathS),drag=Math.max(0,1-coefficients.rollingDrag*dt);
   b.pathV=(b.pathV+(gravityY*p.ty-coefficients.verticalGravity*p.tz)*dt)*drag;
   b.lateralV=(b.lateralV+gravityY*p.ny*dt)*drag;

@@ -3,23 +3,26 @@
 import {validateRouteBall,routeCoordinates,nudgeRoute} from './route.js';
 import {expireRouteRules,resetRouteRules} from './rules.js';
 import {TABLE} from './table.js';
+import {getTable,tableForState} from './tables.js';
+import {createMachineProgress,advanceMachine} from './machine-rules.js';
 import {kineticEnergy,emitContact,springSpeed} from './mechanics.js';
 import {physicsTick,resolveStepOptions} from './physics.js';
 import {ruleState,settleBall} from './rules.js';
 export {TABLE};
 export const HZ = 120;
 export const INPUT = Object.freeze({LEFT:1,RIGHT:2,PLUNGER:4,NUDGE_LEFT:8,NUDGE_RIGHT:16,CANCEL:32});
-const shooterBall = () => ({x:TABLE.shooter.x,y:TABLE.shooter.y,vx:0,vy:0,r:TABLE.ballRadius,spin:0,layer:'field',z:0,...routeCoordinates()});
+const shooterBall = (table=TABLE) => ({x:table.shooter.x,y:table.shooter.y,vx:0,vy:0,r:table.ballRadius,spin:0,layer:'field',z:0,...routeCoordinates()});
 
-export function createGame(seed=1) {
+export function createGame(seed=1,tableId=TABLE.id) {
+  const table=getTable(tableId);
   if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) throw new Error('Invalid seed');
-  return {tick:0,seed,phase:'shooter',ballNumber:1,ball:shooterBall(),charge:0,chargeTicks:0,
+  return {tick:0,seed,phase:'shooter',ballNumber:1,ball:shooterBall(table),charge:0,chargeTicks:0,
     inShooter:true,armedShot:false,saveAvailable:true,saveTicks:0,tilted:false,tiltHeat:0,
     lastNudge:-240,previousMask:0,sensorMask:0,events:[],railTick:-10,
     bumperTicks:Array(3).fill(-20),targetTicks:Array(8).fill(-20),slingTicks:[-20,-20],
-    flippers:TABLE.flippers.map(f => ({...f,angle:f.rest,lift:0,omega:0,hitTick:-10,
+    flippers:table.flippers.map(f => ({...f,angle:f.rest,lift:0,omega:0,hitTick:-10,
       tx:f.x+f.length*Math.cos(f.rest),ty:f.y+f.length*Math.sin(f.rest)})),
-    ...ruleState()};
+    ...ruleState(),...(table===TABLE?{}:{tableId:table.id,machine:createMachineProgress()})};
 }
 
 function drain(s) {
@@ -39,7 +42,7 @@ function drain(s) {
   }
   if (!saved) s.ballNumber++;
   s.phase = 'shooter';
-  s.ball = shooterBall();
+  s.ball = shooterBall(tableForState(s));
   s.charge = s.chargeTicks = s.sensorMask = s.saveTicks = s.tiltHeat = 0;
   s.armedShot = s.tilted = false;
   s.inShooter = true;
@@ -68,7 +71,7 @@ function nudge(s,mask,trace) {
 export function validateMechanics(s) {
   const b=s.ball;
   if (!Number.isFinite(b.x) || !Number.isFinite(b.y) || !Number.isFinite(b.vx)
-      || !Number.isFinite(b.vy) || !Number.isFinite(b.spin) || b.r!==TABLE.ballRadius
+      || !Number.isFinite(b.vy) || !Number.isFinite(b.spin) || b.r!==tableForState(s).ballRadius
       ) throw Error('Invalid physical ball state at tick '+s.tick);
   validateRouteBall(b,s.tick);
   if (!Number.isInteger(s.ballNumber) || s.ballNumber<1 || s.ballNumber>3) throw Error('Invalid ball stock at tick '+s.tick);
@@ -98,7 +101,7 @@ export function stepGame(s,mask=0,traceOrOptions,profile) {
       s.chargeTicks = Math.min(50,s.chargeTicks+1);
       s.charge = s.chargeTicks/50;
     } else if (s.chargeTicks) {
-      s.ball.vy = -springSpeed(s.charge);
+      s.ball.vy = -springSpeed(s.charge,tableForState(s).mechanics);
       if (trace) emitContact(trace,s.ball,'plunger',0,-1,0,0,0);
       s.armedShot = s.chargeTicks >= 21 && s.chargeTicks <= 31;
       s.charge = s.chargeTicks = 0;
@@ -109,4 +112,5 @@ export function stepGame(s,mask=0,traceOrOptions,profile) {
   }
   if (physicsTick(s,!!(mask&INPUT.LEFT),!!(mask&INPUT.RIGHT),trace,options.profile)) drain(s);
   s.previousMask = mask;
+  advanceMachine(s);
 }

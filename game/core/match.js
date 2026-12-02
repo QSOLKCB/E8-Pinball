@@ -16,11 +16,11 @@ function configuration(profile) {
   return {physicsVersion:identity(profile).physicsVersion,rulesVersion:RULES_VERSION,hz:HZ,
     substeps:SUBSTEPS,maxImpacts:MAX_IMPACTS,railSolver:'swept-capsule-v1'};
 }
-export function createMatch(seed=1,profile='arcade',playerCount=1){
+export function createMatch(seed=1,profile='arcade',playerCount=1,tableId=TABLE.id){
   identity(profile);
   if(!Number.isInteger(seed)||seed<0||seed>MAX_SEED||![1,2].includes(playerCount))throw RangeError('Invalid match setup');
   return {seed,profile,active:0,tick:0,phase:'active',
-    players:Array.from({length:playerCount},()=>({...createGame(seed),campaign:createCampaign()}))};
+    players:Array.from({length:playerCount},()=>({...createGame(seed,tableId),campaign:createCampaign()}))};
 }
 function neutralize(s){
   s.previousMask=0;
