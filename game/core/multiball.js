@@ -16,6 +16,8 @@ export const LOCK_RADIUS=12;
 export const LOCK_SCOOPS=Object.freeze(TABLE.rollovers.slice(0,2).map(({x,y})=>Object.freeze({x,y})));
 const pockets=Object.freeze([{x:25,y:32},{x:43,y:32}].map(Object.freeze));
 const releases=Object.freeze([{x:49,y:94,vx:1.2,vy:2.4},{x:70,y:93,vx:2.1,vy:2.8}].map(Object.freeze));
+const originalLocks=Object.freeze({shots:LOCK_SHOTS,radius:LOCK_RADIUS,scoops:LOCK_SCOOPS,pockets,releases});
+export const lockGeometry=(table=TABLE)=>table.locks??originalLocks;
 const bitCount=n=>{let count=0;while(n){n&=n-1;count++;}return count;};
 const live=m=>m.slots.filter(slot=>slot.status==='live');
 const locked=m=>m.slots.filter(slot=>slot.status==='locked');
@@ -46,8 +48,9 @@ export function createMultiGame(seed=1,profile='arcade',tableId=TABLE.id){
 export function multiStatus(s){
   const m=s.multi;
   if(!m)return null;
+  const table=tableForState(s),required=lockGeometry(table).shots;
   return {balls:live(m).length,locked:locked(m).length,ready:!!ready(m),active:m.active,
-    armed:bitCount(m.lockMask)>=LOCK_SHOTS,targets:Math.min(LOCK_SHOTS,bitCount(m.lockMask)),
+    armed:bitCount(m.lockMask)>=required,targets:Math.min(required,bitCount(m.lockMask)),...(table===TABLE?{}:{required}),
     starts:m.starts,jackpots:m.jackpots,collisions:m.collisions,locks:m.locks};
 }
 function resetSlot(slot,position,status) {
@@ -64,7 +67,7 @@ function launch(s,slot){
   s.events.push({type:'launch',id:slot.id});
   const captive=locked(m);
   if(captive.length===2){
-    captive.forEach((ball,i)=>resetSlot(ball,releases[i],'live'));
+    captive.forEach((ball,i)=>resetSlot(ball,lockGeometry(tableForState(s)).releases[i],'live'));
     m.active=true;m.starts++;m.lockMask=0;
     award(s,'multi-start',1000);
   }
@@ -78,16 +81,17 @@ function nudge(s,mask){
   if(s.tick-s.lastNudge<240)return;
   const dx=(Number(!!(presses&INPUT.NUDGE_RIGHT))-Number(!!(presses&INPUT.NUDGE_LEFT)))*1.9;
   for(const {ball:b} of slots){
-    if(b.layer==='field'){b.vx+=dx;b.vy-=2.5;}else nudgeRoute(b,dx,-2.5);
+    if(b.layer==='field'){b.vx+=dx;b.vy-=2.5;}else nudgeRoute(b,dx,-2.5,tableForState(s));
   }
   s.lastNudge=s.tick;s.events.push({type:'nudge'});
 }
 function capture(s){
   const m=s.multi,slots=live(m),captive=locked(m);
-  if(s.tilted||m.active||ready(m)||slots.length!==1||captive.length>=2||bitCount(m.lockMask)<LOCK_SHOTS)return;
+  const lock=lockGeometry(tableForState(s));
+  if(s.tilted||m.active||ready(m)||slots.length!==1||captive.length>=2||bitCount(m.lockMask)<lock.shots)return;
   const slot=slots[0],b=slot.ball;
-  if(slot.inShooter||b.layer!=='field'||!LOCK_SCOOPS.some(p=>(b.x-p.x)**2+(b.y-p.y)**2<=LOCK_RADIUS**2))return;
-  resetSlot(slot,pockets[captive.length],'locked');
+  if(slot.inShooter||b.layer!=='field'||!lock.scoops.some(p=>(b.x-p.x)**2+(b.y-p.y)**2<=lock.radius**2))return;
+  resetSlot(slot,lock.pockets[captive.length],'locked');
   m.lockMask=0;m.locks++;award(s,'multi-lock',500,captive.length+1);
   m.slots.push(newSlot(s));
 }

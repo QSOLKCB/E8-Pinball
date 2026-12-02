@@ -71,13 +71,20 @@ export function validateTable(t) {
   if (!Array.isArray(t.rails) || !t.rails.length || t.rails.length > 128
       || !Array.from(t.rails).every(s => segment(s) && ['rail','divider','return','sling'].includes(s.kind))
       || !t.shooter || !point(t.shooter.x,t.shooter.y) || !segment(t.shooter.gate)) throw new Error('Invalid table rails');
-  for (const [parts,count] of [[t.targets,8],[t.bumpers,3],[t.rollovers,3]]) {
+  const collection=t.id!=='geometry-machine'&&t.revision>=2;
+  if(collection&&(!Array.isArray(t.bumpers)||t.bumpers.length<2||t.bumpers.length>5))throw Error('Invalid bumper count');
+  for (const [parts,count] of [[t.targets,8],[t.bumpers,collection?t.bumpers.length:3],[t.rollovers,3]]) {
     if (!Array.isArray(parts) || parts.length !== count || !Array.from(parts).every((p,i) => p && p.id === i
         && point(p.x,p.y) && length(p.r,64) && typeof p.label === 'string')) throw new Error('Invalid table hardware');
   }
-  if (!Array.isArray(t.flippers) || t.flippers.length !== 2 || !Array.from(t.flippers).every(f => f && point(f.x,f.y)
+  if (!Array.isArray(t.flippers) || (collection?(t.flippers.length<2||t.flippers.length>4):t.flippers.length!==2) || !Array.from(t.flippers).every(f => f && point(f.x,f.y)
       && length(f.length,t.width) && length(f.r,32) && finite(f.rest) && finite(f.active)
       && Math.abs(f.active-f.rest)>=.05 && Math.abs(f.active-f.rest)<=Math.PI/2)) throw new Error('Invalid flippers');
+  if(collection){
+    if(t.flippers.some((f,i)=>![0,1].includes(f.control)||(i<2&&f.control!==i)))throw Error('Invalid flipper control');
+    const l=t.locks;
+    if(!l||![2,3].includes(l.shots)||!length(l.radius,24)||l.radius<t.ballRadius||!Array.isArray(l.scoops)||l.scoops.length<1||l.scoops.length>2||!Array.isArray(l.pockets)||l.pockets.length!==2||!Array.isArray(l.releases)||l.releases.length!==2||![...l.scoops,...l.pockets,...l.releases].every(p=>point(p.x,p.y))||!l.releases.every(p=>finite(p.vx)&&finite(p.vy)&&Math.hypot(p.vx,p.vy)<=11))throw Error('Invalid lock hardware');
+  }
   return t;
 }
 

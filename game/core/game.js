@@ -19,7 +19,7 @@ export function createGame(seed=1,tableId=TABLE.id) {
   return {tick:0,seed,phase:'shooter',ballNumber:1,ball:shooterBall(table),charge:0,chargeTicks:0,
     inShooter:true,armedShot:false,saveAvailable:true,saveTicks:0,tilted:false,tiltHeat:0,
     lastNudge:-240,previousMask:0,sensorMask:0,events:[],railTick:-10,
-    bumperTicks:Array(3).fill(-20),targetTicks:Array(8).fill(-20),slingTicks:[-20,-20],
+    bumperTicks:Array(table.bumpers.length).fill(-20),targetTicks:Array(8).fill(-20),slingTicks:[-20,-20],
     flippers:table.flippers.map(f => ({...f,angle:f.rest,lift:0,omega:0,hitTick:-10,
       tx:f.x+f.length*Math.cos(f.rest),ty:f.y+f.length*Math.sin(f.rest)})),
     ...ruleState(),...(table===TABLE?{}:{tableId:table.id,machine:createMachineProgress()})};
@@ -62,7 +62,7 @@ function nudge(s,mask,trace) {
     if (s.ball.layer==='field') {
       s.ball.vx += direction*1.9;
       s.ball.vy -= 2.5;
-    } else nudgeRoute(s.ball,direction*1.9,-2.5);
+    } else nudgeRoute(s.ball,direction*1.9,-2.5,tableForState(s));
     if (trace) emitContact(trace,s.ball,'nudge',0,-1,vx,vy,K);
     s.lastNudge = s.tick;
     s.events.push({type:'nudge'});
@@ -73,7 +73,7 @@ export function validateMechanics(s) {
   if (!Number.isFinite(b.x) || !Number.isFinite(b.y) || !Number.isFinite(b.vx)
       || !Number.isFinite(b.vy) || !Number.isFinite(b.spin) || b.r!==tableForState(s).ballRadius
       ) throw Error('Invalid physical ball state at tick '+s.tick);
-  validateRouteBall(b,s.tick);
+  validateRouteBall(b,s.tick,tableForState(s));
   if (!Number.isInteger(s.ballNumber) || s.ballNumber<1 || s.ballNumber>3) throw Error('Invalid ball stock at tick '+s.tick);
   for (const f of s.flippers) {
     if (!(f.lift>=0 && f.lift<=1 && Math.abs(f.omega)<=.5 && Number.isFinite(f.angle)
