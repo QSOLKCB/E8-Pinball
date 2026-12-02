@@ -198,10 +198,25 @@ async function exerciseDuel(offline){
     if(readDuelAudio().device!=='running')throw Error('Duel audio did not start');
     drive(1);
   })()`);
-  await key('Space','keyDown');await evaluate('drive(13)');await key('Space','keyUp');
+  await key('Space','keyDown');
+  await evaluate(`(async()=>{
+    // Keep fixed game frames on the audio device's clock, including the charge.
+    // A delayed display callback can cover more than one 60 Hz frame.
+    const device=contexts.at(-1), epoch=device.currentTime;
+    let frames=0;
+    window.driveDuelUntil=async (limit,done)=>{
+      while(frames<limit&&!done()){
+        await new Promise(nativeFrame);
+        const due=Math.min(limit,Math.floor((device.currentTime-epoch)*60));
+        while(frames<due&&!done()){drive(1);frames++;}
+      }
+    };
+    await driveDuelUntil(13,()=>false);
+  })()`);
+  await key('Space','keyUp');
   const handoffAudio=await evaluate(`(async()=>{
     // Pace the outgoing turn against the native device, including its drain.
-    for(let i=0;i<2400&&readMatch().mode==='active';i++){await new Promise(nativeFrame);drive(1);}
+    await driveDuelUntil(2413,()=>readMatch().mode!=='active');
     if(readMatch().mode!=='handoff')throw Error('First duel drain did not hand off');
     return readDuelAudio();
   })()`);
