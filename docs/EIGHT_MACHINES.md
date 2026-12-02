@@ -28,3 +28,21 @@ Run `node --test tests/*.test.mjs`, `node tests/collection-stress.mjs 1000`, `no
 ## Outlane clearance correction
 
 The first revised-layout workload exposed a real pinch at x≈301 beside the right shooter divider on Critical Mass, Copper & Paula and Beyond the Lattice. The return-rail entrance had only 16 table units between its centreline and the divider. A 12-unit diameter ball plus both 2-unit rail radii exhausted that gap. All revised right return mouths now retain at least 24 units of centreline separation, left mouths are moved inward, and the targeted drain regression exercises the former pinch. The initial evidence is retained under tables002/adapter.json as pre-correction evidence; final qualification must identify the corrected source.
+
+## Corrected revision-2 evidence
+
+[Final adapter record](evidence/tables002/adapter-corrected.json) binds the source/package commit `7998a4898f22007b26868d56ec2d74d677fd47dd`. Ten focused tests passed, including all 56 new table/mode/profile combinations and 64 rankings. All seven historical Geometry Machine receipts retained their original digests. All 16 controlled strong-launch traversals and all 16 weak-launch rollbacks completed. Fourteen controlled right-outlane drains passed after the clearance correction. These are mechanism checks, not owner gameplay.
+
+The 56-run public-input seeded workload finished 48 games, capped the other 8 at 24,000 ticks, and reconstructed 726,456 simulated ticks with zero divergence.
+
+| Table | Finished/8 | Machine awards | Returns (all wire exits) | Locks | Multiball starts |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| critical-mass | 8/8 | 294 | 13 | 13 | 6 |
+| circuit-overdrive | 7/8 | 51 | 69 | 11 | 5 |
+| orbital-relay | 7/8 | 16 | 45 | 9 | 3 |
+| difference-engine | 5/8 | 9 | 16 | 10 | 4 |
+| copper-paula | 7/8 | 101 | 54 | 2 | 0 |
+| machine-dreams | 7/8 | 12 | 34 | 7 | 3 |
+| beyond-lattice | 7/8 | 11 | 17 | 16 | 6 |
+
+Native Node, Chromium, native package byte comparison, 1,000-run endurance and physical playtest remain unexecuted. Bounded runs do not imply completion. Standalone: 51 modules, 553,753 bytes.
