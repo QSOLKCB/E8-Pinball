@@ -2,6 +2,9 @@
 
 ## v0.7.0 candidate · The Eight Machines
 
+- Replaces the shared ramp and lower hardware on the seven unreleased tables with independent revision-2 paths, moving bats, bumper counts, return channels, guide islands and lock geometry. Original Geometry Machine remains unchanged.
+- Adds upper auxiliary bats to three machines and one/two-scoop locks with two/three-target arming. New layout-2 rankings and replay identities reject stale candidate receipts.
+
 - Adds seven selectable table variants with distinct ground geometry, tuning, screenprints, repeatable objectives and adaptive soundtrack selections.
 - Supports four rules modes and both profiles on all eight machines, 64 isolated ranking categories, and persisted selection.
 - Adds schema-5 table/mode/profile-bound receipts for new machines; preserves Geometry Machine schema-1–4 identities and reference laboratory.

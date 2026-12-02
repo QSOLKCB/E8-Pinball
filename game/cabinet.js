@@ -154,12 +154,12 @@ function sync() {
   text('score', String(duel&&mode==='ended'?Math.max(...matchScores(match)):s.score).padStart(7,'0'));
   const mission=machineStatus(s);
   const challenge=campaignStatus(s);
-  const multi=multiStatus(s);
+  const multi=multiStatus(s),required=multi?.required??LOCK_SHOTS;
   $('campaign-hud').hidden=!challenge&&!multi;
   if(multi){
     text('challenge-name',multi.active?'MULTIBALL MADNESS':'Physical ball locks');
     text('challenge-progress',multi.active?multi.balls+' balls live':multi.locked+'/2 locked');
-    text('challenge-goal',multi.active?'Orbit +2,500 · Return +5,000':multi.locked===2?'Launch to release all three':multi.ready?'Launch the next ball':multi.armed?'Shoot either lit outer scoop':'Hit '+(LOCK_SHOTS-multi.targets)+' distinct dimension'+(LOCK_SHOTS-multi.targets===1?'':'s'));
+    text('challenge-goal',multi.active?'Orbit +2,500 · Return +5,000':multi.locked===2?'Launch to release all three':multi.ready?'Launch the next ball':multi.armed?(activeTable.locks?.scoops.length===1?'Shoot the lit lock scoop':'Shoot a lit lock scoop'):'Hit '+(required-multi.targets)+' distinct dimension'+(required-multi.targets===1?'':'s'));
     text('chain-info','Starts '+multi.starts+' · Jackpots '+multi.jackpots);
   }else if(challenge){
     text('challenge-name',challenge.name);
@@ -179,7 +179,7 @@ function sync() {
   if(mission){const line=mission.name+' '+mission.progress+'/'+mission.goal+' · '+mission.description+(mission.remaining===null?'':' · '+Math.ceil(mission.remaining/HZ)+'s')+' · +'+format(mission.points);
     text('machine-objective',line);$('machine-objective').hidden=false;
   }else $('machine-objective').hidden=true;
-  text('status', live ? (multi?.active ? multi.balls+' balls in play' : s.phase === 'shooter' ? 'Ball in shooter' : ({ramp:'Climbing Weyl Ascent',wire:'On Gosset Return',field:'Ball in play'})[s.ball.layer]) :
+  text('status', live ? (multi?.active ? multi.balls+' balls in play' : s.phase === 'shooter' ? 'Ball in shooter' : ({ramp:'Climbing '+(activeTable.machine?.ramp??'Weyl Ascent'),wire:'On '+(activeTable.machine?.return??'Gosset Return'),field:'Ball in play'})[s.ball.layer]) :
     ({attract:'Attract mode', paused:'Paused', handoff:'Player '+((match?.active??0)+1)+' ready', ended:'Game over'})[mode]);
   text('primary-label', live ? 'Game in progress' : mode === 'paused' ? 'Resume game' : mode==='handoff'?'P'+(match.active+1)+' start':'Start game');
   $('start').disabled = live;
@@ -340,9 +340,9 @@ $('help').onclick = () => show('How to play',
   element('p','Arcade flippers have faster rise and return; Precision preserves the original machine. Select a profile and rules before starting. Rankings are separate.'),
   element('p','Beyond: link distinct dimensions, the upper orbit and Gosset Return within six seconds for escalating chain awards. Complete Dimension Relay (3 targets in 18 seconds), Vector Circuit (orbit and return in 25 seconds), Root Storm (4 targets in 25 seconds) and Gosset Finale (orbit and return in 30 seconds). Each challenge starts at its first qualifying shot. Completed stages survive a lost ball; unfinished timers and chains do not.'),
   element('p','Two players: three balls each, alternate after a real drain, keep the same turn on a ball save. Pass controls and press Enter or Start. Both players share the chosen mechanical profile. Classic uses the original rules.'),
-  element('p','Multiball Madness: hit two distinct dimensions to light the outer scoops. Capture a ball at either scoop, launch the replacement and repeat. Launch the third ball to release all three. Orbit and eligible return jackpots remain lit until one ball remains. The stock advances only when the last live ball drains.'),
+  element('p','Multiball Madness: hit '+(activeTable.locks?.shots??LOCK_SHOTS)+' distinct dimensions to light '+(activeTable.locks?.scoops.length===1?'the central lock scoop':'the lock scoops')+'. Capture a ball at a lit scoop, launch the replacement and repeat. Launch the third ball to release all three. Orbit and eligible return jackpots remain lit until one ball remains. The stock advances only when the last live ball drains.'),
   element('p','Hit the eight numbered targets. Neighbouring dimensions earn sequence bonuses. Complete a bank to raise your bonus multiplier and open the Gosset jackpot.'),
-  element('p','Aim up the brass Weyl Ascent. Cross the crest for 1,000 points and ride the Gosset Return to the left inlane. Repeat within ten seconds to build momentum up to 4×.'),
+  element('p',activeTable.machine?'This machine: '+activeTable.machine.character+'. Shoot '+activeTable.machine.ramp+' and ride '+activeTable.machine.return+'. The same crest, return and momentum rules apply.':'Aim up the brass Weyl Ascent. Cross the crest for 1,000 points and ride the Gosset Return to the left inlane. Repeat within ten seconds to build momentum up to 4×.'),
   element('p','After a return, hit dimension 5–8 or complete the orbit within six seconds for 1,800. Hit the indicated dimension within four more seconds for a 1,200-point Precision Bonus.'),
   element('p','On a standard gamepad use the shoulders to flip, A to launch, X/B to nudge and Start to start or pause.'));
 $('machines').onclick = () => {
@@ -354,6 +354,7 @@ $('machines').onclick = () => {
     choose.disabled=busy||t===activeTable;choose.setAttribute('aria-pressed',String(t===activeTable));
     choose.onclick=()=>{if(selectMachine(t.id)){dialog.close();focusTable();}};
     const detail=element('small',t===activeTable?'Selected':busy?'Finish game first':'Playable');
+    if(t.machine)choose.title=t.machine.character;
     row.append(choose,detail);list.append(row);
   }
   const play=element('button',(busy?'Resume ':'Play ')+tableName(activeTable));
@@ -448,6 +449,8 @@ function tick() {
     if (event.type === 'bonus' && event.points) {
       lastNotice = 'Ball bonus +' + format(event.points);
       noticeUntil = s.tick + 2*HZ;
+    } else if(activeTable.machine&&(event.type==='ramp-entry'||event.type==='wire-entry')){
+      lastNotice=event.type==='ramp-entry'?activeTable.machine.ramp:activeTable.machine.return;noticeUntil=s.tick+HZ;
     } else if(event.type==='machine-award'){
       lastNotice='MACHINE AWARD +'+format(event.points);noticeUntil=s.tick+HZ;
     } else if(event.type==='multi-jackpot'){

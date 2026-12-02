@@ -206,8 +206,7 @@ export function physicsTick(s,left,right,traceOrOptions,profile) {
       hardware(s,trace,table);
       tryEnterRoute(s,oldX,oldY);
     }
-    moveFlipper(s,0,left && !s.tilted,trace,tuning);
-    moveFlipper(s,1,right && !s.tilted,trace,tuning);
+    for(let i=0;i<s.flippers.length;i++)moveFlipper(s,i,((s.flippers[i].control??i)?right:left)&&!s.tilted,trace,tuning);
     if(b.layer==='field')limitSpeed(b,trace);
     if ((!s.inShooter && b.y > TABLE.drainY) || b.y > TABLE.height+b.r) return true;
   }
@@ -261,8 +260,8 @@ export function physicsMultiTick(s,slots,left,right,profile) {
       }
       storeMultiBall(s,slot);
     }
-    for(let bat=0;bat<2;bat++){
-      const omega=advanceFlipper(s,bat,(bat?right:left)&&!s.tilted,tuning);
+    for(let bat=0;bat<s.flippers.length;bat++){
+      const omega=advanceFlipper(s,bat,((s.flippers[bat].control??bat)?right:left)&&!s.tilted,tuning);
       for(const slot of slots){
         if(slot.status!=='live')continue;
         selectMultiBall(s,slot);s.phase='playing';

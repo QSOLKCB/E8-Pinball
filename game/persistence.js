@@ -7,7 +7,7 @@ function scoreKey(profile) {
   if(profile==='arcade') return KEY+'.arcade';
   if(['beyond-arcade','beyond-precision','duel-arcade','duel-precision','multiball-arcade','multiball-precision'].includes(profile))return KEY+'.'+profile;
   const parts=typeof profile==='string'?profile.split('/'):[];
-  if(parts.length===3&&TABLE_IDS.slice(1).includes(parts[0])&&GAME_MODES.includes(parts[1])&&['arcade','precision'].includes(parts[2]))return KEY+'.'+parts.join('.');
+  if(parts.length===3&&TABLE_IDS.slice(1).includes(parts[0])&&GAME_MODES.includes(parts[1])&&['arcade','precision'].includes(parts[2]))return KEY+'.layout2.'+parts.join('.');
   throw RangeError('Unknown ranking category');
 }
 export function loadFlipperProfile(storage) {

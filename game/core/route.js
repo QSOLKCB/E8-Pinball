@@ -7,8 +7,7 @@ import {award,updateObjective} from './rules.js';
 export {sampleRoute};
 export const routeModel=(table=TABLE)=>buildRouteModel(table);
 export const routeCoordinates=()=>({pathS:0,pathV:0,lateral:0,lateralV:0,ascentArmed:false,returnArmed:false});
-const model=routeModel(), mouth=model.nodes[0];
-const coefficients=TABLE.route;
+// Route identity belongs to the table, never to a global cabinet selection.
 
 function syncBall(b,p) {
   b.x=p.x+p.nx*b.lateral;
@@ -18,7 +17,8 @@ function syncBall(b,p) {
   b.vy=p.ty*b.pathV+p.ny*b.lateralV;
 }
 
-export function validateRouteBall(b,tick) {
+export function validateRouteBall(b,tick,table=TABLE) {
+  const model=routeModel(table),coefficients=table.route;
   if (b.layer==='field') {
     if (b.returnArmed!==false || b.ascentArmed!==false || b.pathS!==0 || b.pathV!==0 || b.lateral!==0 || b.lateralV!==0 || b.z!==0) throw Error('Dangling route state on playfield at tick '+tick);
     return;
@@ -40,6 +40,7 @@ export function validateRouteBall(b,tick) {
 // The plane is finite, directional and belongs exclusively to the ground mouth.
 // Side collars are ordinary, visible ground capsules.
 export function tryEnterRoute(s,oldX,oldY) {
+  const table=tableForState(s),model=routeModel(table),mouth=model.nodes[0],coefficients=table.route;
   const b=s.ball;
   if (s.inShooter || b.layer!=='field' || Math.abs(b.x-mouth.x)>28 || Math.abs(b.y-mouth.y)>28) return false;
   const prev=(oldX-mouth.x)*mouth.tx+(oldY-mouth.y)*mouth.ty;
@@ -88,15 +89,15 @@ function leave(s,p,overshoot,complete) {
   }
 }
 
-export function nudgeRoute(b,dx,dy) {
-  const p=sampleRoute(model,b.pathS);
+export function nudgeRoute(b,dx,dy,table=TABLE) {
+  const p=sampleRoute(routeModel(table),b.pathS);
   b.pathV+=dx*p.tx+dy*p.ty;
   b.lateralV+=dx*p.nx+dy*p.ny;
   syncBall(b,p);
 }
 
 export function stepRoute(s,dt,trace) {
-  const gravityY=tableForState(s).mechanics.gravity;
+  const table=tableForState(s),model=routeModel(table),coefficients=table.route,gravityY=table.mechanics.gravity;
   const b=s.ball,p=sampleRoute(model,b.pathS),drag=Math.max(0,1-coefficients.rollingDrag*dt);
   b.pathV=(b.pathV+(gravityY*p.ty-coefficients.verticalGravity*p.tz)*dt)*drag;
   b.lateralV=(b.lateralV+gravityY*p.ny*dt)*drag;
@@ -150,6 +151,7 @@ export function stepRoute(s,dt,trace) {
 
 // Shared controlled start for the laboratory and seeded mechanism qualification.
 export function routeExperimentStart(s,speed=7,lateral=0) {
+  const table=tableForState(s),model=routeModel(table),mouth=model.nodes[0],coefficients=table.route;
   if (!Number.isFinite(speed) || speed<.1 || speed>11 || !Number.isFinite(lateral)
       || Math.abs(lateral)>mouth.halfWidth-s.ball.r-coefficients.railRadius) throw Error('Invalid route experiment launch');
   s.phase='playing';s.inShooter=false;

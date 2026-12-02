@@ -19,7 +19,7 @@ export const WEYL_ROUTE = {
 export function validateRoute(route,table) {
   const bounded=(n,lo,hi)=>Number.isFinite(n) && n>=lo && n<=hi;
   const transition=(edge,from,to,type)=>edge && edge.from===from && edge.to===to && edge.type===type;
-  if (!route || route.id!=='weyl-ascent' || !Array.isArray(route.layers)
+  if (!route || route.id!==(table.id==='geometry-machine'||table.revision<2?'weyl-ascent':table.id+'-ramp') || !Array.isArray(route.layers)
       || route.layers.join('|')!=='field|ramp|wire' || !transition(route.entry,'field','ramp','forward-plane')
       || !transition(route.crest,'ramp','wire','forward-plane') || !transition(route.exit,'wire','field','open-end')
       || !Array.isArray(route.points) || route.points.length<6 || route.points.length>48

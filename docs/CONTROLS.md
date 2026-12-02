@@ -40,3 +40,5 @@ Choose **Cabinet** to change the presentation preset, perspective, finish, glass
 ## The Eight Machines
 
 Open Machines in attract or game-over mode and select one of eight tables. During active play, pause or duel handoff, table changes are disabled. Selection persists locally. All modes and mechanical profiles remain available. The machine objective is displayed separately from campaign/multiball objectives; adaptive music follows the selected machine's existing arrangement. The physics lab remains the Geometry Machine reference bench.
+
+The revised new tables have their own ramp labels and lock locations. Circuit Overdrive has an upper-right auxiliary flipper, Difference Engine has an upper-left auxiliary flipper, and Machine Dreams has both. Each follows the corresponding ordinary left/right control; no additional input bit is required. Lock arming requires two or three different targets depending on the machine. The original Geometry Machine reference controls remain unchanged.

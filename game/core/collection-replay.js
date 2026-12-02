@@ -17,7 +17,7 @@ function identity(tableId,profile,mode){
  const table=getTable(tableId);
  if(table===TABLE||!COLLECTION_MODES.includes(mode)||!['arcade','precision'].includes(profile))throw RangeError('Invalid collection identity');
  flipperMechanics(profile,table);
- return {table,simulation:{physicsVersion:'collection-mechanics-1',rulesVersion:mode==='classic'?'collection-classic-1':mode==='multiball'?MULTI_RULES:RULES_VERSION,
+ return {table,simulation:{physicsVersion:'collection-mechanics-2',rulesVersion:mode==='classic'?'collection-classic-1':mode==='multiball'?MULTI_RULES:RULES_VERSION,
   missionVersion:'machine-objectives-1',hz:HZ,substeps:SUBSTEPS,maxImpacts:MAX_IMPACTS,railSolver:'swept-capsule-v1',
   ...(mode==='multiball'?{ballSolver:'equal-mass-ground-substep-1',ballRestitution:BALL_RESTITUTION}:{})}};
 }

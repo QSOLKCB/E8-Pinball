@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// Hand-authored variants sharing the proven cabinet footprint and guide.
+// Hand-authored machine variants sharing only the proven outer footprint and shooter.
 import {TABLE,validateTable} from './table.js';
+import {applyLayout} from './layouts.js';
 const freeze=o=>{if(o&&typeof o==='object'&&!Object.isFrozen(o)){for(const v of Object.values(o))freeze(v);Object.freeze(o);}return o;};
 const clone=o=>JSON.parse(JSON.stringify(o));
 const designs=[
@@ -34,7 +35,7 @@ function build(d,index){
  Object.assign(t.mechanics,{gravity:d.gravity,rollingDrag:d.drag,railRestitution:d.rail,batRestitution:d.bat});
  for(const [a,b] of d.guides)t.rails.push({a,b,r:2,kind:'rail'});
  t.machine={number:index+2,name:d.name,tagline:d.tagline,theme:d.theme.slice(),motif:d.motif,track:d.track,bumperKick:d.kick,mission:clone(d.mission)};
- return freeze(validateTable(t));
+ return freeze(validateTable(applyLayout(t)));
 }
 export const TABLES=Object.freeze([TABLE,...designs.map(build)]);
 export const TABLE_IDS=Object.freeze(TABLES.map(t=>t.id));

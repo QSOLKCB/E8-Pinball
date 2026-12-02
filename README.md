@@ -33,21 +33,21 @@ Touch controls sit below the table on small screens. Standard gamepads use the s
 
 ## The Eight Machines · v0.7.0 candidate
 
-Choose **Machines** before starting. All eight support Classic, Beyond Solo, Beyond Two Players and Multiball with both mechanical profiles. The seven new machines have individual ground hardware, additional guide rails, tuned mechanics, original themed screenprints and repeatable objectives. The cabinet footprint, spring shooter, upper orbit, elevated guide and lock trough remain common hardware. Adaptive music chooses a table-specific arrangement from the existing original catalogue; explicit soundtrack choices are retained.
+Choose **Machines** before starting. The original Geometry Machine is preserved, and the seven additional cabinets now have individually surveyed elevated paths, flipper configurations, bumper counts, lower return geometry, ground islands and lock/release arrangements. These are physical colliders, not cosmetic overlays. The outer enclosure, spring shooter and bounded engine remain shared.
 
-| Machine | Machine objective |
-| --- | --- |
-| Critical Mass | All three different bumpers |
-| Circuit Overdrive | Two ascending target combinations |
-| Orbital Relay | Two upper orbits |
-| The Difference Engine | Two different mirrored target pairs |
-| Copper & Paula | All three upper rollovers |
-| The Machine Dreams | Two eligible elevated returns |
-| Beyond the Lattice | Target, bumper, orbit and eligible return |
+| Machine | Physical character | Objective |
+| --- | --- | --- |
+| Critical Mass | Central Reactor Lift; five pops; single three-shot lock | Three different reactor bumpers |
+| Circuit Overdrive | Left Apex Ramp; right-side auxiliary flipper | Two ascending combinations |
+| Orbital Relay | High horseshoe; two central pops; split returns | Two upper orbits |
+| The Difference Engine | Diagonal Gear Train; upper-left auxiliary flipper | Two different mirrored pairs |
+| Copper & Paula | Curved Copper Bus; four-pop sound bank; long bats | Three different upper rollovers |
+| The Machine Dreams | Dream Loop; asymmetric slings; two auxiliary bats | Two eligible elevated returns |
+| Beyond the Lattice | Central lift; crossing wire; staggered bats and four guide islands | Target, bumper, orbit and return |
 
-New machines use schema-5 receipts binding table configuration, mode and profile. All 64 table/mode/profile ranking categories are independent. The Geometry Machine retains schema-1–4 verification. The physics lab remains the Geometry Machine reference bench.
+All four modes and both profiles remain available. Auxiliary bats follow the matching left or right input. New tables use schema-5 revision-2 receipts; old revision-1 development recordings are rejected, and new rankings use fresh layout-2 keys. The Geometry Machine retains schema-1–4 verification and existing scores. Adaptive music selects from the original catalogue.
 
-[Table catalogue, exact tuning and qualification](docs/EIGHT_MACHINES.md).
+[Exact physical layouts, controls and qualification](docs/EIGHT_MACHINES.md).
 
 ## The Virtual Arcade Cabinet · v0.6.0
 

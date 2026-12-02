@@ -1,0 +1,699 @@
+{
+  "baseline": "83c06548e4e5fc1f9292646a02729d5241595f42",
+  "testedSourceCommit": "af5903dba4958f79d3902397d9f35067ddb3b665",
+  "kind": "Isolated V8 adapter, not native Node or browser",
+  "focusedTests": [
+    "eight immutable tables have distinct physical identities and no legacy state fields",
+    "interleaved tables keep independent hardware and gravity",
+    "each machine objective pays once and rejects invalid returns, duplicate pair and tilt",
+    "all 56 new table/mode/profile combinations reconstruct and reject substitution",
+    "64 table/mode/profile ranking categories are isolated; selection storage fails safely",
+    "eight physically different guides, mouths and exits; seven layout-2 tables",
+    "production solver traverses the individual guides from controlled ground entries",
+    "auxiliary flippers follow the corresponding existing input bit",
+    "lock arming uses the table-specific threshold and rejects old receipt identities"
+  ],
+  "historical": [
+    {
+      "path": "tests/fixtures/geometry-v010.json",
+      "digest": "70310ac2"
+    },
+    {
+      "path": "tests/fixtures/geometry-v020.json",
+      "digest": "a974c90d"
+    },
+    {
+      "path": "tests/fixtures/weyl-ascent.json",
+      "digest": "685500aa"
+    },
+    {
+      "path": "tests/fixtures/weyl-rollback.json",
+      "digest": "ce3419e8"
+    },
+    {
+      "path": "tests/fixtures/beyond-finale.json",
+      "digest": "4fd1d1eb"
+    },
+    {
+      "path": "tests/fixtures/multiball-release.json",
+      "digest": "9a4af9c3"
+    },
+    {
+      "path": "tests/fixtures/multiball-complete.json",
+      "digest": "900bbaef"
+    }
+  ],
+  "controlledRouteTraversals": [
+    {
+      "id": "geometry-machine",
+      "length": 598,
+      "mouth": [
+        221,
+        300,
+        0
+      ],
+      "exit": [
+        71,
+        385,
+        0
+      ],
+      "bumpers": 3,
+      "flippers": 2,
+      "profiles": [
+        {
+          "profile": "precision",
+          "entry": 1,
+          "crest": 22,
+          "exit": 68,
+          "rollback": 60
+        },
+        {
+          "profile": "arcade",
+          "entry": 1,
+          "crest": 22,
+          "exit": 68,
+          "rollback": 60
+        }
+      ]
+    },
+    {
+      "id": "critical-mass",
+      "length": 529,
+      "mouth": [
+        165,
+        310,
+        0
+      ],
+      "exit": [
+        200,
+        365,
+        0
+      ],
+      "bumpers": 5,
+      "flippers": 2,
+      "profiles": [
+        {
+          "profile": "precision",
+          "entry": 1,
+          "crest": 28,
+          "exit": 60,
+          "rollback": 59
+        },
+        {
+          "profile": "arcade",
+          "entry": 1,
+          "crest": 28,
+          "exit": 60,
+          "rollback": 59
+        }
+      ]
+    },
+    {
+      "id": "circuit-overdrive",
+      "length": 652,
+      "mouth": [
+        117,
+        304,
+        0
+      ],
+      "exit": [
+        212,
+        366,
+        0
+      ],
+      "bumpers": 3,
+      "flippers": 3,
+      "profiles": [
+        {
+          "profile": "precision",
+          "entry": 1,
+          "crest": 30,
+          "exit": 76,
+          "rollback": 63
+        },
+        {
+          "profile": "arcade",
+          "entry": 1,
+          "crest": 30,
+          "exit": 76,
+          "rollback": 63
+        }
+      ]
+    },
+    {
+      "id": "orbital-relay",
+      "length": 702,
+      "mouth": [
+        244,
+        303,
+        0
+      ],
+      "exit": [
+        122,
+        370,
+        0
+      ],
+      "bumpers": 2,
+      "flippers": 2,
+      "profiles": [
+        {
+          "profile": "precision",
+          "entry": 1,
+          "crest": 33,
+          "exit": 82,
+          "rollback": 68
+        },
+        {
+          "profile": "arcade",
+          "entry": 1,
+          "crest": 33,
+          "exit": 82,
+          "rollback": 68
+        }
+      ]
+    },
+    {
+      "id": "difference-engine",
+      "length": 586,
+      "mouth": [
+        126,
+        309,
+        0
+      ],
+      "exit": [
+        203,
+        365,
+        0
+      ],
+      "bumpers": 4,
+      "flippers": 3,
+      "profiles": [
+        {
+          "profile": "precision",
+          "entry": 1,
+          "crest": 29,
+          "exit": 66,
+          "rollback": 68
+        },
+        {
+          "profile": "arcade",
+          "entry": 1,
+          "crest": 29,
+          "exit": 66,
+          "rollback": 68
+        }
+      ]
+    },
+    {
+      "id": "copper-paula",
+      "length": 615,
+      "mouth": [
+        230,
+        316,
+        0
+      ],
+      "exit": [
+        198,
+        363,
+        0
+      ],
+      "bumpers": 4,
+      "flippers": 2,
+      "profiles": [
+        {
+          "profile": "precision",
+          "entry": 1,
+          "crest": 31,
+          "exit": 70,
+          "rollback": 85
+        },
+        {
+          "profile": "arcade",
+          "entry": 1,
+          "crest": 31,
+          "exit": 70,
+          "rollback": 85
+        }
+      ]
+    },
+    {
+      "id": "machine-dreams",
+      "length": 571,
+      "mouth": [
+        91,
+        297,
+        0
+      ],
+      "exit": [
+        148,
+        362,
+        0
+      ],
+      "bumpers": 3,
+      "flippers": 4,
+      "profiles": [
+        {
+          "profile": "precision",
+          "entry": 1,
+          "crest": 30,
+          "exit": 64,
+          "rollback": 69
+        },
+        {
+          "profile": "arcade",
+          "entry": 1,
+          "crest": 30,
+          "exit": 64,
+          "rollback": 69
+        }
+      ]
+    },
+    {
+      "id": "beyond-lattice",
+      "length": 744,
+      "mouth": [
+        162,
+        317,
+        0
+      ],
+      "exit": [
+        98,
+        364,
+        0
+      ],
+      "bumpers": 4,
+      "flippers": 2,
+      "profiles": [
+        {
+          "profile": "precision",
+          "entry": 1,
+          "crest": 35,
+          "exit": 88,
+          "rollback": 61
+        },
+        {
+          "profile": "arcade",
+          "entry": 1,
+          "crest": 35,
+          "exit": 88,
+          "rollback": 61
+        }
+      ]
+    }
+  ],
+  "stress": {
+    "runs": 56,
+    "ticks": 1134182,
+    "replayedTicks": 1134182,
+    "completed": 19,
+    "tables": {
+      "critical-mass": {
+        "runs": 8,
+        "completed": 7,
+        "ticks": 96593,
+        "awards": 278,
+        "locks": 8,
+        "multiballStarts": 3,
+        "events": {
+          "launch": 38,
+          "rail": 2116,
+          "skill": 25,
+          "rollover": 509,
+          "flip": 2558,
+          "bumper": 1136,
+          "bat-contact": 453,
+          "machine-award": 278,
+          "sling": 407,
+          "target": 429,
+          "sequence": 71,
+          "ramp-entry": 41,
+          "guide-wall": 90,
+          "ascent": 22,
+          "wire-entry": 22,
+          "wire-exit": 22,
+          "relay-start": 9,
+          "orbit": 55,
+          "shot-chain": 138,
+          "relay-complete": 7,
+          "circuit-start": 16,
+          "bonus": 27,
+          "drain": 27,
+          "challenge-cancelled": 16,
+          "bank": 16,
+          "challenge-expired": 2,
+          "ramp-rollback": 19,
+          "symmetry-circuit": 13,
+          "symmetry": 35,
+          "precision": 6,
+          "jackpot": 13,
+          "over": 9,
+          "circuit-complete": 6,
+          "storm-start": 8,
+          "storm-hit": 26,
+          "storm-complete": 6,
+          "finale-start": 5,
+          "save": 2,
+          "multi-lock": 8,
+          "multi-start": 3,
+          "multi-collision": 20,
+          "multi-jackpot": 12,
+          "multi-ball-drain": 12,
+          "multi-end": 3,
+          "finale-complete": 1
+        }
+      },
+      "circuit-overdrive": {
+        "runs": 8,
+        "completed": 3,
+        "ticks": 154942,
+        "awards": 80,
+        "locks": 17,
+        "multiballStarts": 8,
+        "events": {
+          "launch": 44,
+          "flip": 6722,
+          "rail": 4286,
+          "skill": 33,
+          "bumper": 1333,
+          "sling": 899,
+          "bat-contact": 1738,
+          "ramp-entry": 91,
+          "guide-wall": 232,
+          "ascent": 53,
+          "wire-entry": 53,
+          "wire-exit": 53,
+          "target": 930,
+          "sequence": 172,
+          "machine-award": 80,
+          "symmetry-circuit": 42,
+          "symmetry": 106,
+          "rollover": 840,
+          "precision": 23,
+          "bank": 35,
+          "orbit": 61,
+          "jackpot": 26,
+          "bonus": 21,
+          "drain": 21,
+          "ramp-rollback": 38,
+          "over": 3,
+          "relay-start": 8,
+          "shot-chain": 215,
+          "relay-complete": 7,
+          "circuit-start": 13,
+          "circuit-complete": 6,
+          "storm-start": 7,
+          "storm-hit": 24,
+          "storm-complete": 5,
+          "finale-start": 6,
+          "finale-complete": 2,
+          "challenge-expired": 5,
+          "challenge-cancelled": 8,
+          "multi-lock": 17,
+          "multi-start": 8,
+          "multi-collision": 95,
+          "multi-jackpot": 36,
+          "multi-ball-drain": 17,
+          "multi-end": 7,
+          "save": 1
+        }
+      },
+      "orbital-relay": {
+        "runs": 8,
+        "completed": 1,
+        "ticks": 187665,
+        "awards": 55,
+        "locks": 9,
+        "multiballStarts": 4,
+        "events": {
+          "launch": 28,
+          "flip": 5181,
+          "rail": 4602,
+          "skill": 25,
+          "rollover": 1175,
+          "bumper": 1260,
+          "orbit": 125,
+          "bat-contact": 937,
+          "ramp-entry": 111,
+          "guide-wall": 241,
+          "ascent": 70,
+          "wire-entry": 70,
+          "wire-exit": 70,
+          "target": 1028,
+          "symmetry-circuit": 59,
+          "machine-award": 55,
+          "sling": 859,
+          "ramp-rollback": 41,
+          "symmetry": 120,
+          "precision": 25,
+          "sequence": 176,
+          "bank": 42,
+          "bonus": 12,
+          "drain": 12,
+          "jackpot": 37,
+          "shot-chain": 225,
+          "relay-start": 12,
+          "relay-complete": 12,
+          "circuit-start": 19,
+          "challenge-expired": 7,
+          "circuit-complete": 10,
+          "storm-start": 10,
+          "storm-hit": 37,
+          "storm-complete": 8,
+          "finale-start": 9,
+          "finale-complete": 7,
+          "challenge-cancelled": 4,
+          "multi-lock": 9,
+          "multi-start": 4,
+          "multi-jackpot": 48,
+          "multi-collision": 80,
+          "multi-ball-drain": 7,
+          "multi-end": 3,
+          "over": 1
+        }
+      },
+      "difference-engine": {
+        "runs": 8,
+        "completed": 3,
+        "ticks": 166963,
+        "awards": 12,
+        "locks": 9,
+        "multiballStarts": 3,
+        "events": {
+          "launch": 37,
+          "rail": 2539,
+          "skill": 28,
+          "rollover": 520,
+          "target": 519,
+          "bat-contact": 914,
+          "flip": 6254,
+          "bumper": 1037,
+          "sling": 479,
+          "ramp-entry": 47,
+          "guide-wall": 89,
+          "ascent": 25,
+          "wire-entry": 25,
+          "wire-exit": 25,
+          "symmetry-circuit": 25,
+          "bonus": 18,
+          "drain": 18,
+          "sequence": 83,
+          "save": 5,
+          "orbit": 35,
+          "symmetry": 44,
+          "machine-award": 12,
+          "bank": 20,
+          "jackpot": 14,
+          "relay-start": 12,
+          "challenge-cancelled": 7,
+          "shot-chain": 155,
+          "relay-complete": 8,
+          "ramp-rollback": 22,
+          "circuit-start": 7,
+          "precision": 8,
+          "circuit-complete": 5,
+          "storm-start": 5,
+          "storm-hit": 16,
+          "storm-complete": 3,
+          "finale-start": 2,
+          "finale-complete": 2,
+          "multi-ball-drain": 9,
+          "multi-lock": 9,
+          "multi-start": 3,
+          "multi-jackpot": 10,
+          "multi-collision": 18,
+          "multi-end": 2,
+          "over": 3
+        }
+      },
+      "copper-paula": {
+        "runs": 8,
+        "completed": 1,
+        "ticks": 184651,
+        "awards": 193,
+        "locks": 7,
+        "multiballStarts": 3,
+        "events": {
+          "launch": 23,
+          "rail": 4107,
+          "flip": 5119,
+          "skill": 18,
+          "rollover": 1036,
+          "orbit": 165,
+          "machine-award": 193,
+          "bumper": 1638,
+          "sling": 761,
+          "target": 900,
+          "sequence": 152,
+          "bat-contact": 950,
+          "symmetry": 94,
+          "bank": 37,
+          "jackpot": 33,
+          "ramp-entry": 151,
+          "guide-wall": 348,
+          "ascent": 97,
+          "wire-entry": 97,
+          "wire-exit": 97,
+          "symmetry-circuit": 68,
+          "bonus": 9,
+          "drain": 9,
+          "precision": 26,
+          "ramp-rollback": 53,
+          "shot-chain": 230,
+          "relay-start": 16,
+          "relay-complete": 15,
+          "circuit-start": 16,
+          "circuit-complete": 14,
+          "storm-start": 15,
+          "storm-hit": 56,
+          "storm-complete": 13,
+          "finale-start": 16,
+          "finale-complete": 10,
+          "challenge-expired": 3,
+          "challenge-cancelled": 6,
+          "multi-lock": 7,
+          "multi-start": 3,
+          "multi-jackpot": 63,
+          "multi-collision": 63,
+          "multi-ball-drain": 6,
+          "multi-end": 3,
+          "over": 1
+        }
+      },
+      "machine-dreams": {
+        "runs": 8,
+        "completed": 4,
+        "ticks": 151368,
+        "awards": 21,
+        "locks": 7,
+        "multiballStarts": 2,
+        "events": {
+          "launch": 30,
+          "rail": 3099,
+          "skill": 24,
+          "rollover": 533,
+          "bumper": 804,
+          "flip": 8402,
+          "bat-contact": 1454,
+          "sling": 567,
+          "ramp-entry": 86,
+          "guide-wall": 244,
+          "ramp-rollback": 28,
+          "target": 531,
+          "ascent": 58,
+          "wire-entry": 58,
+          "wire-exit": 58,
+          "orbit": 48,
+          "symmetry-circuit": 26,
+          "bonus": 18,
+          "drain": 18,
+          "sequence": 91,
+          "symmetry": 56,
+          "over": 4,
+          "shot-chain": 159,
+          "relay-start": 12,
+          "precision": 10,
+          "relay-complete": 10,
+          "circuit-start": 10,
+          "machine-award": 21,
+          "circuit-complete": 6,
+          "storm-start": 7,
+          "storm-hit": 27,
+          "bank": 16,
+          "storm-complete": 6,
+          "finale-start": 8,
+          "challenge-cancelled": 5,
+          "jackpot": 9,
+          "challenge-expired": 5,
+          "finale-complete": 4,
+          "multi-lock": 7,
+          "multi-ball-drain": 8,
+          "multi-start": 2,
+          "multi-collision": 43,
+          "multi-jackpot": 11,
+          "multi-end": 2,
+          "save": 1
+        }
+      },
+      "beyond-lattice": {
+        "runs": 8,
+        "completed": 0,
+        "ticks": 192000,
+        "awards": 15,
+        "locks": 8,
+        "multiballStarts": 4,
+        "events": {
+          "launch": 19,
+          "rail": 4483,
+          "skill": 16,
+          "flip": 4665,
+          "rollover": 1054,
+          "sling": 879,
+          "bumper": 2107,
+          "target": 995,
+          "bat-contact": 695,
+          "sequence": 181,
+          "ramp-entry": 51,
+          "guide-wall": 139,
+          "ramp-rollback": 29,
+          "bank": 39,
+          "ascent": 22,
+          "wire-entry": 22,
+          "wire-exit": 22,
+          "orbit": 108,
+          "symmetry-circuit": 11,
+          "jackpot": 33,
+          "machine-award": 15,
+          "symmetry": 86,
+          "relay-start": 6,
+          "shot-chain": 207,
+          "relay-complete": 6,
+          "circuit-start": 13,
+          "circuit-complete": 3,
+          "storm-start": 3,
+          "storm-hit": 12,
+          "precision": 1,
+          "storm-complete": 3,
+          "bonus": 3,
+          "drain": 3,
+          "finale-start": 5,
+          "challenge-expired": 11,
+          "finale-complete": 2,
+          "challenge-cancelled": 1,
+          "multi-lock": 8,
+          "multi-start": 4,
+          "multi-collision": 38,
+          "multi-jackpot": 22,
+          "multi-ball-drain": 8,
+          "multi-end": 4
+        }
+      }
+    }
+  },
+  "standaloneModules": 51,
+  "standaloneBytes": 553825,
+  "limits": [
+    "Controlled route starts are not public-input proof.",
+    "56 seeded runs, not the 1,000-run gate.",
+    "Native browser and physical playtest not executed."
+  ]
+}
