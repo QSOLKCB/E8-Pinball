@@ -52,3 +52,9 @@ node scripts/browser.mjs
 ```
 
 Owner acceptance: edit an elevated path and lower hardware, clone each template, play and export, import into a disconnected standalone, verify receipts and confirm ordinary score/championship isolation. Structural validity is not a playability certificate. Physical device and native browser results are distinct from adapter evidence.
+
+## Recorded adapter evidence
+
+[Qualification record](evidence/foundry001/adapter.json) identifies tested source/package commit `b018e44f8bf9ad5895f178ff5854edd5006a57bc`. Six focused test bodies passed, eight template clones compiled, 16 template/profile practice recordings reconstructed, all seven historical fixtures retained their digests, and the edited demonstrator completed in 2,070 ticks with 4,425 score (digest `2c6f94b0`). Championship verification: passed, eight rounds, 2213 points. Browser contract syntax checked; native Node/CLI, Chromium, packager byte comparison and owner play remain separate gates. Standalone: 58 modules, 631,189 bytes.
+
+Machine-readable structural schema: [schemas/e8-table-project.schema.json](../schemas/e8-table-project.schema.json). The compiler additionally enforces semantic constraints not expressible in the structural schema.

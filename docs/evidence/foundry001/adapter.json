@@ -1,0 +1,234 @@
+{
+  "testedSourceCommit": "b018e44f8bf9ad5895f178ff5854edd5006a57bc",
+  "kind": "Isolated V8 adapter; not native Node/Chromium",
+  "focusedTests": [
+    {
+      "name": "all eight templates compile, round-trip and freeze independently without registering a ninth table",
+      "pass": true
+    },
+    {
+      "name": "canonical creator data ignores input object ordering, rejects unsupported fields and unsafe geometry",
+      "pass": true
+    },
+    {
+      "name": "edited hardware compiles into real colliders and independent per-state physics",
+      "pass": true
+    },
+    {
+      "name": "practice receipts bind full project, seed, profile, transitions and final digest; never enter official paths",
+      "pass": true
+    },
+    {
+      "name": "practice reconstruction accepts bounded partial recordings across all eight templates and both profiles",
+      "pass": true
+    },
+    {
+      "name": "local creator persistence is isolated; rejected drafts and denied storage preserve previous value",
+      "pass": true
+    }
+  ],
+  "historical": [
+    {
+      "name": "geometry-v010",
+      "ticks": 3036,
+      "digest": "70310ac2"
+    },
+    {
+      "name": "geometry-v020",
+      "ticks": 2727,
+      "digest": "a974c90d"
+    },
+    {
+      "name": "weyl-ascent",
+      "ticks": 446,
+      "digest": "685500aa"
+    },
+    {
+      "name": "weyl-rollback",
+      "ticks": 398,
+      "digest": "ce3419e8"
+    },
+    {
+      "name": "beyond-finale",
+      "ticks": 8105,
+      "digest": "4fd1d1eb"
+    },
+    {
+      "name": "multiball-release",
+      "ticks": 2272,
+      "digest": "9a4af9c3"
+    },
+    {
+      "name": "multiball-complete",
+      "ticks": 6949,
+      "digest": "900bbaef"
+    }
+  ],
+  "championship": {
+    "pass": true,
+    "score": 221475,
+    "points": 2213,
+    "rounds": 8
+  },
+  "templatePractice": [
+    {
+      "id": "geometry-machine",
+      "profile": "arcade",
+      "projectDigest": "d74fa644",
+      "ticks": 1500,
+      "score": 4075,
+      "digest": "59c8b23d",
+      "phase": "playing"
+    },
+    {
+      "id": "geometry-machine",
+      "profile": "precision",
+      "projectDigest": "d74fa644",
+      "ticks": 1500,
+      "score": 4075,
+      "digest": "59c8b23d",
+      "phase": "playing"
+    },
+    {
+      "id": "critical-mass",
+      "profile": "arcade",
+      "projectDigest": "8db50969",
+      "ticks": 1500,
+      "score": 1850,
+      "digest": "c28c491a",
+      "phase": "playing"
+    },
+    {
+      "id": "critical-mass",
+      "profile": "precision",
+      "projectDigest": "8db50969",
+      "ticks": 1500,
+      "score": 1850,
+      "digest": "c28c491a",
+      "phase": "playing"
+    },
+    {
+      "id": "circuit-overdrive",
+      "profile": "arcade",
+      "projectDigest": "fcfd3d25",
+      "ticks": 1500,
+      "score": 3375,
+      "digest": "99c348cd",
+      "phase": "playing"
+    },
+    {
+      "id": "circuit-overdrive",
+      "profile": "precision",
+      "projectDigest": "fcfd3d25",
+      "ticks": 1500,
+      "score": 3375,
+      "digest": "99c348cd",
+      "phase": "playing"
+    },
+    {
+      "id": "orbital-relay",
+      "profile": "arcade",
+      "projectDigest": "89f28569",
+      "ticks": 1500,
+      "score": 3450,
+      "digest": "c946afff",
+      "phase": "playing"
+    },
+    {
+      "id": "orbital-relay",
+      "profile": "precision",
+      "projectDigest": "89f28569",
+      "ticks": 1500,
+      "score": 3450,
+      "digest": "c946afff",
+      "phase": "playing"
+    },
+    {
+      "id": "difference-engine",
+      "profile": "arcade",
+      "projectDigest": "893f0527",
+      "ticks": 1500,
+      "score": 3250,
+      "digest": "2c4a7bfc",
+      "phase": "playing"
+    },
+    {
+      "id": "difference-engine",
+      "profile": "precision",
+      "projectDigest": "893f0527",
+      "ticks": 1500,
+      "score": 3250,
+      "digest": "2c4a7bfc",
+      "phase": "playing"
+    },
+    {
+      "id": "copper-paula",
+      "profile": "arcade",
+      "projectDigest": "76118ee6",
+      "ticks": 1500,
+      "score": 9150,
+      "digest": "0efbfa04",
+      "phase": "playing"
+    },
+    {
+      "id": "copper-paula",
+      "profile": "precision",
+      "projectDigest": "76118ee6",
+      "ticks": 1500,
+      "score": 9150,
+      "digest": "0efbfa04",
+      "phase": "playing"
+    },
+    {
+      "id": "machine-dreams",
+      "profile": "arcade",
+      "projectDigest": "5f36cf33",
+      "ticks": 1500,
+      "score": 2500,
+      "digest": "1205bfa3",
+      "phase": "playing"
+    },
+    {
+      "id": "machine-dreams",
+      "profile": "precision",
+      "projectDigest": "5f36cf33",
+      "ticks": 1500,
+      "score": 2500,
+      "digest": "1205bfa3",
+      "phase": "playing"
+    },
+    {
+      "id": "beyond-lattice",
+      "profile": "arcade",
+      "projectDigest": "93aed255",
+      "ticks": 1500,
+      "score": 9050,
+      "digest": "c04820df",
+      "phase": "playing"
+    },
+    {
+      "id": "beyond-lattice",
+      "profile": "precision",
+      "projectDigest": "93aed255",
+      "ticks": 1500,
+      "score": 9050,
+      "digest": "c04820df",
+      "phase": "playing"
+    }
+  ],
+  "witness": {
+    "projectDigest": "5aefb697",
+    "ticks": 2070,
+    "score": 4425,
+    "digest": "2c6f94b0",
+    "phase": "over"
+  },
+  "standaloneModules": 58,
+  "standaloneBytes": 631189,
+  "browserContractSyntaxChecked": true,
+  "limits": [
+    "Adapter transformed ESM imports and used UTF-8 byte-count shim.",
+    "Native Node, CLI execution, native packager, browser contracts and owner play remain unexecuted.",
+    "Structural checks do not certify arbitrary layouts or universal cross-runtime exact digests."
+  ]
+}
