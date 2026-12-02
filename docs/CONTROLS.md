@@ -42,3 +42,7 @@ Choose **Cabinet** to change the presentation preset, perspective, finish, glass
 Open Machines in attract or game-over mode and select one of eight tables. During active play, pause or duel handoff, table changes are disabled. Selection persists locally. All modes and mechanical profiles remain available. The machine objective is displayed separately from campaign/multiball objectives; adaptive music follows the selected machine's existing arrangement. The physics lab remains the Geometry Machine reference bench.
 
 The revised new tables have their own ramp labels and lock locations. Circuit Overdrive has an upper-right auxiliary flipper, Difference Engine has an upper-left auxiliary flipper, and Machine Dreams has both. Each follows the corresponding ordinary left/right control; no additional input bit is required. Lock arming requires two or three different targets depending on the machine. The original Geometry Machine reference controls remain unchanged.
+
+## Replay Theatre and Championships
+
+Open Replay Theatre or Watch replay after a game. Choose a JSON recording, wait for full verification, then play/pause, seek, step one tick or inspect the last second of ball trajectories. Playback is silent. Open Championships, select a profile, create a tour, launch the next round and submit the completed game from its summary or import the round receipt. The tour accepts only completed Beyond Solo games with seed 1 in the specified order. Export the tour to retain or share local progress.

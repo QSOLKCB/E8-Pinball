@@ -13,6 +13,8 @@ import {createCopperPanel} from './copper-panel.js';
 import {createLabPanel} from './lab.js';
 import {verifyRecording} from './verify-recording.js';
 import {createRenderer} from './render.js';
+import {createTheatrePanel} from './replay-theatre-panel.js';
+import {createChampionshipPanel} from './championship-panel.js';
 import {loadCabinet,normalizeCabinet,canvasDimensions} from './cabinet-options.js';
 import {createCabinetService} from './cabinet-service.js';
 import {createInput} from './input.js';
@@ -89,6 +91,16 @@ $('copper-enabled').onchange = e => {
 const foundryHost = element('section','');
 const foundry = createFoundry(foundryHost);
 let inFoundry = false;
+const theatre=createTheatrePanel();
+const completedJSON=()=>completed?JSON.stringify(completed):null;
+const championship=createChampionshipPanel({getCompleted:completedJSON,canLaunch:()=>!['active','paused','handoff'].includes(mode),launchRound(id,profile){
+  if(['active','paused','handoff'].includes(mode))throw Error('Finish current game first');
+  selectMachine(id);rulesMode='beyond';activeProfile=profile;$('game-rules').value=rulesMode;$('flipper-profile').value=activeProfile;
+  resetSelection();dialog.close();audio.activate();start();
+}});
+function openTheatre(json){show('Replay Theatre',theatre.host);theatre.open(json);}
+$('replay-theatre-menu').onclick=()=>openTheatre();
+$('championship-menu').onclick=()=>{show('The Eight Machines Championship',championship.host);championship.open();};
 const cabinetService=createCabinetService({canvas:$('playfield'),getSettings:()=>cabinetSettings,
   applySettings:applyCabinet,getAudio:()=>audio.transport()});
 $('cabinet-options').onclick=()=>{
@@ -103,10 +115,10 @@ $('foundry').onclick = () => {
 };
 dialog.addEventListener('close',() => {
   if (!dialog.open && inFoundry) { foundry.close(); inFoundry = false; }
-  if (!dialog.open) cabinetService.close();
+  if (!dialog.open) {cabinetService.close();theatre.close();championship.close();}
 });
-window.addEventListener('blur',() => { foundry.stop(); cabinetService.interrupt('Window lost focus'); audio.suspend(); });
-document.addEventListener('visibilitychange',() => { if (document.hidden) {cabinetService.interrupt('Document hidden');audio.suspend();} });
+window.addEventListener('blur',() => { foundry.stop(); theatre.interrupt(); cabinetService.interrupt('Window lost focus'); audio.suspend(); });
+document.addEventListener('visibilitychange',() => { if (document.hidden) {theatre.interrupt();cabinetService.interrupt('Document hidden');audio.suspend();} });
 let lastNotice = '';
 let noticeUntil = 0;
 let awardUntil = 0;
@@ -244,7 +256,7 @@ const input = createInput({
   }, onStart:start, onPause:togglePause, onBlur:pause
 });
 function show(title, ...nodes) {
-  cabinetService.close();
+  theatre.close();championship.close();cabinetService.close();
   pause();
   if (title !== 'Game over') audio.suspend();
   input.release();
@@ -276,6 +288,8 @@ function summary() {
   const s = recorder.state;
   const save = completed ? element('button', 'Save replay') : element('p', 'Replay limit of one hour reached.');
   if (completed) save.onclick = downloadReplay;
+  const watch=element('button','Watch replay');watch.type='button';watch.disabled=!completed;watch.onclick=()=>{if(completed)openTheatre(completedJSON());};
+  const tour=element('button','Championship');tour.type='button';tour.onclick=()=>{$('championship-menu').click();};
   if(recorder.match?.players.length===2){
     const players=recorder.match.players,values=matchScores(recorder.match),best=Math.max(...values);
     const headline=values[0]===values[1]?'Match tied':'Player '+(values.indexOf(best)+1)+' wins';
@@ -286,7 +300,7 @@ function summary() {
         element('small','Best chain '+p.campaign.bestChain+' · Wizard cycles '+p.campaign.cycles+(p.machine?' · Machine awards '+p.machine.completed:'')));
       return card;
     });
-    show('Game over',element('h3',headline),...cards,element('h3','Local duel rankings'),scoreList(),save);
+    show('Game over',element('h3',headline),...cards,element('h3','Local duel rankings'),scoreList(),save,watch,tour);
     return;
   }
   const card = element('div','');
@@ -301,7 +315,7 @@ function summary() {
     ...(s.campaign?[element('p','Best chain '+s.campaign.bestChain+' · Campaign bonus '+format(s.campaign.bonus)+' · Wizard cycles '+s.campaign.cycles)]:[]),
     ...(s.machine?[element('p','Machine objectives '+s.machine.completed+' · Bonus '+format(s.machine.bonus))]:[]),
     ...(s.multi?[element('p','Multiball starts '+s.multi.starts+' · Jackpots '+s.multi.jackpots+' · Ball locks '+s.multi.locks)]:[]),
-    element('h3','Local high scores'), scoreList(), save);
+    element('h3','Local high scores'), scoreList(), save,watch,tour);
 }
 $('start').onclick = () => { start(); if(audio.needsActivation()) audio.activate(); };
 $('fullscreen').hidden=!document.fullscreenEnabled;
@@ -507,10 +521,11 @@ function frame(now) {
   const measuring=cabinetService.measuring(),drawStart=measuring?performance.now():0;
   renderer.draw(animateDemo ? demo : recorder.state,{attract:mode === 'attract',reducedMotion:motion.matches,now});
   cabinetService.frame(now,measuring?performance.now()-drawStart:0);
+  theatre.frame(now);
   requestAnimationFrame(frame);
 }
 window.addEventListener('pagehide',event => {
-  foundry?.stop();cabinetService.close();
+  foundry?.stop();cabinetService.close();theatre.close();championship.close();
   if (event.persisted) audio.suspend();
   else audio.dispose();
 });

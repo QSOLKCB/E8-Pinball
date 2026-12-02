@@ -1,0 +1,17 @@
+# E8-REPLAY-001 — Replay Theatre & Championships
+
+Baseline: v0.7.0, 7f1f677e07eb0aec58741e9b581027e574596f2e.
+
+## Theatre
+
+Import a saved schema-1–5 JSON recording (8 MiB, one hour maximum) or watch the most recent completed game. The original validator checks identity and input transitions. A bounded 600-tick batch advances the original simulation kernel; no frames are exposed until final score(s) and digest verify. Checkpoints preserve aliases and numeric values every 600 ticks; seek reconstructs at most 599 ticks from a checkpoint (or advances a nearby cursor). The transport is silent and independent of game input, ranking storage and live cabinet state. Frame stepping means one fixed 120 Hz simulation tick, not one monitor refresh. Speeds .25/.5/1/2/4× are presentation rates. Paused trajectory inspection reconstructs up to 120 prior ticks with per-player and per-ball identities, coordinates, height, layer and velocity; no line is joined across absent balls, player handoffs or layer transitions. Legacy schema 1 uses the historical mechanical table, a reference screenprint, and no later elevated guide. Browser visibility/blur pauses playback; closing discards the cursor.
+
+## Championship
+
+Eight rounds in catalogue order. Beyond Solo only, seed 1, Arcade or Precision fixed for the entire tour. Each round requires an independently verified completed game, not a partial replay, duel, wrong table or wrong profile. Round points are floor(score/100) capped at 1,000. Medal thresholds: Bronze 25,000; Silver 50,000; Gold 100,000; otherwise Finisher. Raw score is also summed. Maximum 8,000 points. Completion of a round unlocks the next machine regardless of score. No network leaderboard or claim of authorship: the digest checks deterministic divergence, not authenticity.
+
+The panel can launch the correct next round using the ordinary cabinet. Submit the last finished game explicitly or import its receipt. Normal live games still write their ordinary rankings; replay and championship imports never do. The tour stores a separate JSON document (4 MiB maximum, eight original receipts) and re-verifies all rounds on load/import/append. Local storage failure leaves the session usable; export is explicit. One local tour per browser origin, no multi-tab synchronization or automatic competitive identity. New/import replacement requires confirmation if completed rounds exist. An over-limit game cannot be admitted.
+
+## Qualification
+
+Run `node --test tests/*.test.mjs`, `node scripts/offline.mjs`, `git diff --exit-code -- dist/e8-pinball.html` and `node scripts/browser.mjs`. Verify all historical fixtures, arbitrary forward/back seeks, multiball aliases, duel handoffs, tampered and partial receipts, championship order and persistence. Owner acceptance: play and export all eight rounds, reload/import the tour, inspect replay trails and frame stepping on desktop and touch. Native and device results must be recorded separately.

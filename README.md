@@ -6,9 +6,9 @@ A lost 1996 arcade cabinet, imagined by QSOL-IMC. **The Geometry Machine** is th
 
 ![The ball crossing the chrome Gosset Return after a timed right-flipper shot](docs/evidence/phys002/gosset-return.png)
 
-**[Play E8 Pinball on GitHub Pages](https://qsolkcb.github.io/E8-Pinball/)** · [Latest published release: v0.6.0](https://github.com/QSOLKCB/E8-Pinball/releases/tag/v0.6.0) · [Changelog](CHANGELOG.md)
+**[Play E8 Pinball on GitHub Pages](https://qsolkcb.github.io/E8-Pinball/)** · [Latest published release: v0.7.0](https://github.com/QSOLKCB/E8-Pinball/releases/tag/v0.7.0) · [Changelog](CHANGELOG.md)
 
-**Current development milestone:** v0.7.0 — The Eight Machines (candidate). The Virtual Arcade Cabinet is published as v0.6.0. Release tagging and device acceptance are separate from development.
+**Current development milestone:** v0.8.0 — Replay Theatre & Championships (candidate). The Eight Machines is published as v0.7.0. Release tagging and device acceptance are separate from development.
 
 ## Play
 
@@ -31,7 +31,13 @@ For local development, run `uv run --no-project python -m http.server 3000 --bin
 
 Touch controls sit below the table on small screens. Standard gamepads use the shoulder buttons for flippers and A for the plunger. See [controls](docs/CONTROLS.md).
 
-## The Eight Machines · v0.7.0 candidate
+## Replay Theatre & Championships · v0.8.0 candidate
+
+Open **Replay Theatre**, import a saved replay or choose Watch replay on the game-over panel. Verified schema-1–5 recordings can be played silently, paused, stepped one 120 Hz tick at a time, scrubbed and inspected with per-ball coordinates, velocities, layer and one-second trajectory trails. The original legacy table is reconstructed without the later elevated guide. No replay changes scores or gameplay.
+
+Open **Championships** for the eight-machine Beyond Solo tour: one fixed profile, seed 1, one completed verified game per machine in cabinet order. Each round earns up to 1,000 points (one per 100 score) and a medal. Launch the next round, submit your last finished game or import its receipt, and export/reload the local championship JSON. Imports never publish ordinary scores. See [Replay Theatre and Championships](docs/REPLAY_THEATRE.md).
+
+## The Eight Machines · v0.7.0
 
 Choose **Machines** before starting. The original Geometry Machine is preserved, and the seven additional cabinets now have individually surveyed elevated paths, flipper configurations, bumper counts, lower return geometry, ground islands and lock/release arrangements. These are physical colliders, not cosmetic overlays. The outer enclosure, spring shooter and bounded engine remain shared.
 

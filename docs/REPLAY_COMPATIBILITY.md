@@ -33,3 +33,7 @@ Multiball uses schema 4, producer 0.5.0, revisions 7 (Precision) and 8 (Arcade),
 New tables use schema 5, producer 0.7.0, table ID and revision 2, a deterministic digest of physical and objective configuration, mode, profile, player count, simulation identity, seed, input transitions, ordered scores and final model digest. Duel first-incoming masks remain neutral. Presentation metadata is excluded. The Geometry Machine continues to produce its original schema-2/3/4 identities and verify schema 1. Schema-5 receipts reject Geometry Machine and unknown tables. Verification never publishes rankings.
 
 The differentiated revision-2 candidate uses `collection-mechanics-2`. Revision-1 schema-5 receipts produced by the earlier unreleased PR #12 candidate are intentionally rejected; layout-2 ranking keys keep old development scores separate. No Geometry Machine identity or key changes.
+
+## Replay Theatre and Championships
+
+Theatre uses the existing schema-1–5 validators and production stepping kernels, verifies the complete recording before exposing frames, and builds checkpoints every 600 ticks. No gameplay receipt identity changes. Championship JSON has a separate schema 1 (`eight-machines-tour-1`) and contains ordered original solo match receipts; standings are recomputed from verified results, never accepted as imported claims. See REPLAY_THEATRE.md.
