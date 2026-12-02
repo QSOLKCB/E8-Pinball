@@ -411,6 +411,44 @@ async function exerciseMachines(offline){
   return readings;
 }
 
+async function exerciseReplayTheatre(){
+  const recording=await readFile(new URL('tests/fixtures/multiball-release.json',root),'utf8');
+  const tour=await readFile(new URL('tests/fixtures/championship-complete.json',root),'utf8');
+  const before=await evaluate('readCollection()');
+  async function upload(id,json){
+    await evaluate(`(()=>{const n=document.getElementById(${JSON.stringify(id)}),d=new DataTransfer();
+      d.items.add(new File([${JSON.stringify(json)}],'fixture.json',{type:'application/json'}));n.files=d.files;n.dispatchEvent(new Event('change'));})()`);
+  }
+  async function until(expression){
+    for(let i=0;i<100;i++){await evaluate('drive(4)');if(await evaluate(expression))return;await new Promise(r=>setTimeout(r,10));}
+    throw Error('Replay/Championship browser verification did not finish: '+await evaluate("document.getElementById('dialog-body').innerText"));
+  }
+  await evaluate("document.getElementById('replay-theatre-menu').click()");
+  await upload('theatre-file',recording);
+  await until("document.getElementById('theatre-status').textContent.startsWith('Verified')");
+  await evaluate("document.getElementById('theatre-last').click()");
+  const final=await evaluate("document.getElementById('theatre-reading').textContent");
+  assert.ok(final.includes('9a4af9c3')&&final.includes('Ball 0:'));
+  await evaluate("document.getElementById('theatre-back').click()");
+  assert.equal(await evaluate("Number(document.getElementById('theatre-timeline').value)"),2271);
+  await evaluate("document.getElementById('theatre-first').click();document.getElementById('theatre-forward').click()");
+  assert.equal(await evaluate("Number(document.getElementById('theatre-timeline').value)"),1);
+  await evaluate("document.getElementById('theatre-play').click();drive(10);document.getElementById('theatre-play').click()");
+  assert.ok(await evaluate("Number(document.getElementById('theatre-timeline').value)>1"));
+  assert.deepEqual(await evaluate('readCollection()'),before,'Replay must not mutate cabinet state');
+  await evaluate("document.getElementById('dialog-close').click();document.getElementById('championship-menu').click()");
+  const ranks=await evaluate("JSON.stringify(Object.keys(localStorage).filter(k=>k.startsWith('qsol.e8-pinball.scores')).sort().map(k=>[k,localStorage.getItem(k)]))");
+  await upload('tour-import',tour);
+  await until("document.getElementById('tour-total').textContent.startsWith('Championship complete')");
+  const total=await evaluate("document.getElementById('tour-total').textContent");
+  assert.ok(total.includes('2211 / 8,000')&&total.includes('221,350'));
+  await evaluate("document.getElementById('tour-export').click()");
+  assert.deepEqual(await downloadJson('e8-championship.json'),JSON.parse(tour));
+  assert.equal(await evaluate("JSON.stringify(Object.keys(localStorage).filter(k=>k.startsWith('qsol.e8-pinball.scores')).sort().map(k=>[k,localStorage.getItem(k)]))"),ranks);
+  await evaluate("document.getElementById('dialog-close').click();localStorage.removeItem('qsol.e8-pinball.championship.v1')");
+  return {final,total};
+}
+
 async function run(url,offline) {
   const {targetId}=await rpc('Target.createTarget',{url:'about:blank'});
   session=(await rpc('Target.attachToTarget',{targetId,flatten:true})).sessionId;
@@ -460,6 +498,7 @@ async function run(url,offline) {
   assert.equal(await evaluate('document.querySelectorAll("#dialog-body li").length'),8);
   await evaluate('document.getElementById("dialog-close").click();document.activeElement.blur()');
   const collection=await exerciseMachines(offline);
+  const theatre=await exerciseReplayTheatre();
   const lab=await exerciseLab(offline);
   const cabinetModule=offline?'e8/game/cabinet.js':'./game/cabinet.js';
   await evaluate(`import(${JSON.stringify(cabinetModule)}).then(m=>{window.readAudio=m.cabinetAudioStatus})`);
@@ -627,7 +666,7 @@ async function run(url,offline) {
   }
   err();
   await rpc('Target.closeTarget',{targetId});
-  return {...result,lab,foundry,duel,multiball,cabinet,collection,routeAudio,routeScore,legacyResult,resourceCount:reads.length,sampleRate:liveAudio.sampleRate,liveRms:liveAudio.rms,mutedRms:0};
+  return {...result,lab,foundry,duel,multiball,cabinet,collection,theatre,routeAudio,routeScore,legacyResult,resourceCount:reads.length,sampleRate:liveAudio.sampleRate,liveRms:liveAudio.rms,mutedRms:0};
 }
 
 // Measure diagnostic draw submission on one production-state trace. Exclude prediction,
@@ -800,6 +839,7 @@ try {
     assert.deepEqual(web.duel.turns,file.duel.turns,'Hosted/offline duel turn order');
     assert.deepEqual(web.multiball,file.multiball,'Exact hosted/offline multiball witness readings');
     assert.deepEqual(web.collection,file.collection,'Hosted/offline table selection');
+    assert.deepEqual(web.theatre,file.theatre,'Hosted/offline verified theatre and championship');
     assert.deepEqual(web.cabinet,file.cabinet,'Hosted/offline cabinet service contracts (synthetic callback cadence, not physical timing)');
     const render=await benchmark();
     console.log('Rendering',render);

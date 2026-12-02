@@ -521,7 +521,7 @@ function frame(now) {
   const measuring=cabinetService.measuring(),drawStart=measuring?performance.now():0;
   renderer.draw(animateDemo ? demo : recorder.state,{attract:mode === 'attract',reducedMotion:motion.matches,now});
   cabinetService.frame(now,measuring?performance.now()-drawStart:0);
-  theatre.frame(now);
+  theatre.frame(now);championship.frame();
   requestAnimationFrame(frame);
 }
 window.addEventListener('pagehide',event => {
