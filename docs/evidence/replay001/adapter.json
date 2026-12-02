@@ -119,5 +119,38 @@
     "nextTable": null
   },
   "standaloneModules": 55,
-  "standaloneBytes": 587715
+  "standaloneBytes": 591127,
+  "finalTestedSourceCommit": "5e87ab953fef591fbda926333bf04a1a1558cf5c",
+  "focusedTests": [
+    {
+      "name": "theatre reconstructs historical fixtures with bounded checkpoints, backwards seeks and detached readings",
+      "pass": true
+    },
+    {
+      "name": "multiball checkpoint seeks preserve live slot identity and reconstruction",
+      "pass": true
+    },
+    {
+      "name": "duel handoff and collection modes reconstruct exact model digests at arbitrary ticks",
+      "pass": true
+    },
+    {
+      "name": "divergent and malformed replay files never expose a frame",
+      "pass": true
+    },
+    {
+      "name": "championship advances only by verified ordered completed rounds; totals are derived",
+      "pass": true
+    },
+    {
+      "name": "championship storage is isolated and unavailable storage is recoverable",
+      "pass": true
+    }
+  ],
+  "browserContractSyntaxChecked": true,
+  "limits": [
+    "Adapter executes production module bodies with transformed imports and a UTF-8 byte-count shim, not native ESM.",
+    "Browser contracts authored and syntax-checked, not executed.",
+    "Native packager byte comparison and physical owner play remain outstanding."
+  ]
 }

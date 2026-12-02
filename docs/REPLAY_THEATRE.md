@@ -15,3 +15,7 @@ The panel can launch the correct next round using the ordinary cabinet. Submit t
 ## Qualification
 
 Run `node --test tests/*.test.mjs`, `node scripts/offline.mjs`, `git diff --exit-code -- dist/e8-pinball.html` and `node scripts/browser.mjs`. Verify all historical fixtures, arbitrary forward/back seeks, multiball aliases, duel handoffs, tampered and partial receipts, championship order and persistence. Owner acceptance: play and export all eight rounds, reload/import the tour, inspect replay trails and frame stepping on desktop and touch. Native and device results must be recorded separately.
+
+## Executed adapter evidence
+
+[Evidence](evidence/replay001/adapter.json) and [complete championship](../tests/fixtures/championship-complete.json). Six focused regression bodies passed: seven historical fixtures, all seven new tables in all four rules modes plus the original duel, arbitrary seeks, multiball identities, invalid receipts, full ordered championship and isolated storage. The public-input Arcade championship witness contains eight completed rounds, 221,350 score and 2,211/8,000 points. All results were reconstructed using released simulation kernels in an isolated V8 adapter, not native Node or Chromium. Standalone: 55 modules, 591,127 bytes. Browser contract syntax checked only.
