@@ -57,3 +57,20 @@ test('lock arming uses the table-specific threshold and rejects old receipt iden
   assert.throws(()=>playCollectionReplay({...r,simulation:{...r.simulation,physicsVersion:'collection-mechanics-1'}}));
  }
 });
+
+test('revised outlanes leave a free corridor beside the shooter divider',()=>{
+ for(const t of TABLES.slice(1))for(const profile of ['precision','arcade']){
+  const start=t.rails.find(r=>r.kind==='return'&&r.a[0]>=280&&r.b[0]<r.a[0]&&r.b[1]>r.a[1]);
+  assert.ok(start,t.id+' right return');
+  assert.ok(309-start.a[0]>=24,t.id+' rail clearance');
+  // Former pinch: the ball descended at x=301 into a 16-unit gap.
+  const s=createGame(1,t.id);
+  s.phase='playing';s.inShooter=false;s.ball.x=297;s.ball.y=start.a[1]-18;s.ball.vy=5;
+  let drained=false;
+  for(let i=0;i<240;i++){
+   stepGame(s,0,profile);
+   if(s.events.some(e=>e.type==='drain')){drained=true;break;}
+  }
+  assert.ok(drained,t.id+' '+profile+' right outlane failed to drain');
+ }
+});
