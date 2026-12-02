@@ -6,7 +6,7 @@ import {TABLE} from './table.js';
 import {getTable,tableForState,bindPracticeTable} from './tables.js';
 import {createMachineProgress,advanceMachine} from './machine-rules.js';
 import {kineticEnergy,emitContact,springSpeed} from './mechanics.js';
-import {physicsTick,resolveStepOptions} from './physics.js';
+import {physicsTick,resolveStepOptions,MAX_FLIPPER_OMEGA} from './physics.js';
 import {ruleState,settleBall} from './rules.js';
 export {TABLE};
 export const HZ = 120;
@@ -82,7 +82,7 @@ export function validateMechanics(s) {
   validateRouteBall(b,s.tick,tableForState(s));
   if (!Number.isInteger(s.ballNumber) || s.ballNumber<1 || s.ballNumber>3) throw Error('Invalid ball stock at tick '+s.tick);
   for (const f of s.flippers) {
-    if (!(f.lift>=0 && f.lift<=1 && Math.abs(f.omega)<=.5 && Number.isFinite(f.angle)
+    if (!(f.lift>=0 && f.lift<=1 && Math.abs(f.omega)<=MAX_FLIPPER_OMEGA && Number.isFinite(f.angle)
         && Number.isFinite(f.tx) && Number.isFinite(f.ty))) throw Error('Invalid flipper state at tick '+s.tick);
   }
 }

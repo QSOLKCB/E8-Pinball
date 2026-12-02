@@ -478,11 +478,28 @@ async function exerciseTableFoundry(){
   await evaluate(`(()=>{const n=document.getElementById('tf-json');n.value='{}';n.dispatchEvent(new Event('input'));document.getElementById('tf-apply').click();})()`);
   assert.equal(await evaluate("document.getElementById('tf-start').disabled"),true);
   await evaluate(`(()=>{const n=document.getElementById('tf-json');n.value=${JSON.stringify(JSON.stringify(project))};document.getElementById('tf-apply').click();
-   document.getElementById('tf-start').click();drive(2);const c=document.getElementById('tf-canvas');
+   document.getElementById('tf-start').click();drive(2);})()`);
+  await call('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:2});
+  // Deliver the entire gesture, including implicit capture loss, between simulation frames.
+  for(const [bit,end] of [[1,'touchEnd'],[8,'touchEnd'],[4,'touchCancel'],[4,'touchEnd']]){
+    const point=await evaluate(`(()=>{
+      const button=document.getElementById('tf-control-'+${bit});
+      button.scrollIntoView({block:'center'});
+      window.foundryGestureEnded=new Promise(resolve=>
+        button.addEventListener(${JSON.stringify(end==='touchCancel'?'pointercancel':'pointerup')},()=>resolve(),{once:true}));
+      const r=button.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};
+    })()`);
+    await call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
+    await call('Input.dispatchTouchEvent',{type:end,touchPoints:[]});
+    await evaluate('foundryGestureEnded.then(()=>drive(2))');
+  }
+  await call('Emulation.setTouchEmulationEnabled',{enabled:false});
+  await evaluate(`(()=>{const c=document.getElementById('tf-canvas');
    c.dispatchEvent(new KeyboardEvent('keydown',{code:'Space',bubbles:true,cancelable:true}));drive(13);
    c.dispatchEvent(new KeyboardEvent('keyup',{code:'Space',bubbles:true,cancelable:true}));drive(30);
    document.getElementById('tf-pause').click();document.getElementById('tf-receipt').click();})()`);
   const receipt=await downloadJson('e8-foundry-practice.json');assert.equal(receipt.kind,'e8-foundry-practice');assert.ok(receipt.ticks>25);
+  assert.deepEqual(receipt.inputs.slice(0,8).map(([,mask])=>mask),[1,0,8,0,32,0,4,0]);
   assert.deepEqual(receipt.project,project);
   await evaluate("document.getElementById('tf-stop').click();document.getElementById('tf-save').click()");
   assert.equal(await evaluate("JSON.parse(localStorage.getItem('qsol.e8-pinball.table-foundry.v1')).bumpers[0].x"),110);

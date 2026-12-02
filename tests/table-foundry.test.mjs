@@ -36,6 +36,21 @@ test('canonical creator data ignores input object ordering, rejects unsupported 
  }
  assert.throws(()=>compileProject(' '.repeat(MAX_PROJECT_BYTES+1)));assert.throws(()=>compileProject('null'));
 });
+test('project flippers respect the angular speed limit in both practice profiles',()=>{
+ for(const direction of ['rise','return']){
+  const project=projectFromTable();
+  project.mechanics[direction+'Speed']=.5;
+  project.mechanics[direction+'Acceleration']=.5;
+  assert.throws(()=>compileProject(json(project)),/precision angular speed limit/);
+  project.mechanics[direction+'Speed']=.48;
+  const rec=createPracticeRecorder(json(project),'precision');
+  for(let tick=0;tick<40;tick++)rec.step(tick%10<5?3:0);
+  assert.equal(verifyPractice(json(rec.finish())).ticks,40);
+ }
+ const project=projectFromTable();
+ project.flippers.push({x:100,y:220,length:30,r:4,rest:0,active:Math.PI/2,control:0});
+ assert.throws(()=>compileProject(json(project)),/Flipper 3 exceeds the arcade angular speed limit/);
+});
 test('edited hardware compiles into real colliders and independent per-state physics',()=>{
  const p=custom(),q=custom();q.mechanics.gravity=.045;q.bumpers[0].x=130;
  const a=createPracticeRecorder(json(p)),b=createPracticeRecorder(json(q)),control=createPracticeRecorder(json(p));

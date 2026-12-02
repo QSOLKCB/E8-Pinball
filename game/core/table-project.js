@@ -4,6 +4,7 @@
 import {TABLE,validateTable} from './table.js';
 import {getTable,TABLE_IDS} from './tables.js';
 import {mouthRails,buildRouteModel} from './route-geometry.js';
+import {flipperMechanics,MAX_FLIPPER_OMEGA,SUBSTEPS} from './physics.js';
 import {stateDigest} from './replay.js';
 export const PROJECT_KIND='e8-table-project';
 export const PROJECT_VERSION=1;
@@ -90,6 +91,15 @@ function toTable(p){
   ramp:'FOUNDRY RAMP',return:'FOUNDRY RETURN',mission:{name:'Foundry bank',description:'Complete a dimension bank',kind:'count',events:['bank'],goal:1,window:3600,points:1000}};
  t.locks={shots:2,radius:12,scoops:[{x:t.rollovers[0].x,y:t.rollovers[0].y}],pockets:[{x:25,y:32},{x:43,y:32}],releases:[{x:49,y:94,vx:1.2,vy:2.4},{x:70,y:93,vx:2.1,vy:2.8}]};
  validateTable(t);
+ for(const profile of ['precision','arcade']){
+  const {riseSpeed,returnSpeed}=flipperMechanics(profile,t);
+  // The kernel derives omega from the difference of two rounded lifts per substep.
+  const maxLiftRate=Math.max(riseSpeed,returnSpeed)+SUBSTEPS*Number.EPSILON;
+  for(const [i,f] of t.flippers.entries()){
+   if(Math.abs(f.active-f.rest)*maxLiftRate>MAX_FLIPPER_OMEGA)
+    fail('Flipper '+(i+1)+' exceeds the '+profile+' angular speed limit');
+  }
+ }
  // Hard minimum on the released lower-bat tips. Swept geometry and
  // shot reachability still need playtest; no universal feasibility claim.
  const [l,r]=t.flippers,tip=f=>[f.x+f.length*Math.cos(f.rest),f.y+f.length*Math.sin(f.rest)];

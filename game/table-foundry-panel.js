@@ -32,12 +32,20 @@ export function createTableFoundryPanel(){
  const reading=make('pre','tf-reading','');
  const controls=make('div',null);controls.className='tf-controls';
  const held=new Map(),taps=new Set();let cancel=false;
+ // A normal release queues one tick only if the press has not been sampled yet.
+ function releaseInput(source,cancelled=false){
+  const press=held.get(source);
+  if(!press)return;
+  held.delete(source);
+  if(!cancelled&&!press.sampled)taps.add(press.bit);
+  if(cancelled&&press.bit===4&&![...held.values()].some(other=>other.bit===4))cancel=true;
+ }
  const touchButtons=[];
  for(const [bit,name] of [[1,'◀ Flip'],[8,'Nudge L'],[4,'Launch'],[16,'Nudge R'],[2,'Flip ▶']]){
   const b=button('tf-control-'+bit,name);touchButtons.push(b);controls.append(b);
-  b.onpointerdown=e=>{if(!running||e.button!==0)return;e.preventDefault();b.setPointerCapture(e.pointerId);held.set('p'+e.pointerId,bit);taps.add(bit);};
-  b.onpointerup=e=>held.delete('p'+e.pointerId);
-  b.onpointercancel=b.onlostpointercapture=e=>{const key='p'+e.pointerId;if(held.get(key)===4)cancel=true;held.delete(key);taps.delete(bit);};
+  b.onpointerdown=e=>{if(!running||e.button!==0)return;e.preventDefault();b.setPointerCapture(e.pointerId);held.set(e.pointerId,{bit,sampled:false});};
+  b.onpointerup=e=>releaseInput(e.pointerId);
+  b.onpointercancel=b.onlostpointercapture=e=>releaseInput(e.pointerId,true);
   b.onclick=e=>{if(running&&e.detail===0)taps.add(bit);};
  }
  const transport=make('div',null);transport.className='tf-toolbar';transport.append(profile,start,pause,stop,exportRun);
@@ -137,9 +145,12 @@ export function createTableFoundryPanel(){
  pause.onclick=()=>{if(!playing)return;if(running)halt();else if(rec.state.phase!=='over'&&rec.state.tick<PRACTICE_MAX_TICKS){running=true;clearInput();setControls();canvas.focus();}};
  stop.onclick=()=>{if(!playing)return;halt();playing=false;rec=null;renderer=null;drawEditor();setControls();};
  exportRun.onclick=()=>{if(!running&&lastReceipt)download(JSON.stringify(lastReceipt),'e8-foundry-practice.json');};
- canvas.onkeydown=e=>{if(!running||e.altKey||e.metaKey||e.ctrlKey||!Object.hasOwn(bindings,e.code))return;e.preventDefault();e.stopPropagation();if(!e.repeat){held.set(e.code,bindings[e.code]);taps.add(bindings[e.code]);}};
- canvas.onkeyup=e=>{if(Object.hasOwn(bindings,e.code)){e.preventDefault();held.delete(e.code);}};
- canvas.onblur=()=>{for(const key of [...held.keys()])if(typeof key==='string'&&!key.startsWith('p')){if(held.get(key)===4)cancel=true;held.delete(key);}taps.clear();};
+ canvas.onkeydown=e=>{if(!running||e.altKey||e.metaKey||e.ctrlKey||!Object.hasOwn(bindings,e.code))return;e.preventDefault();e.stopPropagation();if(!e.repeat){held.set(e.code,{bit:bindings[e.code],sampled:false});}};
+ canvas.onkeyup=e=>{if(Object.hasOwn(bindings,e.code)){e.preventDefault();releaseInput(e.code);}};
+ canvas.onblur=()=>{
+  for(const source of held.keys())if(typeof source==='string')releaseInput(source,true);
+  taps.clear();
+ };
  return {host,
   open(){open=true;epoch++;if(!initialized){initialized=true;const stored=loadProject();guard(()=>accept(stored.text??JSON.stringify(projectFromTable())));if(stored.error)status.textContent=stored.error;}setControls();if(!playing)drawEditor();},
   close(){open=false;epoch++;if(playing){halt();playing=false;rec=null;renderer=null;}clearInput();},
@@ -150,7 +161,12 @@ export function createTableFoundryPanel(){
    debt+=Math.max(0,Math.min(100,now-previous))*120/1000;previous=now;
    try{
     let n=Math.min(12,Math.floor(debt));debt-=n;if(!n)return;
-    while(n--){let mask=0;for(const bit of held.values())mask|=bit;for(const bit of taps)mask|=bit;taps.clear();if(cancel){mask|=32;cancel=false;}
+    while(n--){
+     let mask=0;
+     for(const press of held.values()){mask|=press.bit;press.sampled=true;}
+     for(const bit of taps)mask|=bit;
+     taps.clear();
+     if(cancel){mask|=32;cancel=false;}
      if(!rec.step(mask)||rec.state.phase==='over'||rec.state.tick>=PRACTICE_MAX_TICKS){halt();break;}}
     drawGame();
    }catch(e){halt();status.textContent='Practice stopped · '+e.message;}
