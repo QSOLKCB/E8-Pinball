@@ -1,0 +1,152 @@
+✔ all four stages award once, advance in order and cycle; duplicates cannot farm progress (2.755928ms)
+✔ chain and mission deadlines use inclusive simulation ticks; no duplicate extends a timer (0.351728ms)
+✖ only an eligible Gosset Return can extend a chain or progress either return challenge (1.784149ms)
+✖ a production route disqualified by reversal cannot finish the seeded wizard finale (38.174154ms)
+✔ drains and saves cancel transient objectives without deleting completed stages (0.301092ms)
+✖ two-player handoff is driven only by a real drain and isolates all player state (0.682795ms)
+✖ recording normalizes every first incoming mask and replay rejects a non-neutral handoff (6.869604ms)
+✔ complete solo and duel receipts reconstruct both profiles, including per-player scores and turn order (379.796867ms)
+✔ classic, Beyond solo and duel rankings never share a persistence category (0.680742ms)
+✔ eleven new original stereo reward phrases are bounded, repeatable and split-render identical (57.722902ms)
+✔ reward playback obeys the existing voice cap, independent mute and teardown (578.791925ms)
+✖ handoffs preserve bonus and drain tails without game-over music, then re-anchor incoming audio (1.614805ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 7
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1176.319351
+
+✖ failing tests:
+
+test at tests/campaign.test.mjs:62:1
+✖ only an eligible Gosset Return can extend a chain or progress either return challenge (1.784149ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   {
+  +     id: 2,
+  +     points: 200,
+  +     type: 'shot-chain'
+  +   },
+  +   {
+  +     id: 1,
+  +     points: 5000,
+  +     type: 'circuit-complete'
+  +   }
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///workspace/work/E8-Pinball/tests/campaign.test.mjs:66:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { type: 'shot-chain', points: 200, id: 2 }, { type: 'circuit-complete', points: 5000, id: 1 } ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/campaign.test.mjs:72:1
+✖ a production route disqualified by reversal cannot finish the seeded wizard finale (38.174154ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+      bestChain: 6,
+  +   bonus: 38300,
+  +   chainCount: 3,
+  +   chainMask: 770,
+  +   chainUntil: 4387,
+  -   bonus: 22900,
+  -   chainCount: 2,
+  -   chainMask: 258,
+  -   chainUntil: 3897,
+      completed: [
+        1,
+        1,
+        1,
+  +     1
+  -     0
+      ],
+  +   cycles: 1,
+  +   deadline: -1,
+  +   progress: 0,
+  +   stage: 0
+  -   cycles: 0,
+  -   deadline: 6777,
+  -   progress: 1,
+  -   stage: 3
+    }
+  
+      at TestContext.<anonymous> (file:///workspace/work/E8-Pinball/tests/campaign.test.mjs:88:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { stage: 0, deadline: -1, progress: 0, chainMask: 770, chainCount: 3, chainUntil: 4387, bestChain: 6, completed: [ 1, 1, 1, 1 ], cycles: 1, bonus: 38300 },
+    expected: { stage: 3, deadline: 6777, progress: 1, chainMask: 258, chainCount: 2, chainUntil: 3897, bestChain: 6, completed: [ 1, 1, 1, 0 ], cycles: 0, bonus: 22900 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/campaign.test.mjs:108:1
+✖ two-player handoff is driven only by a real drain and isolates all player state (0.682795ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///workspace/work/E8-Pinball/tests/campaign.test.mjs:119:41)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/campaign.test.mjs:123:1
+✖ recording normalizes every first incoming mask and replay rejects a non-neutral handoff (6.869604ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  4 !== 0
+  
+      at TestContext.<anonymous> (file:///workspace/work/E8-Pinball/tests/campaign.test.mjs:131:27)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 4,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/campaign.test.mjs:217:1
+✖ handoffs preserve bonus and drain tails without game-over music, then re-anchor incoming audio (1.614805ms)
+  TypeError [Error]: a.handoff is not a function
+      at TestContext.<anonymous> (file:///workspace/work/E8-Pinball/tests/campaign.test.mjs:224:34)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

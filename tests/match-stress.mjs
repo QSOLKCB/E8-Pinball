@@ -7,7 +7,7 @@ import {stateDigest} from '../game/core/replay.js';
 
 const count=Number(process.argv[2]??1000);
 assert(Number.isSafeInteger(count)&&count>0&&count<=10000);
-const totals={matches:0,players:0,ticks:0,replayedTicks:0,turns:0,events:{},profiles:{},maxTicks:0};
+const totals={matches:0,players:0,ticks:0,replayedTicks:0,turns:0,neutralTicks:0,events:{},profiles:{},maxTicks:0};
 for(let seed=1;seed<=count;seed++){
   const profile=seed%2?'arcade':'precision',players=seed%4<2?1:2;
   const r=createMatchRecorder(seed,profile,players),turns=[0];
@@ -20,7 +20,10 @@ for(let seed=1;seed<=count;seed++){
       assert(r.match.tick<48000,'Match timeout');
       const i=r.match.active,s=r.state,c=controls[i],other=players===2?r.match.players[1-i]:null;
       const otherTick=other?.tick,otherScore=other?.score;
-      if(s.phase==='shooter'){mask=c.launch-->0?4:0;c.run=0;}
+      // Offer a held launch on the neutral boundary without consuming the
+      // incoming player's finite launch hold (which can be just one tick).
+      if(r.match.neutralNext)mask=4;
+      else if(s.phase==='shooter'){mask=c.launch-->0?4:0;c.run=0;}
       else{
         c.run++;
         if(c.hold--<=0){c.flip=(rand()>>>16)%4;c.hold=4+(rand()>>>16)%34;}
@@ -28,7 +31,8 @@ for(let seed=1;seed<=count;seed++){
         if(c.run<1800&&(rand()>>>16)%257===0)mask|=rand()&1?8:16;
       }
       attemptedTick=r.match.tick+1;
-      const score=s.score,result=r.step(mask),b=s.ball;
+      const incoming=r.match.neutralNext,score=s.score,result=r.step(mask),b=s.ball;
+      if(incoming){assert.equal(s.previousMask,0);assert.equal(s.chargeTicks,0);totals.neutralTicks++;}
       assert.equal(s.score-score,s.events.reduce((n,e)=>n+(e.points??0),0));
       assert([b.x,b.y,b.vx,b.vy,s.score].every(Number.isFinite));
       if(s.phase==='playing')assert(b.x>=0&&b.x<=360&&b.y>=0&&b.y<=500,'Escaped ball');

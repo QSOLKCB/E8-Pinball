@@ -1,0 +1,76 @@
+{
+  "reviewedBase": "65c2c4dd7fd75f43fb44558aa6fb2193697fae90",
+  "runtime": "v24.22.3",
+  "testedFileBlobs": {
+    "cabinet.css": "436e0375f98d9fc9cfd4eb37c8ca6dd40a238092",
+    "dist/e8-pinball.html": "6cc900eebde990798f23495e31ffcba907edb48c",
+    "game/audio.js": "a54088f942513ee971bf1a24b3f4458c103484e9",
+    "game/cabinet.js": "b2b3a36dfe3b70c3d7361436d53f1450ea6aa19b",
+    "game/core/campaign.js": "d8ff48d64229c337a967a1b445a621fa7ea018b4",
+    "game/core/match.js": "58b1366dfff3955f82f7ab1c7eb5340744d3398e",
+    "scripts/browser.mjs": "06cde5c1227c2abb660fe322330f405fa426f5a4",
+    "tests/campaign.test.mjs": "7a629cbc36b759e050715c04ec2f99378bd20b14",
+    "tests/fixtures/beyond-finale.json": "502d3287fad8d430b69169ac562a454887196320",
+    "tests/match-stress.mjs": "fc3125b0e9b6eb579ffeeb165265f550f3300732"
+  },
+  "checks": {
+    "regressions": {
+      "command": "node --test tests/*.test.mjs",
+      "passed": 104,
+      "failed": 0,
+      "evidence": "tests.tap"
+    },
+    "matchStress": {
+      "command": "node tests/match-stress.mjs 1000",
+      "evidence": "match-stress.json"
+    },
+    "audioLifecycle": {
+      "command": "node --expose-gc tests/audio-endurance.mjs lifecycle 1000",
+      "evidence": "audio-lifecycle.json"
+    },
+    "browser": {
+      "command": "CHROME=<local Chromium wrapper> E8_STANDALONE_HTTP=1 E8_EVIDENCE=<path> node scripts/browser.mjs",
+      "version": "Chrome/156.0.8078.79",
+      "mode": "headless",
+      "evidence": "chromium-http.json",
+      "checks": [
+        "trusted fresh incoming press: tick 1 neutral, tick 14 has 13 charged ticks, release launches",
+        "outgoing first drain and 1400-point bonus admitted once; two effect tails remain; no music sources, no late or dropped cues at handoff",
+        "ordered unequal scores, labeled cabinet and summary scores, and winner headline",
+        "both entries persisted in Duel/Arcade; all five other ranking categories unchanged",
+        "375x568 touch controls and playfield fully visible at scrollY=0 in Classic, Beyond solo and duel, before and during play",
+        "complete hosted and standalone receipts deep-equal, including every input transition"
+      ],
+      "scores": [
+        48475,
+        14150
+      ],
+      "ticks": 7969,
+      "digest": "41f1d633",
+      "standaloneTransport": "http",
+      "fileProtocolVerified": false
+    },
+    "audioReplayMatrix": {
+      "command": "CHROME=<local Chromium wrapper> E8_REPLAY_MATRIX=<path> node scripts/browser.mjs",
+      "cases": 12,
+      "evidence": "replay-matrix.json"
+    },
+    "packaging": {
+      "command": "node scripts/offline.mjs (twice, compare SHA-256)",
+      "bytes": 464445,
+      "modules": 44,
+      "sha256": "e9d3265953f08d49d59bcfd1ae7b7f6c67dc09ee29ba22619e949b396697d813",
+      "gitBlob": "6cc900eebde990798f23495e31ffcba907edb48c"
+    }
+  },
+  "initialReproductions": {
+    "evidence": "before-fix-tests.tap",
+    "result": "New campaign, production reversal, first incoming mask and handoff-audio regressions failed before the fix. See initial-driver-failure.json for the separate stress-driver adaptation."
+  },
+  "limits": [
+    "Managed Chromium blocks file:// navigation (organization policy). Standalone HTML was loaded through the local test HTTP server; networking was disabled after each document load. An actual disconnected local-file run remains unverified here.",
+    "Chromium ran headless with SwiftShader and --no-sandbox in the isolated Cloud container. No physical controller, display or speaker qualification was performed.",
+    "The 15-second generic live benchmark reports one late audio batch; the paced duel handoff assertions report zero late and dropped cues."
+  ],
+  "unchanged": "Physical kernels, historical schema-1/2 verifiers, vendor pins and original PCM reference renders are unchanged."
+}

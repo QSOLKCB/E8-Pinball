@@ -137,6 +137,11 @@ export function createAudio({AudioContext:Context=globalThis.AudioContext||globa
   function reanchor() {anchorTick=undefined;skipUntil=-1;}
   function silence(){quietEffects();quietMusic();reanchor();}
   function suspend(){paused=true;silence();}
+  function handoff(){
+    // Let admitted drain and bonus strikes finish while the match waits.
+    paused=true;quietRoll();quietMusic();reanchor();
+    lastTick=-1;previousMask=previousHeat=0;lifts.fill(0);
+  }
   function reset(){silence();paused=false;ended=false;lastTick=-1;previousMask=previousHeat=0;lifts.fill(0);}
   function detach() {
     silence();
@@ -347,7 +352,7 @@ export function createAudio({AudioContext:Context=globalThis.AudioContext||globa
     if(state.tiltHeat>=1.5 && previousHeat<1.5 && !state.tilted) play({type:'warning'});
     previousMask=mask;previousHeat=state.tiltHeat??0;
   }
-  function update(state,{highScore=false}={}) {
+  function update(state,{highScore=false,handoff=false}={}) {
     if(disposed || ended || !Number.isSafeInteger(state.tick) || state.tick<0 || state.tick<=lastTick) return;
     lastTick=state.tick;
     if(paused || context?.state!=='running' || !master) return;
@@ -364,14 +369,14 @@ export function createAudio({AudioContext:Context=globalThis.AudioContext||globa
         quietMusic();anchorTick=lastTick;anchorTime=at=now+.008;
       }
       at=Math.max(now,at);
-      if(lastTick<=skipUntil && state.phase!=='over') return;
-      if(state.phase==='over') {
-        ended=true;quietEffects();quietMusic();
+      if(lastTick<=skipUntil && state.phase!=='over' && !handoff) return;
+      if(state.phase==='over' || handoff) {
+        ended=!handoff;quietEffects();quietMusic();
         if(effects) for(let i=0;i<Math.min(AUDIO_LIMITS.ledger,state.events.length);i++) {
           const e=state.events[i];
           if(e.type==='drain'||e.type==='bonus')strike(mapContact(e,state),at);
         }
-        if(music) {
+        if(music && !handoff) {
           if(highScore) current=playPhrase('high',0,at,lastTick*FRAMES_PER_TICK,0,true);
           else {
             current=source(effectsStyle==='arcade' && assets.has('a/over')?'a/over':'s/over',.15);
@@ -398,7 +403,7 @@ export function createAudio({AudioContext:Context=globalThis.AudioContext||globa
       maxQueue=Math.max(maxQueue,queue);
     } catch {detach();}
   }
-  return {activate,prepare:warm,update,suspend,reset,transport,
+  return {activate,prepare:warm,update,suspend,handoff,reset,transport,
     needsActivation(){return !disposed && (music||effects) && (paused||context?.state!=='running'||!master);},
     setEffectsStyle(value){
       if(value!=='steel' && value!=='arcade') throw RangeError('Unknown effects style');

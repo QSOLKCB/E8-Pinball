@@ -6,6 +6,7 @@
 - Adds local two-player alternating turns, independent three-ball games, winner/tie summary and separated rankings.
 - Adds schema-3 match receipts, binding rules and mechanical identities, and eleven original stereo chip reward phrases.
 - Preserves Classic mode and all historical receipt verifiers. Includes new campaign, match, audio and browser contracts.
+- Corrects disqualified return awards, neutral handoff recording and fresh incoming holds, drain/bonus audio at handoff, and short portrait controls. Strengthens browser receipt, winner and ranking checks; advances the unreleased rules identity to `beyond-high-score-2`.
 
 ## v0.3.1 · Vector Rush
 

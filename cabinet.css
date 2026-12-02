@@ -232,6 +232,7 @@ dialog:has(.sound-foundry){width:min(800px,96vw);max-height:94svh;padding:18px 2
   .sf-files,.sf-actions{gap:5px}
 }
 @media(max-width:850px) and (min-height:451px){
+  .table-station{min-width:0}
   .marquee{display:contents}.marquee .title-block{grid-column:1;grid-row:1}
   .marquee .play-actions{grid-column:2;grid-row:1;justify-self:end}
   .marquee .copper-insert{order:3;justify-self:center;margin:4px 0 8px}

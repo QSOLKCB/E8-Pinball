@@ -1,0 +1,539 @@
+{
+  "browser": "Chrome/156.0.8078.79",
+  "mode": "headless",
+  "standaloneTransport": "http",
+  "hardware": {
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "os": "#1 SMP Fri Nov 20 00:21:14 UTC 2026",
+    "kernel": "6.18.64",
+    "node": "v24.22.3",
+    "viewport": [
+      1440,
+      900
+    ],
+    "scale": 1,
+    "devices": [
+      {
+        "vendorId": 65535,
+        "deviceId": 65535,
+        "vendorString": "Google Inc. (Google)",
+        "deviceString": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+        "driverVendor": "SwANGLE",
+        "driverVersion": "5.0.0"
+      }
+    ]
+  },
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+  "compositing": "disabled_software",
+  "hosted": {
+    "balls": [
+      "1",
+      "2",
+      "3"
+    ],
+    "frames": 2293,
+    "mode": "ended",
+    "score": 28675,
+    "summary": "Game over",
+    "digest": "1ccd6c8b",
+    "gameOverTrack": "high",
+    "lab": {
+      "choices": [
+        "rolling",
+        "rail",
+        "capsule",
+        "flipper",
+        "timing",
+        "plunger",
+        "bumper",
+        "sling",
+        "spin",
+        "high-speed",
+        "nudge",
+        "energy",
+        "rate",
+        "ramp",
+        "wire"
+      ],
+      "ticks": 18,
+      "guideEvents": {
+        "ramp-entry": 1,
+        "ascent": 1,
+        "wire-entry": 1,
+        "guide-wall": 1,
+        "wire-exit": 1,
+        "rail": 4,
+        "sling": 2,
+        "bumper": 1
+      }
+    },
+    "foundry": {
+      "workbenches": 4,
+      "editedMidi": 72,
+      "nativeAnalyserRms": 0.028284414971947232,
+      "mutedRms": 0,
+      "sampleRate": 44100,
+      "rootIndex": 120,
+      "rootFrames": 46080,
+      "pcmSHA256": "f947168492378b2b0713f182e5b6cbbf072793137991d54327a2bddd5c5bb1c3",
+      "wavBytes": 184364,
+      "rootRenderControlRoundTripMs": 12.568054000001212,
+      "activeDisplayFrameP95Ms": 0.8000000000465661,
+      "displaySamples": 24,
+      "editAndRenderTrials": 12,
+      "editAndRenderMedianMs": 22,
+      "editAndRenderMaxMs": 27.79999999998836,
+      "heapBefore": 4332028,
+      "heapAfterClose": 3262628,
+      "closed": true
+    },
+    "duel": {
+      "turns": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1
+      ],
+      "scores": [
+        48475,
+        14150
+      ],
+      "digest": "41f1d633",
+      "ticks": 7969,
+      "receipt": {
+        "schemaVersion": 3,
+        "gameVersion": "0.4.0",
+        "tableId": "geometry-machine",
+        "tableRevision": 6,
+        "profile": "arcade",
+        "playerCount": 2,
+        "simulation": {
+          "physicsVersion": "mechanical-precision-route-arcade-1",
+          "rulesVersion": "beyond-high-score-2",
+          "hz": 120,
+          "substeps": 3,
+          "maxImpacts": 3,
+          "railSolver": "swept-capsule-v1"
+        },
+        "seed": 1,
+        "inputs": [
+          [
+            0,
+            4
+          ],
+          [
+            26,
+            0
+          ],
+          [
+            1536,
+            4
+          ],
+          [
+            1549,
+            0
+          ],
+          [
+            2873,
+            4
+          ],
+          [
+            2899,
+            0
+          ],
+          [
+            4416,
+            4
+          ],
+          [
+            4430,
+            0
+          ],
+          [
+            5425,
+            4
+          ],
+          [
+            5451,
+            0
+          ],
+          [
+            6968,
+            4
+          ],
+          [
+            6982,
+            0
+          ]
+        ],
+        "ticks": 7969,
+        "finalScores": [
+          48475,
+          14150
+        ],
+        "finalScore": 48475,
+        "finalDigest": "41f1d633"
+      }
+    },
+    "routeAudio": {
+      "track": "copper",
+      "pattern": 1,
+      "row": 14,
+      "effectsStyle": "steel",
+      "channels": [
+        21,
+        16,
+        11,
+        28
+      ],
+      "voices": 2,
+      "rolling": 1,
+      "musicSources": 1,
+      "pendingTrack": "steel",
+      "lastCue": "rail",
+      "cueCounts": {
+        "start": 1,
+        "plunger-compress": 1,
+        "launch": 1,
+        "rail": 6,
+        "rollover": 5,
+        "bumper": 2,
+        "glance": 1,
+        "flip": 1,
+        "tip": 1,
+        "flipper-stop": 1,
+        "ramp-entry": 1,
+        "flipper-release": 1,
+        "brass-wall": 1,
+        "spring": 1,
+        "score-pair": 1,
+        "wire-entry": 1,
+        "guide-wall": 1,
+        "wire-exit": 1
+      },
+      "maxRolling": 1,
+      "maxMusicSources": 2,
+      "queue": 2,
+      "maxVoices": 3,
+      "maxQueue": 3,
+      "dropped": 0,
+      "stolen": 0,
+      "late": 0,
+      "buffers": 23,
+      "device": "running"
+    },
+    "routeScore": 1825,
+    "legacyResult": "Verified · 15,625 points · 70310ac2",
+    "resourceCount": 46,
+    "sampleRate": 44100,
+    "liveRms": 0.005741049473698866,
+    "mutedRms": 0
+  },
+  "offline": {
+    "balls": [
+      "1",
+      "2",
+      "3"
+    ],
+    "frames": 2293,
+    "mode": "ended",
+    "score": 28675,
+    "summary": "Game over",
+    "digest": "1ccd6c8b",
+    "gameOverTrack": "high",
+    "lab": {
+      "choices": [
+        "rolling",
+        "rail",
+        "capsule",
+        "flipper",
+        "timing",
+        "plunger",
+        "bumper",
+        "sling",
+        "spin",
+        "high-speed",
+        "nudge",
+        "energy",
+        "rate",
+        "ramp",
+        "wire"
+      ],
+      "ticks": 18,
+      "guideEvents": {
+        "ramp-entry": 1,
+        "ascent": 1,
+        "wire-entry": 1,
+        "guide-wall": 1,
+        "wire-exit": 1,
+        "rail": 4,
+        "sling": 2,
+        "bumper": 1
+      }
+    },
+    "foundry": {
+      "workbenches": 4,
+      "editedMidi": 72,
+      "nativeAnalyserRms": 0.03667675088450116,
+      "mutedRms": 0,
+      "sampleRate": 44100,
+      "rootIndex": 120,
+      "rootFrames": 46080,
+      "pcmSHA256": "f947168492378b2b0713f182e5b6cbbf072793137991d54327a2bddd5c5bb1c3",
+      "wavBytes": 184364,
+      "rootRenderControlRoundTripMs": 17.922732999999425,
+      "activeDisplayFrameP95Ms": 0.5999999999767169,
+      "displaySamples": 24,
+      "editAndRenderTrials": 12,
+      "editAndRenderMedianMs": 19,
+      "editAndRenderMaxMs": 28.399999999965075,
+      "heapBefore": 2863308,
+      "heapAfterClose": 2605920,
+      "closed": true
+    },
+    "duel": {
+      "turns": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1
+      ],
+      "scores": [
+        48475,
+        14150
+      ],
+      "digest": "41f1d633",
+      "ticks": 7969,
+      "receipt": {
+        "schemaVersion": 3,
+        "gameVersion": "0.4.0",
+        "tableId": "geometry-machine",
+        "tableRevision": 6,
+        "profile": "arcade",
+        "playerCount": 2,
+        "simulation": {
+          "physicsVersion": "mechanical-precision-route-arcade-1",
+          "rulesVersion": "beyond-high-score-2",
+          "hz": 120,
+          "substeps": 3,
+          "maxImpacts": 3,
+          "railSolver": "swept-capsule-v1"
+        },
+        "seed": 1,
+        "inputs": [
+          [
+            0,
+            4
+          ],
+          [
+            26,
+            0
+          ],
+          [
+            1536,
+            4
+          ],
+          [
+            1549,
+            0
+          ],
+          [
+            2873,
+            4
+          ],
+          [
+            2899,
+            0
+          ],
+          [
+            4416,
+            4
+          ],
+          [
+            4430,
+            0
+          ],
+          [
+            5425,
+            4
+          ],
+          [
+            5451,
+            0
+          ],
+          [
+            6968,
+            4
+          ],
+          [
+            6982,
+            0
+          ]
+        ],
+        "ticks": 7969,
+        "finalScores": [
+          48475,
+          14150
+        ],
+        "finalScore": 48475,
+        "finalDigest": "41f1d633"
+      }
+    },
+    "routeAudio": {
+      "track": "copper",
+      "pattern": 1,
+      "row": 14,
+      "effectsStyle": "steel",
+      "channels": [
+        21,
+        16,
+        11,
+        28
+      ],
+      "voices": 2,
+      "rolling": 1,
+      "musicSources": 1,
+      "pendingTrack": "steel",
+      "lastCue": "rail",
+      "cueCounts": {
+        "start": 1,
+        "plunger-compress": 1,
+        "launch": 1,
+        "rail": 6,
+        "rollover": 5,
+        "bumper": 2,
+        "glance": 1,
+        "flip": 1,
+        "tip": 1,
+        "flipper-stop": 1,
+        "ramp-entry": 1,
+        "flipper-release": 1,
+        "brass-wall": 1,
+        "spring": 1,
+        "score-pair": 1,
+        "wire-entry": 1,
+        "guide-wall": 1,
+        "wire-exit": 1
+      },
+      "maxRolling": 1,
+      "maxMusicSources": 2,
+      "queue": 1,
+      "maxVoices": 3,
+      "maxQueue": 3,
+      "dropped": 0,
+      "stolen": 0,
+      "late": 0,
+      "buffers": 23,
+      "device": "running"
+    },
+    "routeScore": 1825,
+    "legacyResult": "Verified · 15,625 points · 70310ac2",
+    "resourceCount": 1,
+    "sampleRate": 44100,
+    "liveRms": 0.005741049473698866,
+    "mutedRms": 0
+  },
+  "render": {
+    "frames": 150,
+    "bitmap": [
+      720,
+      988
+    ],
+    "drawMedianMs": 0.20000000001164153,
+    "drawP95Ms": 0.5,
+    "rafP95Ms": 16.700000000000273,
+    "meanFps": 60.00240009600387
+  },
+  "overlay": {
+    "frames": 150,
+    "canvas": [
+      600,
+      540
+    ],
+    "drawMedianMs": 0.1000000000349246,
+    "drawP95Ms": 0.5
+  },
+  "copper": {
+    "size": [
+      120,
+      25
+    ],
+    "draws": 2000,
+    "batchMedianMs": 0.017000000000116415,
+    "batchP95Ms": 0.022999999999883586
+  },
+  "liveGame": {
+    "tracks": [
+      "copper",
+      "steel",
+      "lattice"
+    ],
+    "audio": {
+      "track": "lattice",
+      "pattern": 0,
+      "row": 3,
+      "effectsStyle": "steel",
+      "channels": [
+        26,
+        21,
+        12,
+        0
+      ],
+      "voices": 3,
+      "rolling": 1,
+      "musicSources": 1,
+      "pendingTrack": "",
+      "lastCue": "rail",
+      "cueCounts": {
+        "start": 1,
+        "plunger-compress": 1,
+        "launch": 1,
+        "rollover": 12,
+        "flip": 48,
+        "flipper-stop": 48,
+        "flipper-release": 48,
+        "score-pair": 4,
+        "rail": 39,
+        "spring": 47,
+        "target": 6,
+        "bumper": 22,
+        "sling": 9,
+        "heel": 1,
+        "glance": 4,
+        "tip": 8,
+        "ramp-entry": 1,
+        "brass-wall": 3,
+        "wire-entry": 1,
+        "wire-exit": 1,
+        "award": 1
+      },
+      "maxRolling": 1,
+      "maxMusicSources": 2,
+      "queue": 2,
+      "maxVoices": 11,
+      "maxQueue": 7,
+      "dropped": 0,
+      "stolen": 0,
+      "late": 1,
+      "buffers": 29,
+      "device": "running"
+    },
+    "reactiveLamps": true,
+    "elapsedMs": 15016,
+    "frames": 885,
+    "liveFrames": 885,
+    "completedGames": 0,
+    "previousScore": 0,
+    "rafP50Ms": 16.699999999999818,
+    "rafP99Ms": 33.19999999999982,
+    "meanFps": 58.9371337240277,
+    "rafP95Ms": 16.799999999999272,
+    "maxIntervalMs": 66.69999999999993,
+    "finalPhase": "playing",
+    "score": 10675
+  }
+}

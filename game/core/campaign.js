@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // E8-RULES-001: a deterministic post-physics event consumer. No device time.
-export const RULES_VERSION='beyond-high-score-1';
+export const RULES_VERSION='beyond-high-score-2';
 export const CHAIN_WINDOW=720;
 const stages=Object.freeze([
   Object.freeze({id:'relay',name:'Dimension Relay',duration:2160,goal:3,award:3000}),
@@ -21,7 +21,7 @@ function clearChain(c){c.chainMask=0;c.chainCount=0;c.chainUntil=-1;}
 function shot(e) {
   if(e.type==='target'&&Number.isInteger(e.id)&&e.id>=0&&e.id<8)return e.id;
   if(e.type==='orbit')return 8;
-  if(e.type==='wire-exit')return 9;
+  if(e.type==='wire-exit'&&e.eligible===true)return 9;
   return -1;
 }
 function bits(n){let count=0;while(n){n&=n-1;count++;}return count;}

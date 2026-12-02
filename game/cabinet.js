@@ -130,7 +130,7 @@ function start() {
   if (dialog.open) return;
   if (mode === 'active' || mode === 'paused') { togglePause(); return; }
   if(mode==='handoff'){
-    input.release();neutralNext=true;cancelNext=false;audio.reset();
+    input.release();neutralNext=true;cancelNext=false;
     mode='active';focusTable();previousFrame=undefined;clock.reset();clock.setPaused(false);
     audio.activate();sync();return;
   }
@@ -351,7 +351,7 @@ const notices = {skill:'Skill shot!', symmetry:'Symmetry combination', sequence:
   'challenge-expired':'Challenge expired · retry the stage','challenge-cancelled':'Challenge cleared · retry the stage'};
 function tick() {
   let mask;
-  if(neutralNext){input.release();input.sample();mask=0;neutralNext=false;}
+  if(neutralNext){input.sample();mask=0;neutralNext=false;}
   else mask=input.sample() | (cancelNext ? INPUT.CANCEL : 0);
   // Polling a controller can synchronously pause the cabinet.
   if(mode!=='active')return;
@@ -362,9 +362,8 @@ function tick() {
     scores=scoreSession.get(ranking());
     personalBest=(recorder.match?Math.max(...matchScores(recorder.match)):s.score)>(scores[0]||0);
   }
-  // A player's last ball is not a match-wide game-over sound. Stop and
-  // re-anchor the transport before the next player's independent tick clock.
-  if(!switched)audio.update(s,{highScore:personalBest});
+  // Admit the outgoing drain/bonus once; only the match end gets a fanfare.
+  audio.update(s,{highScore:personalBest,handoff:switched});
   for (const event of s.events) {
     if (listening.copper && !motion.matches) {
       monitor.event(event.type);
@@ -383,7 +382,7 @@ function tick() {
     }
   }
   if(switched){
-    mode='handoff';input.release();clock.setPaused(true);audio.suspend();
+    mode='handoff';input.release();clock.setPaused(true);audio.handoff();
     noticeUntil=awardUntil=0;cancelNext=false;sync();return;
   }
   if(ended){

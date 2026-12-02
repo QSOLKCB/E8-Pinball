@@ -29,9 +29,14 @@ function neutralize(s){
     f.tx=f.x+f.length*Math.cos(f.rest);f.ty=f.y+f.length*Math.sin(f.rest);
   }
 }
-export function stepMatch(match,mask=0) {
+function effectiveMask(match,mask){
   if(!Number.isInteger(mask)||mask<0||mask>63)throw RangeError('Invalid input mask');
+  return match.neutralNext?0:mask;
+}
+export function stepMatch(match,mask=0) {
+  mask=effectiveMask(match,mask);
   if(match.phase==='over')return {state:match.players[match.active],switched:false,ended:true};
+  delete match.neutralNext;
   const player=match.active,s=match.players[player];
   stepGame(s,mask,match.profile);
   advanceCampaign(s);
@@ -44,7 +49,9 @@ export function stepMatch(match,mask=0) {
   if(match.players.length===2&&s.events.some(e=>e.type==='drain')){
     neutralize(s);
     const other=1-player;
-    if(match.players[other].phase!=='over')match.active=other;
+    if(match.players[other].phase!=='over'){
+      match.active=other;match.neutralNext=true;
+    }
   }
   return {state:s,switched:match.active!==player,ended:false};
 }
@@ -56,6 +63,7 @@ export function createMatchRecorder(seed=1,profile='arcade',playerCount=1){
     match,get state(){return match.players[match.active];},
     step(mask=0){
       if(match.phase==='over')return {state:match.players[match.active],switched:false,ended:true};
+      mask=effectiveMask(match,mask);
       const tick=match.tick,result=stepMatch(match,mask);
       if(mask!==lastMask&&tick<MAX_MATCH_TICKS)inputs.push([tick,mask]);
       lastMask=mask;
@@ -96,6 +104,7 @@ export function playMatchReplay(raw){
   for(let tick=0;tick<r.ticks;tick++){
     if(match.phase==='over')throw Error('Match replay extends past game over');
     if(index<r.inputs.length&&r.inputs[index][0]===tick)mask=r.inputs[index++][1];
+    if(match.neutralNext&&mask!==0)throw Error('Non-neutral handoff input');
     stepMatch(match,mask);
   }
   const scores=matchScores(match);

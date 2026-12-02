@@ -2,6 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createGame,INPUT} from '../game/core/game.js';
+import {routeExperimentStart} from '../game/core/route.js';
+import {readFileSync} from 'node:fs';
 import {createCampaign,advanceCampaign,campaignStatus} from '../game/core/campaign.js';
 import {createMatch,stepMatch,createMatchRecorder,playMatchReplay,matchScores} from '../game/core/match.js';
 import {verifyRecording} from '../game/verify-recording.js';
@@ -29,7 +31,7 @@ test('all four stages award once, advance in order and cycle; duplicates cannot 
   eventTick(s,20,target(1));const relay=eventTick(s,30,target(2));
   assert(relay.some(e=>e.type==='relay-complete'&&e.points===3000));
   assert.equal(s.campaign.stage,1);
-  eventTick(s,40,{type:'wire-exit'});eventTick(s,50,{type:'wire-exit'});
+  eventTick(s,40,{type:'wire-exit',eligible:true});eventTick(s,50,{type:'wire-exit',eligible:true});
   const circuit=eventTick(s,60,{type:'orbit',points:750});
   assert(circuit.some(e=>e.type==='circuit-complete'&&e.points===5000));
   assert.equal(s.campaign.stage,2);
@@ -38,7 +40,7 @@ test('all four stages award once, advance in order and cycle; duplicates cannot 
     stormHits+=eventTick(s,70+i*10,target(id)).filter(e=>e.type==='storm-hit').length;
   }
   assert.equal(stormHits,4);assert.equal(s.campaign.stage,3);
-  eventTick(s,130,{type:'orbit'});const finale=eventTick(s,140,{type:'wire-exit'});
+  eventTick(s,130,{type:'orbit'});const finale=eventTick(s,140,{type:'wire-exit',eligible:true});
   assert(finale.some(e=>e.type==='finale-complete'&&e.points===15000));
   assert.deepEqual(s.campaign.completed,[1,1,1,1]);assert.equal(s.campaign.stage,0);
   assert.equal(s.campaign.cycles,1);assert.equal(s.campaign.chainCount,9);
@@ -50,12 +52,44 @@ test('chain and mission deadlines use inclusive simulation ticks; no duplicate e
   assert.equal(s.campaign.chainUntil,721);assert.equal(s.campaign.deadline,2161);
   eventTick(s,721,target(1));assert.equal(s.campaign.chainCount,2);
   eventTick(s,2161,target(2));assert.equal(s.campaign.stage,1);
-  eventTick(s,2200,{type:'orbit'});const expired=eventTick(s,5201,{type:'wire-exit'});
+  eventTick(s,2200,{type:'orbit'});const expired=eventTick(s,5201,{type:'wire-exit',eligible:true});
   assert(expired.some(e=>e.type==='challenge-expired'));assert.equal(s.campaign.stage,1);
   assert.equal(s.campaign.progress,2);assert.equal(s.campaign.deadline,8201);
   eventTick(s,5202,{type:'tilt'},target(3));assert.equal(s.campaign.deadline,-1);
   assert.equal(s.campaign.chainCount,0);assert.equal(s.campaign.stage,1);
   assert.deepEqual(s.campaign.completed,[1,0,0,0]);
+});
+test('only an eligible Gosset Return can extend a chain or progress either return challenge',()=>{
+  for(const stage of [1,3])for(const eligible of [false,undefined]){
+    const s=rig();s.campaign.stage=stage;eventTick(s,1,{type:'orbit'});
+    const before=structuredClone(s.campaign),score=s.score;
+    assert.deepEqual(eventTick(s,2,{type:'wire-exit',eligible}),[]);
+    assert.deepEqual(s.campaign,before);assert.equal(s.score,score);
+    const awarded=eventTick(s,3,{type:'wire-exit',eligible:true});
+    assert(awarded.some(e=>e.type===(stage===1?'circuit-complete':'finale-complete')));
+  }
+});
+test('a production route disqualified by reversal cannot finish the seeded wizard finale',()=>{
+  const receipt=JSON.parse(readFileSync(new URL('./fixtures/beyond-finale.json',import.meta.url)));
+  const r=createMatchRecorder(receipt.seed,receipt.profile,receipt.playerCount);
+  let index=0,mask=0;
+  for(let tick=0;tick<3414;tick++){
+    if(receipt.inputs[index]?.[0]===tick)mask=receipt.inputs[index++][1];
+    r.step(mask);
+  }
+  assert.equal(r.state.campaign.stage,3);assert.equal(r.state.campaign.progress,1);
+  routeExperimentStart(r.state,5.489);
+  let exit;
+  for(let tick=1;tick<=253;tick++){
+    const before=structuredClone(r.state.campaign),score=r.state.score;
+    r.step(tick===138?INPUT.NUDGE_LEFT:0);
+    if(r.state.events.some(e=>e.type==='wire-exit')){
+      exit=r.state.events.find(e=>e.type==='wire-exit');
+      assert.deepEqual(r.state.campaign,before);assert.equal(r.state.score,score);
+      assert(!r.state.events.some(e=>e.type==='shot-chain'||e.type==='finale-complete'));
+    }
+  }
+  assert.deepEqual(exit,{type:'wire-exit',eligible:false});assert.equal(r.state.campaign.cycles,0);
 });
 test('drains and saves cancel transient objectives without deleting completed stages',()=>{
   for(const type of ['drain','save','over']){
@@ -82,8 +116,36 @@ test('two-player handoff is driven only by a real drain and isolates all player 
   assert(drain.switched);assert.equal(match.active,1);assert.equal(a.ballNumber,2);
   assert.equal(JSON.stringify(b),fresh);
   assert.equal(a.previousMask,0);assert(a.flippers.every(f=>f.lift===0&&f.omega===0));
+  stepMatch(match,INPUT.PLUNGER);assert.equal(b.chargeTicks,0);assert.equal(b.previousMask,0);
   stepMatch(match,INPUT.PLUNGER);assert.equal(b.chargeTicks,1);
   assert.equal(a.chargeTicks,0);
+});
+test('recording normalizes every first incoming mask and replay rejects a non-neutral handoff',()=>{
+  for(const profile of ['arcade','precision']){
+    const r=createMatchRecorder(1,profile,2),handoffs=[];
+    while(r.match.phase!=='over'&&r.match.tick<30000){
+      const s=r.state,tick=r.match.tick;
+      const mask=s.phase==='shooter'&&s.chargeTicks<26?INPUT.PLUNGER:0;
+      const incoming=handoffs.at(-1)===tick;
+      const result=r.step(mask);
+      if(incoming){assert.equal(s.previousMask,0);assert.equal(s.chargeTicks,0);}
+      if(result.switched){
+        handoffs.push(r.match.tick);
+        if(handoffs.length===1)assert.deepEqual(playMatchReplay(r.finish()),r.match,'Receipt at a pending handoff');
+      }
+    }
+    assert.equal(r.match.phase,'over');assert.equal(handoffs.length,5);
+    const receipt=r.finish();assert.deepEqual(playMatchReplay(receipt),r.match);
+    for(const tick of handoffs){
+      const bad=structuredClone(receipt);
+      const index=bad.inputs.findIndex(p=>p[0]>=tick);
+      if(bad.inputs[index]?.[0]===tick)bad.inputs[index][1]=INPUT.PLUNGER;
+      else bad.inputs.splice(index,0,[tick,INPUT.PLUNGER]);
+      // Keep the stream canonical after injecting the impossible first mask.
+      bad.inputs=bad.inputs.filter((p,i,a)=>i===0?p[1]!==0:p[1]!==a[i-1][1]);
+      assert.throws(()=>playMatchReplay(bad),/Non-neutral handoff input/);
+    }
+  }
 });
 function completedGame(profile,players){
   const r=createMatchRecorder(19,profile,players),turns=[0],drains=Array(players).fill(0),saves=Array(players).fill(0);
@@ -114,6 +176,7 @@ test('complete solo and duel receipts reconstruct both profiles, including per-p
     assert.equal(result.phase,'over');
     for(const bad of [{...receipt,tableRevision:4},{...receipt,profile:profile==='arcade'?'precision':'arcade'},
       {...receipt,simulation:{...receipt.simulation,rulesVersion:'other'}},
+      {...receipt,simulation:{...receipt.simulation,rulesVersion:'beyond-high-score-1'}},
       {...receipt,finalScore:receipt.finalScore+1},{...receipt,finalDigest:'00000000'},
       {...receipt,finalScores:receipt.finalScores.map(n=>n+1)}])assert.throws(()=>playMatchReplay(bad));
   }
@@ -154,4 +217,22 @@ test('reward playback obeys the existing voice cap, independent mute and teardow
   assert(a.transport().cueCounts['finale-complete']>0);
   a.setEffects(false);assert.equal(d.live.size,0);
   a.dispose();assert.equal(d.live.size,0);
+});
+test('handoffs preserve bonus and drain tails without game-over music, then re-anchor incoming audio',async()=>{
+  for(const phase of ['shooter','over']){
+    const d=audioDevice(),a=createAudio({AudioContext:d.Context});
+    a.activate();await a.prepare();
+    const s=rig();s.tick=1535;s.phase=phase;
+    s.events=[{type:'bonus',points:1400},{type:'drain',id:phase==='over'?3:1},
+      ...(phase==='over'?[{type:'over'}]:[])];
+    a.update(s,{handoff:true});a.handoff();
+    const audio=a.transport();
+    assert.equal(audio.cueCounts.score,1);assert.equal(audio.cueCounts.drain,1);
+    assert.equal(audio.musicSources,0);assert.equal(audio.voices,2);assert.equal(d.live.size,2);
+    d.advance(.02);assert.equal(d.live.size,2,'Drain and bonus were stopped during handoff');
+    a.activate();const incoming=rig();incoming.tick=1;
+    a.update(incoming);assert.equal(a.transport().late,0);
+    assert.equal(a.transport().cueCounts.start,1);assert(a.transport().musicSources>0);
+    a.dispose();assert.equal(d.live.size,0);
+  }
 });
