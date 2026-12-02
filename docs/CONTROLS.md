@@ -49,4 +49,4 @@ Open Replay Theatre or Watch replay after a game. Choose a JSON recording, wait 
 
 ## Table Foundry
 
-Choose Table Foundry, clone a template, select a geometry handle and click the plan to reposition it, or enter exact coordinates. Apply JSON changes before saving/exporting or test play. Focus the practice canvas for A/D, Shift, arrows, Space, Z/X, or use its dedicated touch buttons. Pause and export an unranked practice receipt; Back to editor returns to the validated project. No official game or score is modified.
+Choose Table Foundry, select a template to clone it immediately (Reset to template restores the source; replacing edits requires confirmation), select a geometry handle and click the plan to reposition it, or enter exact coordinates. Apply JSON changes before saving/exporting or test play. Focus the practice canvas for A/D, Shift, arrows, Space, Z/X, or use its dedicated touch buttons. Pause and export an unranked practice receipt; Back to editor returns to the validated project. No official game or score is modified.

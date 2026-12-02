@@ -13,8 +13,8 @@ function download(text,filename){
 }
 export function createTableFoundryPanel(){
  const host=make('section','table-foundry');host.className='table-foundry';
- const template=make('select','tf-template');for(const t of TABLES)template.append(opt(t.id,tableName(t)));
- const fresh=button('tf-new','Clone template'),apply=button('tf-apply','Validate / apply JSON'),save=button('tf-save','Save locally'),exportProject=button('tf-export','Export project');
+ const template=make('select','tf-template');template.setAttribute('aria-label','Source template (changes load a new clone)');for(const t of TABLES)template.append(opt(t.id,tableName(t)));
+ const fresh=button('tf-new','Reset to template'),apply=button('tf-apply','Validate / apply JSON'),save=button('tf-save','Save locally'),exportProject=button('tf-export','Export project');
  const projectFile=make('input','tf-import');projectFile.type='file';projectFile.accept='.json,application/json';
  const status=make('output','tf-status','');status.setAttribute('role','status');
  const json=make('textarea','tf-json');json.rows=12;json.spellcheck=false;json.setAttribute('aria-label','Portable project JSON');
@@ -56,7 +56,7 @@ export function createTableFoundryPanel(){
  editor.append(projectTools,selectionTools,tools,label('Full project definition',json),apply,label('Verify practice receipt',verifyFile));
  const stage=make('div',null);stage.className='tf-stage';stage.append(canvas,controls,transport,reading);
  const grid=make('div',null);grid.className='tf-grid';grid.append(stage,editor);
- host.append(make('p',null,'Clone any released table. Select a geometry handle and click the playfield to move it, or enter exact coordinates. Edit the JSON for radii, lengths, materials, route width, elevations and theme. The outer cabinet and spring shooter are protected. Practice is silent, solo and unranked.'),status,grid);
+ host.append(make('p',null,'Choose a released table to load its clone immediately. Reset to template restores the selected source. Select a geometry handle and click the playfield to move it, or enter exact coordinates. Edit the JSON for radii, lengths, materials, route width, elevations and theme. The outer cabinet and spring shooter are protected. Practice is silent, solo and unranked.'),status,grid);
  let open=false,epoch=0,initialized=false,compiled=null,renderer=null,rec=null,playing=false,running=false,previous=null,debt=0,lastReceipt=null;
  let dirty=false;
  const editable=[template,fresh,apply,save,exportProject,projectFile,json,select,x,y,z,move,add,remove,addBumper,addBat,gravity,tune,profile,verifyFile];
@@ -104,8 +104,9 @@ export function createTableFoundryPanel(){
  }
  function accept(text,preferred){
   const next=compileProject(text);epoch++;compiled=next;dirty=false;
+  template.value=next.project.sourceTable;
   json.value=JSON.stringify(next.project,null,2);gravity.value=String(next.project.mechanics.gravity);
-  lastReceipt=null;status.textContent='Valid project · '+next.digest+' · structural validation, playtest required';
+  lastReceipt=null;status.textContent='Valid project · '+next.project.name+' · '+next.digest+' · structural validation, playtest required';
   reading.textContent=next.project.name+' · '+next.project.author+'\n'+next.table.rails.length+' rails · '+next.table.bumpers.length+' bumpers · '+next.table.flippers.length+' bats · '+next.table.route.points.length+' route nodes';
   refreshHandles(preferred);drawEditor();setControls();
  }
@@ -121,8 +122,29 @@ export function createTableFoundryPanel(){
   const nearby=handles().map(h=>({h,d:Math.hypot(nx-h.x,ny-h.y)})).sort((a,b)=>a.d-b.d)[0];
   if(nearby?.d<7){select.value=nearby.h.key;refreshHandles();drawEditor();}else guard(()=>moveSelected(Math.round(nx*2)/2,Math.round(ny*2)/2,selection().z));
  };
- fresh.onclick=()=>guard(()=>{if(dirty&&!window.confirm('Discard the unapplied JSON draft?'))return;accept(JSON.stringify(projectFromTable(template.value)));});
- json.oninput=()=>{dirty=true;status.textContent='Unapplied JSON draft';setControls();};
+ function loadTemplate(id){
+  // A select change is a real project replacement, not a second pending state.
+  // Keep the source selector, JSON, inspector, canvas and practice in sync.
+  const source=compiled?.project.sourceTable;
+  if(playing){if(source)template.value=source;return;}
+  epoch++; // supersede a file read started before this replacement request
+  try{
+   const next=JSON.stringify(projectFromTable(id));
+   const modified=compiled&&compiled.canonical!==compileProject(JSON.stringify(projectFromTable(source))).canonical;
+   if((dirty||modified)&&!window.confirm('Replace the current project with a fresh template? Save or export your edits first.')){
+    if(source)template.value=source;
+    status.textContent=dirty?'Unapplied JSON draft · template change cancelled':'Template change cancelled · current project retained';
+    return;
+   }
+   accept(next,'bumpers:0');
+  }catch(e){
+   if(source)template.value=source;
+   status.textContent='Rejected · '+e.message;setControls();
+  }
+ }
+ template.onchange=()=>loadTemplate(template.value);
+ fresh.onclick=()=>loadTemplate(template.value);
+ json.oninput=()=>{epoch++;dirty=true;status.textContent='Unapplied JSON draft';setControls();};
  apply.onclick=()=>guard(()=>accept(json.value));
  save.onclick=()=>guard(()=>{if(dirty||!compiled)throw Error('Apply the draft first');status.textContent=saveProject(compiled.canonical)?'Saved locally · '+compiled.digest:'Storage unavailable · export your project';});
  exportProject.onclick=()=>{if(!dirty&&compiled)download(compiled.canonical,'e8-table-project.json');};
@@ -138,7 +160,7 @@ export function createTableFoundryPanel(){
   try{const text=await file.text();if(open&&!playing&&epoch===token)fn(text);}
   catch(e){if(open&&epoch===token)status.textContent='Rejected · '+e.message;}
  }
- projectFile.onchange=()=>receive(projectFile,MAX_PROJECT_BYTES,text=>{if(dirty&&!window.confirm('Discard the unapplied JSON draft?'))return;accept(text);});
+ projectFile.onchange=()=>receive(projectFile,MAX_PROJECT_BYTES,text=>{const modified=compiled&&compiled.canonical!==compileProject(JSON.stringify(projectFromTable(compiled.project.sourceTable))).canonical;if((dirty||modified)&&!window.confirm('Replace the current project? Save or export your edits first.'))return;accept(text);});
  verifyFile.onchange=()=>receive(verifyFile,PRACTICE_MAX_BYTES,text=>{const v=verifyPractice(text);status.textContent='Practice verified · '+v.digest+' · '+v.score+' points · '+v.ticks+' ticks';});
  function drawGame(){renderer.draw(rec.state,{reducedMotion:true});reading.textContent='Unranked practice · '+rec.projectDigest+'\nTick '+rec.state.tick+' / '+PRACTICE_MAX_TICKS+' · '+rec.state.phase+'\nScore '+rec.state.score+' · Ball '+rec.state.ballNumber+' / 3\nA/D or Shift · Space · Z/X · touch buttons';}
  start.onclick=()=>guard(()=>{if(dirty||!compiled||playing)throw Error('Apply a valid project first');epoch++;rec=createPracticeRecorder(compiled.canonical,profile.value,1);renderer=createRenderer(canvas,rec.table);playing=running=true;lastReceipt=null;clearInput();cancel=false;setControls();drawGame();canvas.focus();});
