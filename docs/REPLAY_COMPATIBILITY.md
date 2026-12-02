@@ -27,3 +27,7 @@ The PR #9 corrections advance the unreleased rules identity from `beyond-high-sc
 ## Multiball Madness
 
 Multiball uses schema 4, producer 0.5.0, revisions 7 (Precision) and 8 (Arcade), rules identity `multiball-madness-1`, and the `equal-mass-ground-substep-1` ball solver with restitution 0.90. Receipts bind the profile, seed, complete ordered input stream, score and digest of the entire multi-ball state, including captive and live balls, per-ball sensor state and shared hardware. The one-hour bound is unchanged. Schema 1, 2 and 3 retain their existing verifier paths. Rankings do not change when verifying any receipt.
+
+## The Eight Machines
+
+New tables use schema 5, producer 0.7.0, table ID and revision 1, a deterministic digest of physical and objective configuration, mode, profile, player count, simulation identity, seed, input transitions, ordered scores and final model digest. Duel first-incoming masks remain neutral. Presentation metadata is excluded. The Geometry Machine continues to produce its original schema-2/3/4 identities and verify schema 1. Schema-5 receipts reject Geometry Machine and unknown tables. Verification never publishes rankings.

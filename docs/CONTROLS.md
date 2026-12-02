@@ -36,3 +36,7 @@ Select Multiball Madness before starting. Hit two different numbered targets to 
 ## The Virtual Arcade Cabinet
 
 Choose **Cabinet** to change the presentation preset, perspective, finish, glass, lighting or backing resolution. Opening the service panel pauses active play; close it and resume explicitly. The input probe accepts keyboard, standard gamepad and pointer observations without sending them into the game. Settings do not affect replay or high scores. [Hardware characterisation](VIRTUAL_CABINET.md).
+
+## The Eight Machines
+
+Open Machines in attract or game-over mode and select one of eight tables. During active play, pause or duel handoff, table changes are disabled. Selection persists locally. All modes and mechanical profiles remain available. The machine objective is displayed separately from campaign/multiball objectives; adaptive music follows the selected machine's existing arrangement. The physics lab remains the Geometry Machine reference bench.

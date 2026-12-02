@@ -2,13 +2,13 @@
 
 *Eight dimensions. One steel ball. Infinite possibilities.*
 
-A lost 1996 arcade cabinet, imagined by QSOL-IMC. **The Geometry Machine** is the first of eight proposed original machines: a deterministic, E8-inspired pinball table with physical ramps, original chip music, a playable wizard campaign and local two-player competition. Shoot the side targets to light the dimension bank, collect roots and open the upper orbit for a Gosset jackpot. One early ball save gives you a second chance. The other seven cabinets appear in the collection menu as future machines.
+A lost 1996 arcade cabinet, imagined by QSOL-IMC. **The Geometry Machine** is the first of eight original machines: a deterministic, E8-inspired pinball table with physical ramps, original chip music, a playable wizard campaign and local two-player competition. Shoot the side targets to light the dimension bank, collect roots and open the upper orbit for a Gosset jackpot. One early ball save gives you a second chance. The other seven cabinets are now selectable from the Machines menu, each with distinct surveyed ground hardware, tuning, artwork and objectives.
 
 ![The ball crossing the chrome Gosset Return after a timed right-flipper shot](docs/evidence/phys002/gosset-return.png)
 
-**[Play E8 Pinball on GitHub Pages](https://qsolkcb.github.io/E8-Pinball/)** · [Latest published release: v0.5.0](https://github.com/QSOLKCB/E8-Pinball/releases/tag/v0.5.0) · [Changelog](CHANGELOG.md)
+**[Play E8 Pinball on GitHub Pages](https://qsolkcb.github.io/E8-Pinball/)** · [Latest published release: v0.6.0](https://github.com/QSOLKCB/E8-Pinball/releases/tag/v0.6.0) · [Changelog](CHANGELOG.md)
 
-**Current development milestone:** v0.6.0 — The Virtual Arcade Cabinet (candidate). Multiball Madness is published as v0.5.0. Release tagging and device acceptance are separate from development.
+**Current development milestone:** v0.7.0 — The Eight Machines (candidate). The Virtual Arcade Cabinet is published as v0.6.0. Release tagging and device acceptance are separate from development.
 
 ## Play
 
@@ -31,7 +31,25 @@ For local development, run `uv run --no-project python -m http.server 3000 --bin
 
 Touch controls sit below the table on small screens. Standard gamepads use the shoulder buttons for flippers and A for the plunger. See [controls](docs/CONTROLS.md).
 
-## The Virtual Arcade Cabinet · v0.6.0 candidate
+## The Eight Machines · v0.7.0 candidate
+
+Choose **Machines** before starting. All eight support Classic, Beyond Solo, Beyond Two Players and Multiball with both mechanical profiles. The seven new machines have individual ground hardware, additional guide rails, tuned mechanics, original themed screenprints and repeatable objectives. The cabinet footprint, spring shooter, upper orbit, elevated guide and lock trough remain common hardware. Adaptive music chooses a table-specific arrangement from the existing original catalogue; explicit soundtrack choices are retained.
+
+| Machine | Machine objective |
+| --- | --- |
+| Critical Mass | All three different bumpers |
+| Circuit Overdrive | Two ascending target combinations |
+| Orbital Relay | Two upper orbits |
+| The Difference Engine | Two different mirrored target pairs |
+| Copper & Paula | All three upper rollovers |
+| The Machine Dreams | Two eligible elevated returns |
+| Beyond the Lattice | Target, bumper, orbit and eligible return |
+
+New machines use schema-5 receipts binding table configuration, mode and profile. All 64 table/mode/profile ranking categories are independent. The Geometry Machine retains schema-1–4 verification. The physics lab remains the Geometry Machine reference bench.
+
+[Table catalogue, exact tuning and qualification](docs/EIGHT_MACHINES.md).
+
+## The Virtual Arcade Cabinet · v0.6.0
 
 Open **Cabinet** from the top menu. Choose Original, Showroom, Tournament or Compact, then customise the flat/inclined/deep view, steel/brass/graphite trim, glass, lighting and canvas backing resolution. The inclined/deep views project the entire existing table plane as a static 2.5D cabinet; controls stay flat and rules, physics, replays and rankings do not change. Settings are stored locally when available.
 
@@ -148,7 +166,7 @@ Read the [verification record](docs/VERIFICATION.md) and [Beyond qualification c
 
 ## Roadmap · The Lost Arcade Collection
 
-The published Multiball Madness release is followed by the Virtual Arcade Cabinet candidate and these proposed releases:
+The published Virtual Arcade Cabinet is followed by The Eight Machines candidate and these proposed releases:
 
 | Version | Mission | Scope |
 | --- | --- | --- |

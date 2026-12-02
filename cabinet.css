@@ -340,3 +340,13 @@ dialog:has(.cabinet-service){width:min(680px,96vw);max-height:92svh;padding:18px
 .cabinet-probe-lamps span{padding:5px 1px;text-align:center;background:#18221f;border:1px solid #48564a;font:10px var(--mono)}
 .cabinet-probe-lamps span.lit{background:#d6bf89;color:#1c221a;border-color:#f1d4a0}
 @media(max-width:450px){dialog:has(.cabinet-service){padding:12px}.cabinet-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.cabinet-probe-lamps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+
+/* The selected machine supplies a themed screenprint and accent. */
+body[data-table]:not([data-table=geometry-machine]) .marquee{border-color:var(--machine-accent)}
+body[data-table]:not([data-table=geometry-machine]) #machine-title{color:var(--machine-accent);line-height:.97}
+#machine-objective{font:600 11px/1.4 var(--mono);color:var(--machine-accent);overflow-wrap:anywhere}
+#dialog-body .machine-list li:first-child:not(.selected){background:#171d19;border-color:#3b443b;color:#cccebf}
+#dialog-body .machine-list li.selected{background:#303024;border-color:#a48c61;color:#ffe1ad}
+#dialog-body .machine-list li button{margin:0;text-align:left;padding:5px;font-size:12px;white-space:normal}
+#dialog-body .machine-list li button[aria-pressed=true]{opacity:1;border-color:#a48c61;color:#ffe1ad}

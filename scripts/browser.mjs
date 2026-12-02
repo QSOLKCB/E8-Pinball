@@ -390,6 +390,27 @@ async function exerciseCabinet(offline){
     keyboard:observed.inputs.keyboard,touch:observed.inputs.touch,pausedTick:before.tick};
 }
 
+async function exerciseMachines(offline){
+  const cabinet=offline?'e8/game/cabinet.js':'./game/cabinet.js';
+  await evaluate(`import(${JSON.stringify(cabinet)}).then(m=>{window.readCollection=m.cabinetMatchStatus;})`);
+  const ids=['geometry-machine','critical-mass','circuit-overdrive','orbital-relay','difference-engine','copper-paula','machine-dreams','beyond-lattice'];
+  const readings=[];
+  for(const id of ids.slice(1).concat(ids[0])){
+    const reading=await evaluate(`(()=>{
+      document.getElementById('machines').click();
+      const choice=document.querySelector('[data-table-id="'+${JSON.stringify(id)}+'"]');
+      if(!choice||choice.disabled)throw Error('Machine is not selectable');
+      choice.click();drive(2);
+      return {table:document.body.dataset.table,title:document.getElementById('machine-title').textContent,
+        objective:document.getElementById('machine-objective').hidden,stored:localStorage.getItem('qsol.e8-pinball.table.v1'),
+        tick:readCollection().tick};
+    })()`);
+    assert.equal(reading.table,id);assert.equal(reading.stored,id);assert.equal(reading.tick,0);
+    assert.equal(reading.objective,id==='geometry-machine');readings.push(reading);
+  }
+  return readings;
+}
+
 async function run(url,offline) {
   const {targetId}=await rpc('Target.createTarget',{url:'about:blank'});
   session=(await rpc('Target.attachToTarget',{targetId,flatten:true})).sessionId;
@@ -438,6 +459,7 @@ async function run(url,offline) {
   await evaluate('document.getElementById("machines").click()');
   assert.equal(await evaluate('document.querySelectorAll("#dialog-body li").length'),8);
   await evaluate('document.getElementById("dialog-close").click();document.activeElement.blur()');
+  const collection=await exerciseMachines(offline);
   const lab=await exerciseLab(offline);
   const cabinetModule=offline?'e8/game/cabinet.js':'./game/cabinet.js';
   await evaluate(`import(${JSON.stringify(cabinetModule)}).then(m=>{window.readAudio=m.cabinetAudioStatus})`);
@@ -605,7 +627,7 @@ async function run(url,offline) {
   }
   err();
   await rpc('Target.closeTarget',{targetId});
-  return {...result,lab,foundry,duel,multiball,cabinet,routeAudio,routeScore,legacyResult,resourceCount:reads.length,sampleRate:liveAudio.sampleRate,liveRms:liveAudio.rms,mutedRms:0};
+  return {...result,lab,foundry,duel,multiball,cabinet,collection,routeAudio,routeScore,legacyResult,resourceCount:reads.length,sampleRate:liveAudio.sampleRate,liveRms:liveAudio.rms,mutedRms:0};
 }
 
 // Measure diagnostic draw submission on one production-state trace. Exclude prediction,
@@ -777,6 +799,7 @@ try {
     assert.deepEqual(web.duel.receipt,file.duel.receipt,'Exact hosted/offline duel receipt, including every input');
     assert.deepEqual(web.duel.turns,file.duel.turns,'Hosted/offline duel turn order');
     assert.deepEqual(web.multiball,file.multiball,'Exact hosted/offline multiball witness readings');
+    assert.deepEqual(web.collection,file.collection,'Hosted/offline table selection');
     assert.deepEqual(web.cabinet,file.cabinet,'Hosted/offline cabinet service contracts (synthetic callback cadence, not physical timing)');
     const render=await benchmark();
     console.log('Rendering',render);

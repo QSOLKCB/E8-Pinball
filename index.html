@@ -35,10 +35,10 @@
   <main class="arcade-room">
     <aside class="marquee">
       <div class="title-block">
-        <div class="machine-index"><span class="dash"></span>TABLE 01 <span>/ 08</span></div>
-        <h1><small>THE</small>GEOMETRY<br>MACHINE</h1>
+        <div class="machine-index"><span class="dash"></span><span id="machine-number">TABLE 01</span> <span>/ 08</span></div>
+        <h1 id="machine-title"><small>THE</small>GEOMETRY<br>MACHINE</h1>
       </div>
-      <div class="art-frame">
+      <div class="art-frame" id="machine-poster">
         <svg class="plate-art" viewBox="0 0 264 180" role="img" aria-label="Original screenprint of an amber orbital globe over a wireframe landscape">
           <defs>
             <clipPath id="poster-disc"><circle cx="170" cy="56" r="59"/></clipPath>
@@ -59,7 +59,7 @@
           <g stroke="#decda6" fill="none"><path d="M13 23h21m-11-4v8m209 131h16m-8-8v16"/></g>
         </svg>
       </div>
-      <p class="tagline">Eight dimensions. One steel ball.<br>Infinite possibilities.</p>
+      <p class="tagline" id="machine-tagline">Eight dimensions. One steel ball.<br>Infinite possibilities.</p>
       <div class="play-actions">
         <button id="start" class="primary" type="button"><span class="play-triangle" aria-hidden="true"></span><span id="primary-label">Start game</span></button>
         <button id="pause" type="button">Pause</button>
@@ -102,7 +102,7 @@
         <div class="insert-row" aria-label="Dimension lamps"><i data-dimension="0">1</i><i data-dimension="1">2</i><i data-dimension="2">3</i><i data-dimension="3">4</i><i data-dimension="4">5</i><i data-dimension="5">6</i><i data-dimension="6">7</i><i data-dimension="7">8</i></div>
       </section>
       <div class="best-line route-stats"><span>Ascents / returns</span><output id="route-count">0 / 0</output></div>
-      <div class="objective"><h2>Current objective</h2><p id="objective" aria-live="polite">Light all eight dimension targets.</p></div>
+      <div class="objective"><h2>Current objective</h2><p id="objective" aria-live="polite">Light all eight dimension targets.</p><p id="machine-objective" hidden></p></div>
       <section class="key-guide"><h2>Cabinet controls</h2><dl>
         <div><dt>Flippers</dt><dd><kbd>A</kbd><kbd>D</kbd></dd></div>
         <div><dt>Plunger</dt><dd><kbd>SPACE</kbd></dd></div>
@@ -111,7 +111,7 @@
       <div class="sound-panel"><div class="sound-switches"><button type="button" id="sound" aria-pressed="false">Effects</button><button type="button" id="music" aria-pressed="false">Music</button></div><label class="volume-control">Volume<input id="volume" aria-label="Volume" type="range" min="0" max="1" step=".05" value=".5"></label><label class="track-select">Soundtrack<select id="soundtrack"></select></label><label class="track-select">Effects style<select id="effects-style"><option value="arcade">Arcade · chip + steel</option><option value="steel">Original steel</option></select></label><label class="track-select">Flippers<select id="flipper-profile"><option value="arcade">Arcade · quick response</option><option value="precision">Precision · original</option></select></label></div>
     </aside>
   </main>
-  <footer><span>QSOL–IMC</span><span class="footer-trace" aria-hidden="true"></span><span>THE LOST ARCADE COLLECTION <b> / </b> V0.6.0 CANDIDATE</span></footer>
+  <footer><span>QSOL–IMC</span><span class="footer-trace" aria-hidden="true"></span><span>THE LOST ARCADE COLLECTION <b> / </b> V0.7.0 CANDIDATE</span></footer>
   <dialog id="overlay" aria-labelledby="dialog-title"><div class="dialog-head"><h2 id="dialog-title">Cabinet</h2><button id="dialog-close" aria-label="Close dialog" type="button">×</button></div><div id="dialog-body"></div></dialog>
   <script type="module" src="./game/cabinet.js"></script>
 </body></html>
