@@ -6,9 +6,9 @@ A lost 1996 arcade cabinet, imagined by QSOL-IMC. **The Geometry Machine** is th
 
 ![The ball crossing the chrome Gosset Return after a timed right-flipper shot](docs/evidence/phys002/gosset-return.png)
 
-**[Play E8 Pinball on GitHub Pages](https://qsolkcb.github.io/E8-Pinball/)** · [Latest published release: v0.4.0](https://github.com/QSOLKCB/E8-Pinball/releases/tag/v0.4.0) · [Changelog](CHANGELOG.md)
+**[Play E8 Pinball on GitHub Pages](https://qsolkcb.github.io/E8-Pinball/)** · [Latest published release: v0.5.0](https://github.com/QSOLKCB/E8-Pinball/releases/tag/v0.5.0) · [Changelog](CHANGELOG.md)
 
-**Current development milestone:** v0.5.0 — Multiball Madness (candidate). Beyond the High Score is published as v0.4.0. Release tagging and device acceptance are separate from development.
+**Current development milestone:** v0.6.0 — The Virtual Arcade Cabinet (candidate). Multiball Madness is published as v0.5.0. Release tagging and device acceptance are separate from development.
 
 ## Play
 
@@ -31,7 +31,13 @@ For local development, run `uv run --no-project python -m http.server 3000 --bin
 
 Touch controls sit below the table on small screens. Standard gamepads use the shoulder buttons for flippers and A for the plunger. See [controls](docs/CONTROLS.md).
 
-## Multiball Madness · v0.5.0 candidate
+## The Virtual Arcade Cabinet · v0.6.0 candidate
+
+Open **Cabinet** from the top menu. Choose Original, Showroom, Tournament or Compact, then customise the flat/inclined/deep view, steel/brass/graphite trim, glass, lighting and canvas backing resolution. The inclined/deep views project the entire existing table plane as a static 2.5D cabinet; controls stay flat and rules, physics, replays and rankings do not change. Settings are stored locally when available.
+
+The same panel measures 120 browser frame intervals and CPU draw-submission costs while the cabinet is paused or idle, reports display/canvas dimensions and observes standard gamepad, keyboard and pointer controls. Export a local JSON hardware observation receipt; no device IDs, telemetry or accounts. The readings are not physical display scanout, GPU completion or device-latency measurements. See [cabinet options and characterisation](docs/VIRTUAL_CABINET.md).
+
+## Multiball Madness · v0.5.0
 
 Choose **Multiball Madness** before starting. Hit two distinct dimensions to arm the outer lock scoops. Capture the first ball, launch a replacement and repeat. Launch the third ball to release the two captured balls into the playfield. Orbit jackpots pay 2,500 and eligible Gosset Returns pay 5,000 until only one live ball remains. The stock advances only when the final live ball drains.
 
@@ -142,7 +148,7 @@ Read the [verification record](docs/VERIFICATION.md) and [Beyond qualification c
 
 ## Roadmap · The Lost Arcade Collection
 
-The published Beyond campaign is followed by the Multiball Madness candidate and these proposed releases:
+The published Multiball Madness release is followed by the Virtual Arcade Cabinet candidate and these proposed releases:
 
 | Version | Mission | Scope |
 | --- | --- | --- |

@@ -1,6 +1,12 @@
 # Changelog
 
-## v0.5.0 candidate · Multiball Madness
+## v0.6.0 candidate · The Virtual Arcade Cabinet
+
+- Adds four local cabinet presets, three static table perspectives, three trim finishes, optional glass, three lighting treatments and two backing resolutions.
+- Adds a bounded browser frame-cadence and CPU draw-submission measurement, display/canvas snapshot, keyboard/standard-gamepad/pointer observation and local JSON hardware receipts.
+- Preserves original rendering by default, the four rules modes, existing mechanical identities, all replay schemas and rankings. No new runtime dependencies.
+
+## v0.5.0 · Multiball Madness
 
 - Adds a selectable solo three-ball mode with two physical capture scoops, two captive balls, a third-ball launch release, shared flippers, equal-mass ground contacts and multiball jackpots.
 - Adds independent rankings and schema-4 deterministic replay verification; preserves schema-1/2/3 identities.

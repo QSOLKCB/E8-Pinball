@@ -10,6 +10,8 @@ import {createCopperPanel} from './copper-panel.js';
 import {createLabPanel} from './lab.js';
 import {verifyRecording} from './verify-recording.js';
 import {createRenderer} from './render.js';
+import {loadCabinet,normalizeCabinet,canvasDimensions} from './cabinet-options.js';
+import {createCabinetService} from './cabinet-service.js';
 import {createInput} from './input.js';
 import {loadListening,saveListeningField} from './listening.js';
 import {TRACKS} from './tracker.js';
@@ -26,7 +28,19 @@ const text = (id, value) => {
 const format = n => n.toLocaleString('en-US');
 $('playfield').tabIndex = -1;
 const focusTable = () => $('playfield').focus({preventScroll:true});
-const renderer = createRenderer($('playfield'), TABLE);
+let cabinetSettings=loadCabinet();
+let renderer;
+function applyCabinet(raw){
+  cabinetSettings=normalizeCabinet(raw);
+  const body=document.body,canvas=$('playfield');
+  for(const field of ['view','trim','glass','lighting']){
+    body.dataset['cabinet'+field[0].toUpperCase()+field.slice(1)]=cabinetSettings[field];
+  }
+  const size=canvasDimensions(cabinetSettings.resolution);
+  if(canvas.width!==size.width||canvas.height!==size.height){canvas.width=size.width;canvas.height=size.height;renderer=null;}
+  if(!renderer)renderer=createRenderer(canvas,TABLE);
+}
+applyCabinet(cabinetSettings);
 const clock = new FixedClock({step:1 / HZ, maxFrame:0.1, maxSteps:12});
 const audio = createAudio();
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -66,6 +80,13 @@ $('copper-enabled').onchange = e => {
 const foundryHost = element('section','');
 const foundry = createFoundry(foundryHost);
 let inFoundry = false;
+const cabinetService=createCabinetService({canvas:$('playfield'),getSettings:()=>cabinetSettings,
+  applySettings:applyCabinet,getAudio:()=>audio.transport()});
+$('cabinet-options').onclick=()=>{
+  show('The Virtual Arcade Cabinet',cabinetService.host);
+  cabinetService.open();
+};
+window.addEventListener('resize',()=>cabinetService.resize());
 $('foundry').onclick = () => {
   show('Sound Foundry',foundryHost);
   inFoundry = true;
@@ -73,9 +94,10 @@ $('foundry').onclick = () => {
 };
 dialog.addEventListener('close',() => {
   if (!dialog.open && inFoundry) { foundry.close(); inFoundry = false; }
+  if (!dialog.open) cabinetService.close();
 });
-window.addEventListener('blur',() => { foundry.stop(); audio.suspend(); });
-document.addEventListener('visibilitychange',() => { if (document.hidden) audio.suspend(); });
+window.addEventListener('blur',() => { foundry.stop(); cabinetService.interrupt('Window lost focus'); audio.suspend(); });
+document.addEventListener('visibilitychange',() => { if (document.hidden) {cabinetService.interrupt('Document hidden');audio.suspend();} });
 let lastNotice = '';
 let noticeUntil = 0;
 let awardUntil = 0;
@@ -184,6 +206,7 @@ const input = createInput({
   }, onStart:start, onPause:togglePause, onBlur:pause
 });
 function show(title, ...nodes) {
+  cabinetService.close();
   pause();
   if (title !== 'Game over') audio.suspend();
   input.release();
@@ -433,11 +456,13 @@ function frame(now) {
     return position;
   });
   if (!lamps) text('pattern-position',mode === 'paused' ? 'Paused' : mode==='handoff'?'Pass controls':'Standby');
+  const measuring=cabinetService.measuring(),drawStart=measuring?performance.now():0;
   renderer.draw(animateDemo ? demo : recorder.state,{attract:mode === 'attract',reducedMotion:motion.matches,now});
+  cabinetService.frame(now,measuring?performance.now()-drawStart:0);
   requestAnimationFrame(frame);
 }
 window.addEventListener('pagehide',event => {
-  foundry?.stop();
+  foundry?.stop();cabinetService.close();
   if (event.persisted) audio.suspend();
   else audio.dispose();
 });
@@ -446,6 +471,7 @@ requestAnimationFrame(frame);
 
 // Read-only service readings used by the browser qualification and operator tools.
 export function cabinetAudioStatus() { return audio.transport(); }
+export function cabinetServiceStatus() { return cabinetService.status(); }
 
 export function cabinetMatchStatus(){
   const match=recorder.match;

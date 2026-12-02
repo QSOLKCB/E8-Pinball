@@ -341,6 +341,55 @@ async function exerciseMultiball(offline){
   return {release:actual,verified};
 }
 
+
+async function exerciseCabinet(offline){
+  const entry=offline?'e8/game/cabinet.js':'./game/cabinet.js';
+  await evaluate(`import(${JSON.stringify(entry)}).then(m=>{window.readService=m.cabinetServiceStatus;window.readServiceGame=m.cabinetMatchStatus;})`);
+  await evaluate(`(()=>{
+    document.getElementById('start').click();drive(3);
+    document.getElementById('cabinet-options').click();
+  })()`);
+  const before=await evaluate('readServiceGame()');
+  assert.equal(before.mode,'paused');
+  await evaluate("document.getElementById('cabinet-preset-showroom').click();drive(2)");
+  assert.equal(await evaluate("document.body.dataset.cabinetView"),'inclined');
+  assert.equal(await evaluate("document.body.dataset.cabinetTrim"),'brass');
+  assert.notEqual(await evaluate("getComputedStyle(document.querySelector('.metal-rim')).transform"),'none');
+  await evaluate(`(()=>{
+    const set=(id,value)=>{const n=document.getElementById(id);n.value=value;n.dispatchEvent(new Event('change'));};
+    set('cabinet-resolution','economy');set('cabinet-view','deep');drive(2);
+  })()`);
+  assert.deepEqual(await evaluate("[playfield.width,playfield.height]"),[360,494]);
+  assert.equal(await evaluate("document.body.dataset.cabinetView"),'deep');
+  await evaluate(`(()=>{
+    const p=document.getElementById('cabinet-input-probe');p.focus();
+    p.dispatchEvent(new KeyboardEvent('keydown',{code:'Space',bubbles:true,cancelable:true}));
+    p.dispatchEvent(new KeyboardEvent('keyup',{code:'Space',bubbles:true,cancelable:true}));
+    p.dispatchEvent(new PointerEvent('pointerdown',{pointerType:'touch',bubbles:true}));
+    document.getElementById('cabinet-measure').click();drive(121);
+  })()`);
+  const observed=await evaluate('readService()');
+  assert.equal(observed.measurement.status,'complete');assert.equal(observed.measurement.samples,120);
+  assert.equal(observed.measurement.result.meanCallbackHz,60);
+  assert.equal(observed.inputs.keyboard,1);assert.equal(observed.inputs.touch,1);
+  assert.deepEqual(await evaluate('readServiceGame()'),before,'Cabinet controls and sampling must not advance the paused game');
+  await evaluate("document.getElementById('cabinet-export').click()");
+  const receipt=await downloadJson('e8-cabinet-hardware.json');
+  assert.equal(receipt.schemaVersion,1);assert.equal(receipt.kind,'e8-cabinet-hardware-observation');
+  assert.equal(receipt.hardware.canvas.width,360);assert.equal(receipt.measurement.result.samples,120);
+  assert.equal(receipt.measurement.context.settings.view,'deep');
+  await evaluate("document.getElementById('cabinet-measure').click();drive(4);document.getElementById('cabinet-stop').click()");
+  assert.equal(await evaluate('readService().measurement.status'),'cancelled');
+  await evaluate("document.getElementById('cabinet-measure').click();drive(3);document.getElementById('dialog-close').click()");
+  // The dialog close event is asynchronous.
+  await evaluate('(async()=>{await new Promise(nativeFrame);await new Promise(nativeFrame)})()');
+  assert.equal(await evaluate('readService().open'),false);
+  assert.equal(await evaluate('readService().measurement.status'),'cancelled');
+  assert.equal(await evaluate("JSON.parse(localStorage.getItem('qsol.e8-pinball.cabinet.v1')).view"),'deep');
+  return {settings:observed.settings,callbackSamples:observed.measurement.samples,callbackHz:observed.measurement.result.meanCallbackHz,
+    keyboard:observed.inputs.keyboard,touch:observed.inputs.touch,pausedTick:before.tick};
+}
+
 async function run(url,offline) {
   const {targetId}=await rpc('Target.createTarget',{url:'about:blank'});
   session=(await rpc('Target.attachToTarget',{targetId,flatten:true})).sessionId;
@@ -500,6 +549,14 @@ async function run(url,offline) {
   await reload();
   const multiball=await exerciseMultiball(offline);
   await reload();
+  const cabinet=await exerciseCabinet(offline);
+  await reload();
+  assert.equal(await evaluate("document.body.dataset.cabinetView"),'deep','Cabinet preferences survive reload');
+  assert.deepEqual(await evaluate("[playfield.width,playfield.height]"),[360,494]);
+  await evaluate("document.getElementById('cabinet-options').click();document.getElementById('cabinet-preset-original').click();document.getElementById('dialog-close').click()");
+  await reload();
+  assert.equal(await evaluate("document.body.dataset.cabinetView"),'flat');
+  assert.deepEqual(await evaluate("[playfield.width,playfield.height]"),[720,988]);
   if(!offline) {
     await call('Emulation.setDeviceMetricsOverride',{width:375,height:568,deviceScaleFactor:1,mobile:true});
     await call('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
@@ -548,7 +605,7 @@ async function run(url,offline) {
   }
   err();
   await rpc('Target.closeTarget',{targetId});
-  return {...result,lab,foundry,duel,multiball,routeAudio,routeScore,legacyResult,resourceCount:reads.length,sampleRate:liveAudio.sampleRate,liveRms:liveAudio.rms,mutedRms:0};
+  return {...result,lab,foundry,duel,multiball,cabinet,routeAudio,routeScore,legacyResult,resourceCount:reads.length,sampleRate:liveAudio.sampleRate,liveRms:liveAudio.rms,mutedRms:0};
 }
 
 // Measure diagnostic draw submission on one production-state trace. Exclude prediction,
@@ -720,6 +777,7 @@ try {
     assert.deepEqual(web.duel.receipt,file.duel.receipt,'Exact hosted/offline duel receipt, including every input');
     assert.deepEqual(web.duel.turns,file.duel.turns,'Hosted/offline duel turn order');
     assert.deepEqual(web.multiball,file.multiball,'Exact hosted/offline multiball witness readings');
+    assert.deepEqual(web.cabinet,file.cabinet,'Hosted/offline cabinet service contracts (synthetic callback cadence, not physical timing)');
     const render=await benchmark();
     console.log('Rendering',render);
     const overlay=await overlayBenchmark();
