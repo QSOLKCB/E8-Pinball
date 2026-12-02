@@ -155,7 +155,7 @@ export function renderMechanical(p) {
 const cues={ 'bat-contact':'heel','skill':'award','bank':'award','jackpot':'award',
   'ascent':'score-pair','symmetry-circuit':'award',precision:'award',symmetry:'score-pair',
   sequence:'score-pair',orbit:'score-pair',bonus:'score',
-  'multi-lock':'award','multi-start':'award','multi-jackpot':'award','multi-end':'score-pair',
+  'machine-award':'award','multi-lock':'award','multi-start':'award','multi-jackpot':'award','multi-end':'score-pair',
   'multi-collision':'rail','multi-ball-drain':'drain' };
 const scoring=new Set(['score','score-pair','award']);
 export const STEEL_GAINS=Object.freeze({mechanical:.24,score:.10,cabinet:.16});

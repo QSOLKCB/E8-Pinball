@@ -193,6 +193,48 @@ function paintField(ctx, table) {
   print(ctx,'Q S O L   •   I M C',160,486,5.8,'#d6c7a1');
   for(const [x,y] of [[7,8],[350,8],[7,486],[350,486],[45,465],[273,466]])bolt(ctx,x,y);
 }
+// Thematic screenprints use the same table definition as the solver.
+function paintMachineField(ctx,t){
+  const m=t.machine,[dark,mid,accent]=m.theme;
+  fillBox(ctx,0,0,t.width,t.height,linear(ctx,0,0,360,494,[[0,dark],[.5,mid],[1,dark]]));
+  ctx.save();ctx.beginPath();ctx.rect(13,19,294,390);ctx.clip();
+  for(let i=0;i<30;i++){const y=24+i*13;line(ctx,[[15,y],[307,y]],accent+'20',.6);}
+  ctx.save();ctx.translate(161,245);
+  if(m.motif==='reactor'){
+    for(let i=1;i<=7;i++)disc(ctx,0,0,i*12,null,accent,i%2?1.4:.6);
+    for(let i=0;i<12;i++){const a=i*TAU/12;line(ctx,[[Math.cos(a)*20,Math.sin(a)*20],[Math.cos(a)*89,Math.sin(a)*89]],accent+'80',2);}
+  }else if(m.motif==='circuit'){
+    for(let i=0;i<8;i++){const x=-100+i*24;line(ctx,[[x,-105],[x,-44],[x+22,-20],[x+22,63],[x+5,100]],accent,i%2?2:.75);}
+  }else if(m.motif==='orbit'){
+    for(let i=0;i<8;i++)ellipse(ctx,0,0,97,24+i*6,i*.38,accent+'a0',1.1);
+  }else if(m.motif==='gear'){
+    for(const [x,y,r] of [[-35,-23,46],[40,28,38],[7,80,25]]){
+      const teeth=Array.from({length:48},(_,i)=>{const a=i*TAU/48,q=r-(i%4<2?0:5);return [x+Math.cos(a)*q,y+Math.sin(a)*q];});
+      polygon(ctx,teeth,dark);line(ctx,teeth,accent,1.7,true);disc(ctx,x,y,r*.48,null,accent,1.1);
+    }
+  }else if(m.motif==='wave'){
+    for(let lane=0;lane<4;lane++){
+      const pts=Array.from({length:81},(_,i)=>[-120+i*3,-57+lane*37+Math.sin(i*.23+lane)*13]);
+      line(ctx,pts,accent,1.8);
+    }
+  }else if(m.motif==='signal'){
+    for(let i=0;i<9;i++){
+      const x=-108+i*27;line(ctx,[[x,-100],[x,-52],[x+8,-52],[x+8,48],[x-5,48],[x-5,95]],accent+'a0',1.3);disc(ctx,x+8,0,3.5,accent);
+    }
+  }else{
+    const pts=Array.from({length:16},(_,i)=>[Math.cos(i*TAU/16)*91,Math.sin(i*TAU/16)*91]);
+    for(let i=0;i<pts.length;i++)for(const k of [1,5,7])line(ctx,[pts[i],pts[(i+k)%pts.length]],accent+'90',.7);
+  }
+  ctx.restore();ctx.restore();
+  fillBox(ctx,64,276,194,18,dark);line(ctx,[[64,276],[258,276],[258,294],[64,294]],accent,1,true);
+  print(ctx,m.name.toUpperCase(),161,287,8,accent);
+  fillBox(ctx,312,110,36,368,linear(ctx,312,0,349,0,[[0,dark],[.35,mid],[.8,'#65716a'],[1,dark]]));
+  for(let i=0;i<7;i++)arrow(ctx,331,125+i*15,0,accent,.7);
+  polygon(ctx,[[0,413],[43,445],[116,460],[176,462],[252,458],[307,437],[307,494],[0,494]],dark);
+  print(ctx,'Q S O L   •   I M C   /   0'+m.number,160,486,6,accent);
+  print(ctx,m.mission.name.toUpperCase(),160,17,7,accent);
+}
+
 function rail(ctx,segment) {
   const [x,y]=segment.a,[xx,yy]=segment.b;
   const norm=Math.hypot(xx-x,yy-y),nx=(yy-y)/norm,ny=(x-xx)/norm;
@@ -275,7 +317,7 @@ function printHardware(ctx,t){
   for(const [x,y] of [[98,447],[241,447]]){
     ctx.save();ctx.translate(x,y);ctx.rotate(x<160?.17:-.17);
     fillBox(ctx,-18,-4,36,9,'#223a39');ctx.strokeStyle='#a29876';ctx.lineWidth=.6;ctx.strokeRect(-18,-4,36,9);
-    print(ctx,x<160?'BALL RETURN':'E8 • 001',0,2,4.8,'#d1c2a1');ctx.restore();
+    print(ctx,x<160?'BALL RETURN':'E8 • 00'+(t.machine?.number??1),0,2,4.8,'#d1c2a1');ctx.restore();
   }
 }
 
@@ -307,7 +349,7 @@ export function createRenderer(canvas,table) {
   back.width=canvas.width;back.height=canvas.height;
   const ink=back.getContext('2d',{alpha:false});
   ink.scale(back.width/table.width,back.height/table.height);
-  paintField(ink,table);
+  if(table.machine)paintMachineField(ink,table);else paintField(ink,table);
   printHardware(ink,table);
   const elevatedSheet=createRouteArt(canvas,table);
   return {draw(state,options={}){

@@ -1,6 +1,13 @@
 # Changelog
 
-## v0.6.0 candidate · The Virtual Arcade Cabinet
+## v0.7.0 candidate · The Eight Machines
+
+- Adds seven selectable table variants with distinct ground geometry, tuning, screenprints, repeatable objectives and adaptive soundtrack selections.
+- Supports four rules modes and both profiles on all eight machines, 64 isolated ranking categories, and persisted selection.
+- Adds schema-5 table/mode/profile-bound receipts for new machines; preserves Geometry Machine schema-1–4 identities and reference laboratory.
+- Adds collection tests, seeded stress and hosted/offline selection contracts. No new runtime dependencies.
+
+## v0.6.0 · The Virtual Arcade Cabinet
 
 - Adds four local cabinet presets, three static table perspectives, three trim finishes, optional glass, three lighting treatments and two backing resolutions.
 - Adds a bounded browser frame-cadence and CPU draw-submission measurement, display/canvas snapshot, keyboard/standard-gamepad/pointer observation and local JSON hardware receipts.

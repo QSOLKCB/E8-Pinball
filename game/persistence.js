@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
+import {TABLE_IDS} from './core/tables.js';
 const KEY = 'qsol.e8-pinball.scores.v1';
 const PROFILE_KEY = 'qsol.e8-pinball.flippers.v1';
 function scoreKey(profile) {
   if(profile==='precision') return KEY;
   if(profile==='arcade') return KEY+'.arcade';
   if(['beyond-arcade','beyond-precision','duel-arcade','duel-precision','multiball-arcade','multiball-precision'].includes(profile))return KEY+'.'+profile;
+  const parts=typeof profile==='string'?profile.split('/'):[];
+  if(parts.length===3&&TABLE_IDS.slice(1).includes(parts[0])&&GAME_MODES.includes(parts[1])&&['arcade','precision'].includes(parts[2]))return KEY+'.'+parts.join('.');
   throw RangeError('Unknown ranking category');
 }
 export function loadFlipperProfile(storage) {
@@ -110,7 +113,19 @@ export function saveRulesMode(mode,storage){
   if(!GAME_MODES.includes(mode))throw RangeError('Unknown game mode');
   try{(storage??window.localStorage).setItem(RULES_KEY,mode);}catch{ /* Session only. */ }
 }
-export function rankingCategory(mode,profile){
+export function rankingCategory(mode,profile,tableId=TABLE_IDS[0]){
   if(!GAME_MODES.includes(mode)||!['arcade','precision'].includes(profile))throw RangeError('Unknown ranking category');
+  if(!TABLE_IDS.includes(tableId))throw RangeError('Unknown table');
+  if(tableId!==TABLE_IDS[0])return tableId+'/'+mode+'/'+profile;
   return mode==='classic'?profile:mode+'-'+profile;
+}
+
+const TABLE_KEY='qsol.e8-pinball.table.v1';
+export function loadTable(storage){
+ try{const id=(storage??window.localStorage).getItem(TABLE_KEY);return TABLE_IDS.includes(id)?id:TABLE_IDS[0];}
+ catch{return TABLE_IDS[0];}
+}
+export function saveTable(id,storage){
+ if(!TABLE_IDS.includes(id))throw RangeError('Unknown table');
+ try{(storage??window.localStorage).setItem(TABLE_KEY,id);}catch{/* Session only. */}
 }

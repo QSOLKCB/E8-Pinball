@@ -13,15 +13,15 @@ export function kineticEnergy(b) {
   return .5*(u*u+v*v + inertiaFactor*(b.r*(b.spin ?? 0))**2);
 }
 
-export function rollVelocity(b,dt,gravity=material.gravity) {
-  const drag = 1-material.rollingDrag*dt;
+export function rollVelocity(b,dt,gravity=material.gravity,tuning=material) {
+  const drag = 1-tuning.rollingDrag*dt;
   b.vx *= drag;
   b.vy = (b.vy+gravity*dt)*drag;
   b.spin = (b.spin ?? 0)*drag;
 }
 
-export function springSpeed(charge) {
-  return Math.sqrt(material.springK)*(material.springPreload+charge);
+export function springSpeed(charge,tuning=material) {
+  return Math.sqrt(tuning.springK)*(tuning.springPreload+charge);
 }
 
 // Unit mass. Tangential relative slip at the contact includes axial spin.
@@ -86,7 +86,7 @@ function collisionTime(b,g,maxTime) {
 
 // Drift through a list of rounded segments. Each hit consumes real remaining
 // time. Equal TOIs retain the first table segment in definition order.
-export function advanceRails(b,dt,rails,trace,onRail) {
+export function advanceRails(b,dt,rails,trace,onRail,tuning=material) {
   let geometry=prepared.get(rails);
   if (!geometry) {
     geometry=prepare(rails);
@@ -116,7 +116,7 @@ export function advanceRails(b,dt,rails,trace,onRail) {
     const R=b.r+g.rail.r;
     b.x=px+nx*(R+2*EPS);b.y=py+ny*(R+2*EPS);
     const vx=b.vx,vy=b.vy,energy=trace?kineticEnergy(b):0;
-    const impact=contactImpulse(b,nx,ny,g.rail.restitution ?? material.railRestitution,g.rail.friction ?? material.railFriction);
+    const impact=contactImpulse(b,nx,ny,g.rail.restitution ?? tuning.railRestitution,g.rail.friction ?? tuning.railFriction);
     if (impact && trace) emitContact(trace,b,g.rail.kind ?? 'rail',nx,ny,vx,vy,energy,
       {toi:dt-remaining,penetration:Math.max(0,R-d),fraction:at/g.length});
     if (impact && onRail) onRail(g.rail,impact,nx,ny);

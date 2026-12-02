@@ -2,6 +2,8 @@
 import {TABLE,HZ,INPUT,createGame,validateMechanics} from './game.js';
 import {physicsMultiTick,selectMultiBall,flipperMechanics,SUBSTEPS,MAX_IMPACTS,PHYSICS_VERSION,ARCADE_PHYSICS_VERSION,BALL_RESTITUTION} from './physics.js';
 import {springSpeed} from './mechanics.js';
+import {tableForState} from './tables.js';
+import {advanceMachine} from './machine-rules.js';
 import {routeCoordinates,nudgeRoute} from './route.js';
 import {award,expireRouteRules,resetRouteRules,settleBall} from './rules.js';
 import {stateDigest} from './replay.js';
@@ -19,7 +21,7 @@ const live=m=>m.slots.filter(slot=>slot.status==='live');
 const locked=m=>m.slots.filter(slot=>slot.status==='locked');
 const ready=m=>m.slots.find(slot=>slot.status==='ready');
 function newSlot(s) {
-  return {id:s.multi.nextId++,status:'ready',ball:createGame(s.seed).ball,
+  return {id:s.multi.nextId++,status:'ready',ball:createGame(s.seed,s.tableId).ball,
     inShooter:true,armedShot:false,sensorMask:0,orbitStart:-1,orbitTick:-10000,orbitMiddle:false};
 }
 function syncView(s) {
@@ -34,9 +36,9 @@ function configure(profile){
     railSolver:'swept-capsule-v1',ballSolver:'equal-mass-ground-substep-1',ballRestitution:BALL_RESTITUTION};
 }
 const revision=profile=>profile==='arcade'?8:7;
-export function createMultiGame(seed=1,profile='arcade'){
+export function createMultiGame(seed=1,profile='arcade',tableId=TABLE.id){
   configure(profile);
-  const s=createGame(seed);
+  const s=createGame(seed,tableId);
   s.multi={profile,slots:[],nextId:1,lockMask:0,active:false,starts:0,jackpots:0,collisions:0,locks:0};
   s.multi.slots.push(newSlot(s));syncView(s);
   return s;
@@ -55,7 +57,7 @@ function resetSlot(slot,position,status) {
 function launch(s,slot){
   const m=s.multi;
   slot.status='live';
-  slot.ball.vy=-springSpeed(s.charge);
+  slot.ball.vy=-springSpeed(s.charge,tableForState(s).mechanics);
   slot.armedShot=s.chargeTicks>=21&&s.chargeTicks<=31;
   s.charge=s.chargeTicks=0;
   if(!locked(m).length&&!m.active)s.saveTicks=s.saveAvailable?600:0;
@@ -133,6 +135,7 @@ export function stepMulti(s,mask=0){
   if(!ready(m)&&!live(m).length)settle(s);
   else syncView(s);
   s.previousMask=mask;
+  advanceMachine(s);
 }
 
 export function createMultiRecorder(seed=1,profile='arcade'){

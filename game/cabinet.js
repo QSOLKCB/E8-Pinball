@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 import {FixedClock} from '../vendor/vanillajs/modules/time/index.js';
 import {TABLE, HZ, INPUT, createGame, stepGame} from './core/game.js';
+import {TABLES,getTable,tableName} from './core/tables.js';
+import {machineStatus} from './core/machine-rules.js';
+import {createCollectionRecorder} from './core/collection-replay.js';
 import {createRecorder} from './core/replay.js';
 import {createMatchRecorder,matchScores,MAX_MATCH_TICKS} from './core/match.js';
 import {campaignStatus} from './core/campaign.js';
@@ -17,7 +20,7 @@ import {loadListening,saveListeningField} from './listening.js';
 import {TRACKS} from './tracker.js';
 import {ARCADE_TRACK} from './arcade-audio.js';
 import {createAudio} from './audio.js';
-import {createScoreSession,loadFlipperProfile,saveFlipperProfile,loadRulesMode,saveRulesMode,GAME_MODES,rankingCategory} from './persistence.js';
+import {createScoreSession,loadFlipperProfile,saveFlipperProfile,loadRulesMode,saveRulesMode,GAME_MODES,rankingCategory,loadTable,saveTable} from './persistence.js';
 
 const $ = id => document.getElementById(id);
 const text = (id, value) => {
@@ -28,6 +31,7 @@ const text = (id, value) => {
 const format = n => n.toLocaleString('en-US');
 $('playfield').tabIndex = -1;
 const focusTable = () => $('playfield').focus({preventScroll:true});
+let activeTable=getTable(loadTable());
 let cabinetSettings=loadCabinet();
 let renderer;
 function applyCabinet(raw){
@@ -38,7 +42,7 @@ function applyCabinet(raw){
   }
   const size=canvasDimensions(cabinetSettings.resolution);
   if(canvas.width!==size.width||canvas.height!==size.height){canvas.width=size.width;canvas.height=size.height;renderer=null;}
-  if(!renderer)renderer=createRenderer(canvas,TABLE);
+  if(!renderer)renderer=createRenderer(canvas,activeTable);
 }
 applyCabinet(cabinetSettings);
 const clock = new FixedClock({step:1 / HZ, maxFrame:0.1, maxSteps:12});
@@ -50,10 +54,10 @@ let activeProfile=loadFlipperProfile();
 $('flipper-profile').value=activeProfile;
 let rulesMode=loadRulesMode();
 $('game-rules').value=rulesMode;
-const ranking=()=>rankingCategory(rulesMode,activeProfile);
-const newRecorder=()=>rulesMode==='classic'?createRecorder(1,activeProfile):rulesMode==='multiball'?createMultiRecorder(1,activeProfile):createMatchRecorder(1,activeProfile,rulesMode==='duel'?2:1);
+const ranking=()=>rankingCategory(rulesMode,activeProfile,activeTable.id);
+const newRecorder=()=>activeTable!==TABLE?createCollectionRecorder(activeTable.id,1,activeProfile,rulesMode):rulesMode==='classic'?createRecorder(1,activeProfile):rulesMode==='multiball'?createMultiRecorder(1,activeProfile):createMatchRecorder(1,activeProfile,rulesMode==='duel'?2:1);
 let recorder=newRecorder();
-let demo = createGame(8);
+let demo = createGame(8,activeTable.id);
 const scoreSession=createScoreSession();
 let scores=scoreSession.get(ranking());
 let completed = null;
@@ -69,7 +73,12 @@ $('soundtrack').value = listening.track;
 $('effects-style').value=listening.effectsStyle;
 audio.setEffectsStyle(listening.effectsStyle);
 $('volume').value = String(listening.volume);
-audio.setSoundtrack(listening.track);
+function applySoundtrack(){
+  const chosen=listening.track==='adaptive'&&activeTable.machine?activeTable.machine.track:listening.track;
+  audio.setSoundtrack(chosen);
+  $('soundtrack').options[0].textContent='Adaptive · '+tableName(activeTable);
+}
+applySoundtrack();
 void audio.prepare().catch(()=>{});
 const monitor = createCopperPanel($('copper-display'));
 $('copper-enabled').checked = listening.copper;
@@ -103,8 +112,33 @@ let noticeUntil = 0;
 let awardUntil = 0;
 let personalBest = false;
 const dimLamps = [...document.querySelectorAll('[data-dimension]')];
-const machines = ['The Geometry Machine', 'Critical Mass', 'Circuit Overdrive', 'Orbital Relay',
-  'The Difference Engine', 'Copper & Paula', 'The Machine Dreams', 'Beyond the Lattice'];
+function machineMarquee(){
+  const t=activeTable,m=t.machine,heading=$('machine-title');
+  document.body.dataset.table=t.id;
+  text('machine-number','TABLE '+String(m?.number??1).padStart(2,'0'));
+  heading.replaceChildren();
+  if(!m){
+    heading.append(element('small','THE'),document.createTextNode('GEOMETRY'),document.createElement('br'),document.createTextNode('MACHINE'));
+    $('machine-tagline').replaceChildren(document.createTextNode('Eight dimensions. One steel ball.'),document.createElement('br'),document.createTextNode('Infinite possibilities.'));
+  }else{
+    heading.append(document.createTextNode(m.name.toUpperCase()));
+    text('machine-tagline',m.tagline);
+  }
+  $('playfield').setAttribute('aria-label',tableName(t)+' pinball playfield');
+  $('machine-poster').hidden=!!m;
+  document.body.style.setProperty('--machine-accent',m?.theme[2]??'#d4b981');
+  document.title=tableName(t)+' — E8 Pinball';
+}
+function selectMachine(id){
+  if(['active','paused','handoff'].includes(mode))return false;
+  const table=getTable(id);
+  if(table!==activeTable){
+    activeTable=table;saveTable(id);renderer=null;applyCabinet(cabinetSettings);machineMarquee();
+    resetSelection();applySoundtrack();
+  }
+  return true;
+}
+machineMarquee();
 
 function sync() {
   const s = recorder.state;
@@ -118,6 +152,7 @@ function sync() {
   if(duel){text('score-p1',format(match.players[0].score));text('score-p2',format(match.players[1].score));}
   text('player-label',duel?(mode==='ended'?'Winning score':'Player '+(match.active+1)+' score'):'Player score');
   text('score', String(duel&&mode==='ended'?Math.max(...matchScores(match)):s.score).padStart(7,'0'));
+  const mission=machineStatus(s);
   const challenge=campaignStatus(s);
   const multi=multiStatus(s);
   $('campaign-hud').hidden=!challenge&&!multi;
@@ -141,6 +176,9 @@ function sync() {
   text('objective', mode === 'attract' ? 'Light all eight dimensions' :
     mode === 'paused' ? 'Press P to resume' : mode === 'handoff' ? 'Pass controls to Player '+(match.active+1)+' · press Start or Enter' : mode === 'ended' ? (duel?'Six balls complete':'Three balls complete') :
     s.tick < noticeUntil ? lastNotice : s.phase === 'shooter' ? 'Hold Space, then release to launch' : s.objective);
+  if(mission){const line=mission.name+' '+mission.progress+'/'+mission.goal+' · '+mission.description+(mission.remaining===null?'':' · '+Math.ceil(mission.remaining/HZ)+'s')+' · +'+format(mission.points);
+    text('machine-objective',line);$('machine-objective').hidden=false;
+  }else $('machine-objective').hidden=true;
   text('status', live ? (multi?.active ? multi.balls+' balls in play' : s.phase === 'shooter' ? 'Ball in shooter' : ({ramp:'Climbing Weyl Ascent',wire:'On Gosset Return',field:'Ball in play'})[s.ball.layer]) :
     ({attract:'Attract mode', paused:'Paused', handoff:'Player '+((match?.active??0)+1)+' ready', ended:'Game over'})[mode]);
   text('primary-label', live ? 'Game in progress' : mode === 'paused' ? 'Resume game' : mode==='handoff'?'P'+(match.active+1)+' start':'Start game');
@@ -223,7 +261,7 @@ function downloadReplay() {
   const link = element('a','Save replay');
   const url = URL.createObjectURL(new Blob([JSON.stringify(completed)], {type:'application/json'}));
   link.href = url;
-  link.download = 'e8-geometry-replay.json';
+  link.download = activeTable===TABLE?'e8-geometry-replay.json':'e8-'+activeTable.id+'-replay.json';
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
@@ -245,7 +283,7 @@ function summary() {
       const card=element('div','');card.className='score-card';
       card.classList.toggle('victory',p.score===best);
       card.append(element('span','Player '+(i+1)),element('strong',format(p.score)),
-        element('small','Best chain '+p.campaign.bestChain+' · Wizard cycles '+p.campaign.cycles));
+        element('small','Best chain '+p.campaign.bestChain+' · Wizard cycles '+p.campaign.cycles+(p.machine?' · Machine awards '+p.machine.completed:'')));
       return card;
     });
     show('Game over',element('h3',headline),...cards,element('h3','Local duel rankings'),scoreList(),save);
@@ -261,6 +299,7 @@ function summary() {
     element('p', 'Banks completed: ' + s.banks + ' · Final ball bonus: ' + format(s.bonusPaid)),
     element('p',s.ascents+' ascents · '+s.returns+' returns'),
     ...(s.campaign?[element('p','Best chain '+s.campaign.bestChain+' · Campaign bonus '+format(s.campaign.bonus)+' · Wizard cycles '+s.campaign.cycles)]:[]),
+    ...(s.machine?[element('p','Machine objectives '+s.machine.completed+' · Bonus '+format(s.machine.bonus))]:[]),
     ...(s.multi?[element('p','Multiball starts '+s.multi.starts+' · Jackpots '+s.multi.jackpots+' · Ball locks '+s.multi.locks)]:[]),
     element('h3','Local high scores'), scoreList(), save);
 }
@@ -278,7 +317,7 @@ document.addEventListener('fullscreenchange',()=>{
   $('fullscreen').setAttribute('aria-pressed',String(Boolean(document.fullscreenElement)));
 });
 function resetSelection(){
-  recorder=newRecorder();demo=createGame(8);scores=scoreSession.get(ranking());
+  recorder=newRecorder();demo=createGame(8,activeTable.id);scores=scoreSession.get(ranking());
   completed=null;personalBest=false;mode='attract';previousFrame=undefined;neutralNext=cancelNext=false;
   noticeUntil=awardUntil=0;audio.reset();input.release();clock.reset();clock.setPaused(false);sync();
 }
@@ -307,18 +346,21 @@ $('help').onclick = () => show('How to play',
   element('p','After a return, hit dimension 5–8 or complete the orbit within six seconds for 1,800. Hit the indicated dimension within four more seconds for a 1,200-point Precision Bonus.'),
   element('p','On a standard gamepad use the shoulders to flip, A to launch, X/B to nudge and Start to start or pause.'));
 $('machines').onclick = () => {
-  const list = element('ol','');
-  list.className = 'machine-list';
-  for (const [i,name] of machines.entries()) {
-    const row = element('li','');
-    row.append(element('span',name),element('small',i ? 'Future machine' : 'Selected'));
-    list.append(row);
+  const list=element('ol','');list.className='machine-list';
+  const busy=['active','paused','handoff'].includes(mode);
+  for(const t of TABLES){
+    const row=element('li','');row.classList.toggle('selected',t===activeTable);
+    const choose=element('button',tableName(t));choose.type='button';choose.dataset.tableId=t.id;
+    choose.disabled=busy||t===activeTable;choose.setAttribute('aria-pressed',String(t===activeTable));
+    choose.onclick=()=>{if(selectMachine(t.id)){dialog.close();focusTable();}};
+    const detail=element('small',t===activeTable?'Selected':busy?'Finish game first':'Playable');
+    row.append(choose,detail);list.append(row);
   }
-  const play = element('button', ['active','paused','handoff'].includes(mode) ? 'Resume Geometry Machine' : 'Play Geometry Machine');
-  play.onclick = () => { dialog.close(); audio.activate(); start(); };
-  show('The lost arcade collection',list,play);
+  const play=element('button',(busy?'Resume ':'Play ')+tableName(activeTable));
+  play.onclick=()=>{dialog.close();audio.activate();start();};
+  show('The Eight Machines',list,play);
 };
-$('lab').onclick = () => show('Mechanical physics laboratory',createLabPanel());
+$('lab').onclick = () => show('Mechanical physics laboratory · Geometry Machine',createLabPanel());
 $('scores').onclick = () => {
   const label = element('label','Verify a saved replay ');
   const file = element('input','');
@@ -359,7 +401,7 @@ $('volume').oninput = e => {
 };
 $('soundtrack').onchange = e => {
   listening.track = e.target.value;
-  audio.setSoundtrack(listening.track);
+  applySoundtrack();
   persistListening('track');
   if (mode === 'active') focusTable();
 };
@@ -380,6 +422,7 @@ const notices = {skill:'Skill shot!', symmetry:'Symmetry combination', sequence:
   'circuit-start':'Vector Circuit armed','circuit-complete':'Vector Circuit +5,000',
   'storm-start':'ROOT STORM · Wizard I','storm-complete':'Root Storm +7,500',
   'finale-start':'GOSSET FINALE · Wizard II','finale-complete':'Gosset Finale +15,000',
+  'machine-award':'Machine objective complete!',
   'multi-lock':'Ball locked · launch again','multi-start':'MULTIBALL MADNESS!','multi-end':'Multiball complete',
   'challenge-expired':'Challenge expired · retry the stage','challenge-cancelled':'Challenge cleared · retry the stage'};
 function tick() {
@@ -405,6 +448,8 @@ function tick() {
     if (event.type === 'bonus' && event.points) {
       lastNotice = 'Ball bonus +' + format(event.points);
       noticeUntil = s.tick + 2*HZ;
+    } else if(event.type==='machine-award'){
+      lastNotice='MACHINE AWARD +'+format(event.points);noticeUntil=s.tick+HZ;
     } else if(event.type==='multi-jackpot'){
       lastNotice='MULTIBALL JACKPOT +'+format(event.points);noticeUntil=s.tick+HZ;
     } else if(event.type==='shot-chain'){
@@ -429,7 +474,7 @@ function tick() {
 }
 // The silent attract game uses the same hardware, without recording scores.
 function attractTick() {
-  if (demo.phase === 'over') demo = createGame(8);
+  if (demo.phase === 'over') demo = createGame(8,activeTable.id);
   let mask = 0;
   if (demo.phase === 'shooter' && demo.tick > HZ*2 && demo.chargeTicks < 25) mask = INPUT.PLUNGER;
   if (demo.phase === 'playing' && demo.ball.y > 379 && demo.ball.vy > 0) {
@@ -475,9 +520,9 @@ export function cabinetServiceStatus() { return cabinetService.status(); }
 
 export function cabinetMatchStatus(){
   const match=recorder.match;
-  return {mode,rules:rulesMode,profile:activeProfile,tick:match?.tick??recorder.state.tick,
+  return {mode,rules:rulesMode,profile:activeProfile,...(activeTable===TABLE?{}:{tableId:activeTable.id}),tick:match?.tick??recorder.state.tick,
     active:match?.active??0,players:(match?.players??[recorder.state]).map(s=>({
       tick:s.tick,phase:s.phase,ball:s.ballNumber,score:s.score,chargeTicks:s.chargeTicks,
-      campaign:campaignStatus(s),multiball:multiStatus(s)
+      campaign:campaignStatus(s),multiball:multiStatus(s),...(s.machine?{machine:machineStatus(s)}:{})
     }))};
 }
