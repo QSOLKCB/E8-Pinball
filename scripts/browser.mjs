@@ -469,12 +469,44 @@ async function exerciseTableFoundry(){
   const rankings=await evaluate("JSON.stringify(Object.keys(localStorage).filter(k=>k.startsWith('qsol.e8-pinball.scores')).sort().map(k=>[k,localStorage.getItem(k)]))");
   await evaluate("document.getElementById('table-foundry-menu').click()");
   assert.ok(await evaluate("document.getElementById('tf-status').textContent.startsWith('Valid project')"));
+  const templateIDs=['critical-mass','circuit-overdrive','orbital-relay','difference-engine','copper-paula','machine-dreams','beyond-lattice','geometry-machine'];
+  const templateDigests=[];
+  for(const id of templateIDs){
+    const result=await evaluate(`(()=>{
+      const n=document.getElementById('tf-template');n.value=${JSON.stringify(id)};n.dispatchEvent(new Event('change'));
+      const p=JSON.parse(document.getElementById('tf-json').value);
+      return {source:p.sourceTable,selector:n.value,name:p.name,gravity:p.mechanics.gravity,
+       inspector:Number(document.getElementById('tf-x').value),x:p.bumpers[0].x,
+       route:JSON.stringify(p.route.points),status:document.getElementById('tf-status').textContent,
+       canvas:document.getElementById('tf-canvas').toDataURL()};
+    })()`);
+    assert.equal(result.source,id);assert.equal(result.selector,id);assert.equal(result.inspector,result.x);
+    assert.ok(result.status.includes(result.name));templateDigests.push(result.route);
+  }
+  assert.equal(new Set(templateDigests).size,8,'Distinct source templates');
+  // Cancel a change with an unapplied draft, preserving both source and text.
+  const cancelled=await evaluate(`(()=>{
+    const n=document.getElementById('tf-template'),j=document.getElementById('tf-json'),prior=j.value,confirm=window.confirm;
+    try{j.value='{}';j.dispatchEvent(new Event('input'));window.confirm=()=>false;
+      n.value='circuit-overdrive';n.dispatchEvent(new Event('change'));
+      const result={source:n.value,draft:j.value,disabled:document.getElementById('tf-start').disabled};
+      j.value=prior;document.getElementById('tf-apply').click();return result;
+    }finally{window.confirm=confirm;}
+  })()`);
+  assert.deepEqual(cancelled,{source:'geometry-machine',draft:'{}',disabled:true});
   await evaluate(`(()=>{const select=document.getElementById('tf-part');select.value='bumpers:0';select.dispatchEvent(new Event('change'));
    document.getElementById('tf-x').value='110';document.getElementById('tf-y').value='120';document.getElementById('tf-move').click();
    document.getElementById('tf-add-rail').click();document.getElementById('tf-gravity').value='.035';document.getElementById('tf-tune').click();
    document.getElementById('tf-export').click();})()`);
   const project=await downloadJson('e8-table-project.json');
   assert.equal(project.bumpers[0].x,110);assert.equal(project.bumpers[0].y,120);assert.equal(project.mechanics.gravity,.035);
+  const retained=await evaluate(`(()=>{
+    const n=document.getElementById('tf-template'),j=document.getElementById('tf-json'),confirm=window.confirm;
+    try{window.confirm=()=>false;n.value='orbital-relay';n.dispatchEvent(new Event('change'));
+      return {source:n.value,x:JSON.parse(j.value).bumpers[0].x};
+    }finally{window.confirm=confirm;}
+  })()`);
+  assert.deepEqual(retained,{source:'geometry-machine',x:110});
   await evaluate(`(()=>{const n=document.getElementById('tf-json');n.value='{}';n.dispatchEvent(new Event('input'));document.getElementById('tf-apply').click();})()`);
   assert.equal(await evaluate("document.getElementById('tf-start').disabled"),true);
   await evaluate(`(()=>{const n=document.getElementById('tf-json');n.value=${JSON.stringify(JSON.stringify(project))};document.getElementById('tf-apply').click();
@@ -509,7 +541,7 @@ async function exerciseTableFoundry(){
   assert.deepEqual(await evaluate('readCollection()'),before);
   assert.equal(await evaluate("JSON.stringify(Object.keys(localStorage).filter(k=>k.startsWith('qsol.e8-pinball.scores')).sort().map(k=>[k,localStorage.getItem(k)]))"),rankings);
   await evaluate("document.getElementById('dialog-close').click();localStorage.removeItem('qsol.e8-pinball.table-foundry.v1')");
-  return {projectDigest:receipt.projectDigest,ticks:receipt.ticks,digest:receipt.finalDigest};
+  return {projectDigest:receipt.projectDigest,ticks:receipt.ticks,digest:receipt.finalDigest,templates:templateIDs};
 }
 
 async function run(url,offline) {

@@ -8,7 +8,7 @@ A lost 1996 arcade cabinet, imagined by QSOL-IMC. **The Geometry Machine** is th
 
 **[Play E8 Pinball on GitHub Pages](https://qsolkcb.github.io/E8-Pinball/)** · [Latest published release: v0.8.0](https://github.com/QSOLKCB/E8-Pinball/releases/tag/v0.8.0) · [Changelog](CHANGELOG.md)
 
-**Current development milestone:** v0.9.0 — The Table Foundry (candidate). Replay Theatre & Championships is published as v0.8.0. Release tagging and device acceptance are separate from development.
+**Current development milestone:** Table Foundry template-selection correction (v0.9.1 candidate). Replay Theatre & Championships is published as v0.8.0. Release tagging and device acceptance are separate from development.
 
 ## Play
 
@@ -33,7 +33,7 @@ Touch controls sit below the table on small screens. Standard gamepads use the s
 
 ## The Table Foundry · v0.9.0 candidate
 
-Open **Table Foundry** to clone any of the eight machines and author a custom project. Select a geometry handle and click the plan or enter coordinates; add guide rails, bumpers and auxiliary bats; adjust gravity and edit the portable JSON for materials, dimensions, route nodes, elevation and artwork. Validate, save and export a project locally. Test play uses the production 120 Hz physics in a separate silent, unranked solo cabinet. Practice receipts include the complete custom project and can be verified independently. The official machines, rankings and championships never register custom definitions.
+Open **Table Foundry** and select any of the eight machines to load its clone immediately. Reset to template restores the current source; edited projects require confirmation before replacement. Select a geometry handle and click the plan or enter coordinates; add guide rails, bumpers and auxiliary bats; adjust gravity and edit the portable JSON for materials, dimensions, route nodes, elevation and artwork. Validate, save and export a project locally. Test play uses the production 120 Hz physics in a separate silent, unranked solo cabinet. Practice receipts include the complete custom project and can be verified independently. The official machines, rankings and championships never register custom definitions.
 
 See [Table Foundry creator format and workflow](docs/TABLE_FOUNDRY.md).
 

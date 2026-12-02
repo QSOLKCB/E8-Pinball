@@ -1,6 +1,12 @@
 # Changelog
 
-## v0.9.0 candidate · The Table Foundry
+## v0.9.1 candidate · Table Foundry selection correction
+
+- Load a fresh project immediately when the source-template selector changes; synchronize the applied JSON, inspector, geometry preview and practice receipt.
+- Restore the applied source on cancellation or rejection; synchronize the selector after import, JSON apply and local reload. Confirm before replacing edited projects or unapplied drafts.
+- Keep all eight released table definitions and mechanical/replay identities unchanged.
+
+## v0.9.0 · The Table Foundry
 
 - Adds a data-only versioned portable table project, interactive geometry handles, editable JSON, template cloning, validation, local persistence and import/export.
 - Adds isolated silent practice using production mechanics, with custom project-bound deterministic receipts. Protects the released catalogue, rankings and championships.
