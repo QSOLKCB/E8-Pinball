@@ -1,0 +1,20 @@
+{
+  "testedCommit": "05c358f8cf0fee5e7956abcc79b49b9632a5930f",
+  "kind": "V8 adapter, public controls only",
+  "seed": 2,
+  "profile": "arcade",
+  "ticks": 6949,
+  "score": 124725,
+  "digest": "900bbaef",
+  "firstStart": 3097,
+  "balls": 0,
+  "locked": 0,
+  "ready": false,
+  "active": false,
+  "armed": false,
+  "targets": 0,
+  "starts": 1,
+  "jackpots": 3,
+  "collisions": 14,
+  "locks": 3
+}

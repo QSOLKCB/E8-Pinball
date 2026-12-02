@@ -30,3 +30,11 @@ node scripts/browser.mjs
 ```
 
 Owner acceptance: complete a three-ball release using only ordinary controls, exercise both flipper profiles, verify a saved multiball receipt, confirm isolated rankings, audition simultaneous collisions and jackpots, and test hosted plus disconnected file play. Record seeded public-input witnesses, native endurance results and any counterexamples before tagging. Synthetic controlled starts exercise otherwise rare branches but are not proof of ordinary shot reachability. No new dependencies or vendor pins.
+
+## Recorded adapter evidence
+
+[Focused cases and seeded workload](evidence/multi001/adapter-stress.json): all five committed focused cases passed in the V8 adapter. 64 games, 37 reached game over within the 24,000-tick cap (27 bounded partial runs), 1,117,451 simulated and replayed ticks, 471 locks, 203 multiball starts, 1,074 jackpots and 2,009 qualifying ball-to-ball impacts. All receipts reconstructed. These are not native Node or browser results.
+
+[First public-input three-ball release](../tests/fixtures/multiball-release.json): seed 1, Precision, 2,272 ticks, 14,750 points, digest `9a4af9c3`. [Completed public-input witness](../tests/fixtures/multiball-complete.json): seed 2, Arcade, 6,949 ticks, 124,725 points, digest `900bbaef`, one start, three jackpots and 14 qualifying impacts. Neither witness injects physical state or scoring events.
+
+The browser contract drives the release witness through the real keyboard input path, checks three live balls and the HUD, verifies the completed witness in the browser, and compares hosted and disconnected standalone readings. It also includes Multiball in the short portrait control test. These native contracts are authored, not executed in the connector environment.

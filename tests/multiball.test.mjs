@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {INPUT,TABLE} from '../game/core/game.js';
 import {collideBalls,BALL_RESTITUTION} from '../game/core/physics.js';
 import {createMultiGame,stepMulti,multiStatus,createMultiRecorder,playMultiReplay,LOCK_SCOOPS} from '../game/core/multiball.js';
@@ -82,4 +83,17 @@ test('multiball rankings remain separate from each other and released rules',()=
   for(const mode of ['classic','beyond','duel','multiball'])for(const p of ['precision','arcade'])scores.record(rankingCategory(mode,p),n++);
   n=1;
   for(const mode of ['classic','beyond','duel','multiball'])for(const p of ['precision','arcade'])assert.deepEqual(loadScores(store,rankingCategory(mode,p)),[n++]);
+});
+
+test('ordinary public controls reach a three-ball release and complete a multiball game',()=>{
+  const read=name=>JSON.parse(readFileSync(new URL('./fixtures/'+name+'.json',import.meta.url)));
+  const release=read('multiball-release'),s=playMultiReplay(release);
+  assert.equal(s.multi.active,true);assert.equal(multiStatus(s).balls,3);
+  assert.equal(s.multi.starts,1);assert.equal(s.multi.locks,2);
+  assert.equal(release.finalDigest,'9a4af9c3');
+  const completed=read('multiball-complete'),end=playMultiReplay(completed);
+  assert.equal(end.phase,'over');assert.equal(end.ballNumber,3);
+  assert.equal(end.multi.starts,1);assert.equal(end.multi.jackpots,3);
+  assert.equal(end.multi.collisions,14);assert.equal(completed.finalDigest,'900bbaef');
+  assert.equal(verifyRecording(completed).score,completed.finalScore);
 });
