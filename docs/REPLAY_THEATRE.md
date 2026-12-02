@@ -18,4 +18,12 @@ Run `node --test tests/*.test.mjs`, `node scripts/offline.mjs`, `git diff --exit
 
 ## Executed adapter evidence
 
-[Evidence](evidence/replay001/adapter.json) and [complete championship](../tests/fixtures/championship-complete.json). Six focused regression bodies passed: seven historical fixtures, all seven new tables in all four rules modes plus the original duel, arbitrary seeks, multiball identities, invalid receipts, full ordered championship and isolated storage. The public-input Arcade championship witness contains eight completed rounds, 221,350 score and 2,211/8,000 points. All results were reconstructed using released simulation kernels in an isolated V8 adapter, not native Node or Chromium. Standalone: 55 modules, 591,127 bytes. Browser contract syntax checked only.
+[Adapter evidence](evidence/replay001/adapter.json) and [the championship used in that run](https://github.com/QSOLKCB/E8-Pinball/blob/b628785fd61e33796cd9efc7d96f6d9abace444a/tests/fixtures/championship-complete.json). Six focused regression bodies passed: seven historical fixtures, all seven new tables in all four rules modes plus the original duel, arbitrary seeks, multiball identities, invalid receipts, full ordered championship and isolated storage. The public-input Arcade championship witness contains eight completed rounds, 221,350 score and 2,211/8,000 points. All results were reconstructed using released simulation kernels in an isolated V8 adapter, not native Node or Chromium. Standalone: 55 modules, 591,127 bytes. Browser contract syntax checked only.
+
+## Native verification
+
+The original Copper & Paula and Beyond the Lattice recordings finished with the same scores and tick counts in Node 24.22.3 and Chromium 156.0.8078.79. The runtimes produced slightly different flipper tip and ball coordinates, which changed the final state digests. Replay verification requires an exact digest. For a recording rejected on another runtime, try the runtime that recorded it.
+
+The [current championship fixture](../tests/fixtures/championship-complete.json) uses new recordings for those two rounds. Both hold the left flipper throughout play and charge the plunger for 20 ticks per launch. The other six recordings come from the original tour. The eight verified games total 28,872 ticks, 221,475 score and 2,213 championship points.
+
+All 132 native Node tests passed. The standalone build contains 55 modules and is 591,226 bytes (SHA-256 `35ef9328fe0a03cb3f763adbd548716c936ab058c215b20f9bb71b75398cb2af`).

@@ -192,7 +192,7 @@ dialog:has(.physics-lab){width:min(840px,96vw);max-height:94svh;padding:18px 22p
   #dialog-body .lab-description{font-size:10px}
 }
 
-.track-select{display:grid;gap:4px;width:100%;font:600 10px var(--mono);color:var(--dim)}
+.track-select{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;width:100%;font:600 10px var(--mono);color:var(--dim)}
 .track-select select{max-width:100%;padding:5px 7px;color:var(--ink);background:#1c2622;border:1px solid var(--hair);font:12px var(--mono)}
 
 .copper-insert{margin-top:17px;background:#141e1a;border:1px solid #52574a;padding:10px 12px;color:#b7b6a0;font:600 9px/1.5 var(--mono);letter-spacing:.055em}
@@ -380,6 +380,7 @@ dialog:has(.championship-panel){width:min(650px,96vw);max-height:92svh}
 /* Eight menu entries must fit short portrait and desktop cabinet bounds. */
 @media(max-width:1250px){.topbar nav{gap:3px}.topbar nav button{padding:6px}.topbar nav button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 @media(max-width:420px){.topbar{gap:4px;padding-inline:5px}.topbar nav{gap:1px}.topbar nav button{padding:4px}.topbar nav svg{width:16px;height:16px}.brand span{font-size:16px}.brand svg{width:32px}}
+@media(max-width:350px){.brand{gap:4px}.brand svg{width:24px}}
 </style>
 </head>
 <body>

@@ -63,7 +63,7 @@ test('championship advances only by verified ordered completed rounds; totals ar
   tour=appendChampionship(tour,JSON.stringify(r));
   assert.equal(verifyChampionship(tour).rounds.length,i+1);
  }
- const final=verifyChampionship(tour);assert.equal(final.complete,true);assert.equal(final.points,2211);assert.equal(final.score,221350);
+ const final=verifyChampionship(tour);assert.equal(final.complete,true);assert.equal(final.points,2213);assert.equal(final.score,221475);
  assert.throws(()=>appendChampionship(tour,JSON.stringify(raw.rounds[0])));
  assert.throws(()=>appendChampionship(newChampionship('arcade'),JSON.stringify(raw.rounds[1])));
  assert.throws(()=>appendChampionship(newChampionship('precision'),JSON.stringify(raw.rounds[0])));

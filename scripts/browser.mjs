@@ -441,7 +441,7 @@ async function exerciseReplayTheatre(){
   await upload('tour-import',tour);
   await until("document.getElementById('tour-total').textContent.startsWith('Championship complete')");
   const total=await evaluate("document.getElementById('tour-total').textContent");
-  assert.ok(total.includes('2211 / 8,000')&&total.includes('221,350'));
+  assert.ok(total.includes('2213 / 8,000')&&total.includes('221,475'));
   await evaluate("document.getElementById('tour-export').click()");
   assert.deepEqual(await downloadJson('e8-championship.json'),JSON.parse(tour));
   assert.equal(await evaluate("JSON.stringify(Object.keys(localStorage).filter(k=>k.startsWith('qsol.e8-pinball.scores')).sort().map(k=>[k,localStorage.getItem(k)]))"),ranks);
