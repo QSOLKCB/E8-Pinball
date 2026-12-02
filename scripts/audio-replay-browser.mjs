@@ -20,6 +20,7 @@ function configure(settings,fail){
   localStorage.clear();
   localStorage.setItem('qsol.e8-pinball.listening.v1',JSON.stringify(settings));
   localStorage.setItem('qsol.e8-pinball.flippers.v1',settings.profile);
+  localStorage.setItem('qsol.e8-pinball.rules.v1','classic');
   window.matrixDeviceFailures=0;window.matrixStarts=0;window.matrixLampDraws=0;
   if(fail)window.AudioContext=class {
     constructor(){window.matrixDeviceFailures++;throw Error('Qualification device unavailable');}

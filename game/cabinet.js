@@ -2,6 +2,8 @@
 import {FixedClock} from '../vendor/vanillajs/modules/time/index.js';
 import {TABLE, HZ, INPUT, createGame, stepGame} from './core/game.js';
 import {createRecorder} from './core/replay.js';
+import {createMatchRecorder,matchScores,MAX_MATCH_TICKS} from './core/match.js';
+import {campaignStatus} from './core/campaign.js';
 import {createFoundry} from './foundry.js';
 import {createCopperPanel} from './copper-panel.js';
 import {createLabPanel} from './lab.js';
@@ -12,7 +14,7 @@ import {loadListening,saveListeningField} from './listening.js';
 import {TRACKS} from './tracker.js';
 import {ARCADE_TRACK} from './arcade-audio.js';
 import {createAudio} from './audio.js';
-import {createScoreSession,loadFlipperProfile,saveFlipperProfile} from './persistence.js';
+import {createScoreSession,loadFlipperProfile,saveFlipperProfile,loadRulesMode,saveRulesMode,GAME_MODES,rankingCategory} from './persistence.js';
 
 const $ = id => document.getElementById(id);
 const text = (id, value) => {
@@ -31,13 +33,18 @@ const dialog = $('overlay');
 let mode = 'attract';
 let activeProfile=loadFlipperProfile();
 $('flipper-profile').value=activeProfile;
-let recorder = createRecorder(1,activeProfile);
+let rulesMode=loadRulesMode();
+$('game-rules').value=rulesMode;
+const ranking=()=>rankingCategory(rulesMode,activeProfile);
+const newRecorder=()=>rulesMode==='classic'?createRecorder(1,activeProfile):createMatchRecorder(1,activeProfile,rulesMode==='duel'?2:1);
+let recorder=newRecorder();
 let demo = createGame(8);
 const scoreSession=createScoreSession();
-let scores=scoreSession.get(activeProfile);
+let scores=scoreSession.get(ranking());
 let completed = null;
 let previousFrame;
 let cancelNext = false;
+let neutralNext=false;
 const arrangements = [['adaptive','Adaptive · Geometry Machine'],['classic','Eightfold · Classic'],...[...TRACKS,ARCADE_TRACK].map(track => [track.id,track.title])];
 for (const [id,title] of arrangements) $('soundtrack').add(new Option(title,id));
 const trackIds=arrangements.map(([id])=>id);
@@ -80,8 +87,22 @@ function sync() {
   const s = recorder.state;
   const live = mode === 'active';
   document.body.dataset.mode = mode;
-  document.body.dataset.phase = s.phase;
-  text('score', String(s.score).padStart(7,'0'));
+  document.body.dataset.phase = mode==='ended'?'over':s.phase;
+  document.body.dataset.rules=rulesMode;
+  const match=recorder.match,duel=match?.players.length===2;
+  document.body.dataset.player=String((match?.active??0)+1);
+  $('match-scores').hidden=!duel;
+  if(duel){text('score-p1',format(match.players[0].score));text('score-p2',format(match.players[1].score));}
+  text('player-label',duel?(mode==='ended'?'Winning score':'Player '+(match.active+1)+' score'):'Player score');
+  text('score', String(duel&&mode==='ended'?Math.max(...matchScores(match)):s.score).padStart(7,'0'));
+  const challenge=campaignStatus(s);
+  $('campaign-hud').hidden=!challenge;
+  if(challenge){
+    text('challenge-name',challenge.name);
+    text('challenge-progress',challenge.active?challenge.progress+'/'+challenge.goal+' · '+Math.ceil(challenge.remaining/HZ)+'s':'Ready');
+    text('challenge-goal',challenge.objective);
+    text('chain-info','Chain '+challenge.chain+(challenge.chain?' · '+Math.ceil(challenge.chainRemaining/HZ)+'s':'')+' · Best '+challenge.bestChain+' · Cycles '+challenge.cycles);
+  }
   text('best', format(scores[0] || 0));
   text('ball', s.ballNumber);
   document.body.dataset.layer = s.ball.layer;
@@ -89,14 +110,15 @@ function sync() {
   text('multiplier', s.multiplier + '×');
   text('roots', s.rootCount);
   text('objective', mode === 'attract' ? 'Light all eight dimensions' :
-    mode === 'paused' ? 'Press P to resume' : mode === 'ended' ? 'Three balls complete' :
+    mode === 'paused' ? 'Press P to resume' : mode === 'handoff' ? 'Pass controls to Player '+(match.active+1)+' · press Start or Enter' : mode === 'ended' ? (duel?'Six balls complete':'Three balls complete') :
     s.tick < noticeUntil ? lastNotice : s.phase === 'shooter' ? 'Hold Space, then release to launch' : s.objective);
   text('status', live ? (s.phase === 'shooter' ? 'Ball in shooter' : ({ramp:'Climbing Weyl Ascent',wire:'On Gosset Return',field:'Ball in play'})[s.ball.layer]) :
-    ({attract:'Attract mode', paused:'Paused', ended:'Game over'})[mode]);
-  text('primary-label', live ? 'Game in progress' : mode === 'paused' ? 'Resume game' : 'Start game');
+    ({attract:'Attract mode', paused:'Paused', handoff:'Player '+((match?.active??0)+1)+' ready', ended:'Game over'})[mode]);
+  text('primary-label', live ? 'Game in progress' : mode === 'paused' ? 'Resume game' : mode==='handoff'?'P'+(match.active+1)+' start':'Start game');
   $('start').disabled = live;
-  $('flipper-profile').disabled = live || mode==='paused';
-  $('pause').disabled = mode === 'attract' || mode === 'ended';
+  $('flipper-profile').disabled = live || mode==='paused' || mode==='handoff';
+  $('game-rules').disabled=$('flipper-profile').disabled;
+  $('pause').disabled = !live && mode!=='paused';
   text('pause', mode === 'paused' ? 'Resume' : 'Pause');
   $('pause').setAttribute('aria-label', mode === 'paused' ? 'Resume game' : 'Pause game');
   $('sound').setAttribute('aria-pressed', String(listening.effects));
@@ -107,11 +129,17 @@ function sync() {
 function start() {
   if (dialog.open) return;
   if (mode === 'active' || mode === 'paused') { togglePause(); return; }
+  if(mode==='handoff'){
+    input.release();neutralNext=true;cancelNext=false;
+    mode='active';focusTable();previousFrame=undefined;clock.reset();clock.setPaused(false);
+    audio.activate();sync();return;
+  }
   audio.reset();
-  recorder = createRecorder(1,activeProfile);
+  recorder = newRecorder();
   noticeUntil = awardUntil = 0;
   personalBest = false;
-  cancelNext = false;
+  cancelNext = false;neutralNext=false;
+  scores=scoreSession.get(ranking());
   mode = 'active';
   focusTable();
   previousFrame = undefined;
@@ -143,7 +171,7 @@ function togglePause() {
 }
 const input = createInput({
   window, document, onActivate(action) {
-    if (dialog.open) return;
+    if (dialog.open || mode==='handoff' || mode==='ended') return;
     if (action && mode === 'attract') start();
     if (audio.needsActivation()) audio.activate();
   }, onStart:start, onPause:togglePause, onBlur:pause
@@ -170,8 +198,8 @@ function downloadReplay() {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 function scoreList() {
-  scores=scoreSession.get(activeProfile);
-  if (!scores.length) return element('p', 'Finish a three-ball game to set the first score.');
+  scores=scoreSession.get(ranking());
+  if (!scores.length) return element('p', 'Finish a game to set the first score.');
   const list = element('ol','');
   for (const score of scores) list.append(element('li',format(score)));
   return list;
@@ -180,6 +208,19 @@ function summary() {
   const s = recorder.state;
   const save = completed ? element('button', 'Save replay') : element('p', 'Replay limit of one hour reached.');
   if (completed) save.onclick = downloadReplay;
+  if(recorder.match?.players.length===2){
+    const players=recorder.match.players,values=matchScores(recorder.match),best=Math.max(...values);
+    const headline=values[0]===values[1]?'Match tied':'Player '+(values.indexOf(best)+1)+' wins';
+    const cards=players.map((p,i)=>{
+      const card=element('div','');card.className='score-card';
+      card.classList.toggle('victory',p.score===best);
+      card.append(element('span','Player '+(i+1)),element('strong',format(p.score)),
+        element('small','Best chain '+p.campaign.bestChain+' · Wizard cycles '+p.campaign.cycles));
+      return card;
+    });
+    show('Game over',element('h3',headline),...cards,element('h3','Local duel rankings'),scoreList(),save);
+    return;
+  }
   const card = element('div','');
   card.className = 'score-card';
   card.classList.toggle('victory',personalBest);
@@ -189,6 +230,7 @@ function summary() {
   show('Game over', card,
     element('p', 'Banks completed: ' + s.banks + ' · Final ball bonus: ' + format(s.bonusPaid)),
     element('p',s.ascents+' ascents · '+s.returns+' returns'),
+    ...(s.campaign?[element('p','Best chain '+s.campaign.bestChain+' · Campaign bonus '+format(s.campaign.bonus)+' · Wizard cycles '+s.campaign.cycles)]:[]),
     element('h3','Local high scores'), scoreList(), save);
 }
 $('start').onclick = () => { start(); if(audio.needsActivation()) audio.activate(); };
@@ -204,21 +246,30 @@ $('fullscreen').onclick=async()=>{
 document.addEventListener('fullscreenchange',()=>{
   $('fullscreen').setAttribute('aria-pressed',String(Boolean(document.fullscreenElement)));
 });
+function resetSelection(){
+  recorder=newRecorder();demo=createGame(8);scores=scoreSession.get(ranking());
+  completed=null;personalBest=false;mode='attract';previousFrame=undefined;neutralNext=cancelNext=false;
+  noticeUntil=awardUntil=0;audio.reset();input.release();clock.reset();clock.setPaused(false);sync();
+}
+$('game-rules').onchange=e=>{
+  if(['active','paused','handoff'].includes(mode)||!GAME_MODES.includes(e.target.value)){e.target.value=rulesMode;return;}
+  rulesMode=e.target.value;saveRulesMode(rulesMode);resetSelection();
+};
 $('flipper-profile').onchange=e=>{
-  if(mode==='active'||mode==='paused'){e.target.value=activeProfile;return;}
+  if(['active','paused','handoff'].includes(mode)){e.target.value=activeProfile;return;}
   const profile=e.target.value;
   if(!['precision','arcade'].includes(profile)){e.target.value=activeProfile;return;}
   activeProfile=profile;saveFlipperProfile(profile);
-  recorder=createRecorder(1,profile);demo=createGame(8);scores=scoreSession.get(profile);
-  completed=null;personalBest=false;mode='attract';previousFrame=undefined;
-  audio.reset();clock.reset();clock.setPaused(false);sync();
+  resetSelection();
 };
 $('pause').onclick = togglePause;
 $('dialog-close').onclick = () => dialog.close();
 $('help').onclick = () => show('How to play',
   element('p','Hold Space to compress the spring. Release at 42–62% for a skill shot.'),
   element('p','Flip with left/right Shift, A/D or the arrow keys. Tap Z or X to nudge. Repeated nudges can tilt the machine. P or Escape pauses.'),
-  element('p','Arcade flippers have faster rise and return; Precision preserves the original machine. Select a profile before starting. Rankings are separate.'),
+  element('p','Arcade flippers have faster rise and return; Precision preserves the original machine. Select a profile and rules before starting. Rankings are separate.'),
+  element('p','Beyond: link distinct dimensions, the upper orbit and Gosset Return within six seconds for escalating chain awards. Complete Dimension Relay (3 targets in 18 seconds), Vector Circuit (orbit and return in 25 seconds), Root Storm (4 targets in 25 seconds) and Gosset Finale (orbit and return in 30 seconds). Each challenge starts at its first qualifying shot. Completed stages survive a lost ball; unfinished timers and chains do not.'),
+  element('p','Two players: three balls each, alternate after a real drain, keep the same turn on a ball save. Pass controls and press Enter or Start. Both players share the chosen mechanical profile. Classic uses the original rules.'),
   element('p','Hit the eight numbered targets. Neighbouring dimensions earn sequence bonuses. Complete a bank to raise your bonus multiplier and open the Gosset jackpot.'),
   element('p','Aim up the brass Weyl Ascent. Cross the crest for 1,000 points and ride the Gosset Return to the left inlane. Repeat within ten seconds to build momentum up to 4×.'),
   element('p','After a return, hit dimension 5–8 or complete the orbit within six seconds for 1,800. Hit the indicated dimension within four more seconds for a 1,200-point Precision Bonus.'),
@@ -231,7 +282,7 @@ $('machines').onclick = () => {
     row.append(element('span',name),element('small',i ? 'Future machine' : 'Selected'));
     list.append(row);
   }
-  const play = element('button', mode === 'active' || mode === 'paused' ? 'Resume Geometry Machine' : 'Play Geometry Machine');
+  const play = element('button', ['active','paused','handoff'].includes(mode) ? 'Resume Geometry Machine' : 'Play Geometry Machine');
   play.onclick = () => { dialog.close(); audio.activate(); start(); };
   show('The lost arcade collection',list,play);
 };
@@ -250,7 +301,7 @@ $('scores').onclick = () => {
     try {
       if (recording.size > 8*1024*1024) throw Error('File exceeds replay size limit');
       const receipt = verifyRecording(JSON.parse(await recording.text()));
-      result.textContent = 'Verified · ' + format(receipt.score) + ' points · ' + receipt.digest;
+      result.textContent = 'Verified · ' + (receipt.players===2?receipt.scores.map((score,i)=>'P'+(i+1)+' '+format(score)).join(' / '):format(receipt.score)+' points') + ' · ' + receipt.digest;
     } catch (error) {
       result.textContent = 'Verification failed · ' + error.message;
     }
@@ -292,37 +343,53 @@ const notices = {skill:'Skill shot!', symmetry:'Symmetry combination', sequence:
   bank:'Dimension bank complete', jackpot:'Gosset jackpot!', save:'Ball saved · launch again', tilt:'Tilt',
   'ramp-entry':'Weyl Ascent',ascent:'Crest reached!','wire-entry':'Gosset Return',
   'ramp-rollback':'Rollback · catch with a flipper','wire-exit':'Symmetry Circuit · shoot right bank or orbit',
-  'symmetry-circuit':'Symmetry Circuit +1,800',precision:'Precision +1,200'};
+  'symmetry-circuit':'Symmetry Circuit +1,800',precision:'Precision +1,200',
+  'relay-start':'Dimension Relay armed','relay-complete':'Dimension Relay +3,000',
+  'circuit-start':'Vector Circuit armed','circuit-complete':'Vector Circuit +5,000',
+  'storm-start':'ROOT STORM · Wizard I','storm-complete':'Root Storm +7,500',
+  'finale-start':'GOSSET FINALE · Wizard II','finale-complete':'Gosset Finale +15,000',
+  'challenge-expired':'Challenge expired · retry the stage','challenge-cancelled':'Challenge cleared · retry the stage'};
 function tick() {
-  const mask = input.sample() | (cancelNext ? INPUT.CANCEL : 0);
+  let mask;
+  if(neutralNext){input.sample();mask=0;neutralNext=false;}
+  else mask=input.sample() | (cancelNext ? INPUT.CANCEL : 0);
+  // Polling a controller can synchronously pause the cabinet.
+  if(mode!=='active')return;
   cancelNext = false;
-  recorder.step(mask);
-  const s = recorder.state;
-  if (s.phase === 'over') {
-    scores=scoreSession.get(activeProfile);
-    personalBest = s.score > (scores[0] || 0);
+  const result=recorder.step(mask),s=result?.state??recorder.state;
+  const ended=result?.ended??s.phase==='over',switched=result?.switched??false;
+  if(ended){
+    scores=scoreSession.get(ranking());
+    personalBest=(recorder.match?Math.max(...matchScores(recorder.match)):s.score)>(scores[0]||0);
   }
-  audio.update(s,{highScore:personalBest});
+  // Admit the outgoing drain/bonus once; only the match end gets a fanfare.
+  audio.update(s,{highScore:personalBest,handoff:switched});
   for (const event of s.events) {
     if (listening.copper && !motion.matches) {
       monitor.event(event.type);
-      if (event.type === 'jackpot' || event.type === 'precision') awardUntil = s.tick + 90;
+      if (event.type === 'jackpot' || event.type === 'precision' || event.type.endsWith('-complete')) awardUntil = s.tick + 90;
     }
     if (event.type === 'bonus' && event.points) {
       lastNotice = 'Ball bonus +' + format(event.points);
       noticeUntil = s.tick + 2*HZ;
+    } else if(event.type==='shot-chain'){
+      lastNotice='Chain '+event.id+' · +'+format(event.points);noticeUntil=s.tick+HZ;
+    } else if(event.type==='storm-hit'){
+      lastNotice='Root Storm +750';noticeUntil=s.tick+HZ;
     } else if (notices[event.type]) {
       lastNotice = notices[event.type];
       noticeUntil = s.tick + HZ;
     }
   }
-  if (s.phase === 'over') {
-    mode = 'ended';
-    clock.setPaused(true);
-    completed = s.tick <= HZ * 3600 ? recorder.finish() : null;
-    scores=scoreSession.record(activeProfile,s.score);
-    sync();
-    summary();
+  if(switched){
+    mode='handoff';input.release();clock.setPaused(true);audio.handoff();
+    noticeUntil=awardUntil=0;cancelNext=false;sync();return;
+  }
+  if(ended){
+    mode='ended';clock.setPaused(true);input.release();
+    completed=(recorder.match?.tick??s.tick)<=MAX_MATCH_TICKS?recorder.finish():null;
+    for(const score of recorder.match?matchScores(recorder.match):[s.score])scores=scoreSession.record(ranking(),score);
+    sync();summary();
   }
 }
 // The silent attract game uses the same hardware, without recording scores.
@@ -353,7 +420,7 @@ function frame(now) {
     text('pattern-position',position.track ? position.track.toUpperCase() + ' / ' + String(position.pattern+1).padStart(2,'0') : 'Relay');
     return position;
   });
-  if (!lamps) text('pattern-position',mode === 'paused' ? 'Paused' : 'Standby');
+  if (!lamps) text('pattern-position',mode === 'paused' ? 'Paused' : mode==='handoff'?'Pass controls':'Standby');
   renderer.draw(animateDemo ? demo : recorder.state,{attract:mode === 'attract',reducedMotion:motion.matches,now});
   requestAnimationFrame(frame);
 }
@@ -367,3 +434,12 @@ requestAnimationFrame(frame);
 
 // Read-only service readings used by the browser qualification and operator tools.
 export function cabinetAudioStatus() { return audio.transport(); }
+
+export function cabinetMatchStatus(){
+  const match=recorder.match;
+  return {mode,rules:rulesMode,profile:activeProfile,tick:match?.tick??recorder.state.tick,
+    active:match?.active??0,players:(match?.players??[recorder.state]).map(s=>({
+      tick:s.tick,phase:s.phase,ball:s.ballNumber,score:s.score,chargeTicks:s.chargeTicks,
+      campaign:campaignStatus(s)
+    }))};
+}

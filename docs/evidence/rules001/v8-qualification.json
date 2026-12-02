@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "sourceHead": "15b198861b34caa7b4ca698e0690904683a80185",
+  "execution": "Production import-map modules executed through isolated V8 adapter; tests use adapted Node test/assert and filesystem APIs. Not a native Node or Chrome run.",
+  "focusedCases": {
+    "passed": 8,
+    "total": 8
+  },
+  "matchStress": {
+    "matches": 1000,
+    "players": 1500,
+    "ticks": 5734590,
+    "replayedTicks": 5734590,
+    "handoffs": 2500,
+    "maxTicks": 12486,
+    "profiles": {
+      "arcade/1": 250,
+      "precision/2": 250,
+      "arcade/2": 250,
+      "precision/1": 250
+    },
+    "events": {
+      "relay-start": 2568,
+      "relay-complete": 1333,
+      "circuit-start": 2041,
+      "circuit-complete": 237,
+      "storm-start": 251,
+      "storm-hit": 642,
+      "storm-complete": 79,
+      "finale-start": 47,
+      "finale-complete": 8,
+      "shot-chain": 13574,
+      "challenge-expired": 7,
+      "challenge-cancelled": 3243,
+      "save": 869,
+      "drain": 4500
+    }
+  },
+  "wizardWitness": {
+    "seed": 112,
+    "profile": "precision",
+    "players": 1,
+    "ticks": 8105,
+    "finalScores": [
+      96400
+    ],
+    "digest": "4fd1d1eb",
+    "campaign": [
+      {
+        "stage": 2,
+        "deadline": -1,
+        "progress": 0,
+        "chainMask": 0,
+        "chainCount": 0,
+        "chainUntil": -1,
+        "bestChain": 6,
+        "completed": [
+          2,
+          2,
+          1,
+          1
+        ],
+        "cycles": 1,
+        "bonus": 50600
+      }
+    ]
+  },
+  "historicalFixtures": [
+    "geometry-v010",
+    "geometry-v020",
+    "weyl-ascent",
+    "weyl-rollback"
+  ],
+  "packaging": {
+    "modules": 44,
+    "bytes": 463775,
+    "gitBlob": "ce307c23c646b4c0daf0cf2af23492c748be4cc4",
+    "repeatIdentical": true
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "runtime": "v24.22.3",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "mode": "lifecycle",
+  "trials": 1000,
+  "seedRange": [
+    1,
+    1000
+  ],
+  "failures": 0,
+  "elapsedMs": 2519.832204,
+  "events": 108075,
+  "stolen": 14053,
+  "dropped": 9991,
+  "maxVoices": 24,
+  "heapAfterGCEvery100": [
+    6666584,
+    5685240,
+    5733816,
+    5797504,
+    5862176,
+    5940216,
+    5979568,
+    5982488,
+    6083424,
+    6143952
+  ],
+  "device": "Instrumented Web Audio fixture, 48 kHz sample clock",
+  "maxQueue": 24,
+  "maxMusicSources": 1,
+  "maxRolling": 1,
+  "maxBuffers": 18,
+  "allocations": 293415,
+  "closed": 942,
+  "refused": 58,
+  "late": 314,
+  "maxStarts": 136,
+  "schedulingWithEvents": {
+    "count": 28289,
+    "medianMs": 0.005458000000089669,
+    "p95Ms": 0.04533799999990151
+  },
+  "updateWithoutEvents": {
+    "count": 15711,
+    "medianMs": 0.0017530000000078871,
+    "p95Ms": 0.09811700000000201
+  },
+  "contextActivation": {
+    "count": 1000,
+    "medianMs": 0.5772669999998925,
+    "p95Ms": 0.8958560000000944
+  }
+}

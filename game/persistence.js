@@ -4,14 +4,15 @@ const PROFILE_KEY = 'qsol.e8-pinball.flippers.v1';
 function scoreKey(profile) {
   if(profile==='precision') return KEY;
   if(profile==='arcade') return KEY+'.arcade';
-  throw RangeError('Unknown flipper profile');
+  if(['beyond-arcade','beyond-precision','duel-arcade','duel-precision'].includes(profile))return KEY+'.'+profile;
+  throw RangeError('Unknown ranking category');
 }
 export function loadFlipperProfile(storage) {
   try {return (storage ?? window.localStorage).getItem(PROFILE_KEY)==='precision'?'precision':'arcade';}
   catch {return 'arcade';}
 }
 export function saveFlipperProfile(profile,storage) {
-  scoreKey(profile);
+  if(!['arcade','precision'].includes(profile))throw RangeError('Unknown flipper profile');
   try {(storage ?? window.localStorage).setItem(PROFILE_KEY,profile);} catch { /* Session only. */ }
 }
 const valid = n => Number.isSafeInteger(n) && n >= 0;
@@ -94,4 +95,22 @@ export function createScoreSession(storage,locks=globalThis.navigator?.locks) {
     return result;
   }
   return {get,record};
+}
+
+// Game rules are independent of the mechanical profile and listening settings.
+const RULES_KEY='qsol.e8-pinball.rules.v1';
+export const GAME_MODES=Object.freeze(['beyond','duel','classic']);
+export function loadRulesMode(storage){
+  try{
+    const value=(storage??window.localStorage).getItem(RULES_KEY);
+    return GAME_MODES.includes(value)?value:'beyond';
+  }catch{return 'beyond';}
+}
+export function saveRulesMode(mode,storage){
+  if(!GAME_MODES.includes(mode))throw RangeError('Unknown game mode');
+  try{(storage??window.localStorage).setItem(RULES_KEY,mode);}catch{ /* Session only. */ }
+}
+export function rankingCategory(mode,profile){
+  if(!GAME_MODES.includes(mode)||!['arcade','precision'].includes(profile))throw RangeError('Unknown ranking category');
+  return mode==='classic'?profile:mode+'-'+profile;
 }

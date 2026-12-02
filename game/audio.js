@@ -5,6 +5,7 @@ import {CHIP_AUDIO_RATE, PAULA_CLOCK, createChipAudio, makeChipWave} from '../ve
 
 import {TRACKS, compilePattern, envelopeStage} from './tracker.js';
 import {ARCADE_TRACK,ARCADE_CUES,renderArcadeCue} from './arcade-audio.js';
+import {REWARD_CUES,rewardScore} from './reward-audio.js';
 import {MAX_STRIKES, STEEL_GAINS, cabinetLevel, replacement, MECHANISMS, mechanicalPreset, mechanicalSource, rollingParameters, mapContact} from './steel.js';
 
 // "Eightfold": a four-bar tracker pattern. Triangle bass on the left, narrow
@@ -58,6 +59,10 @@ function asset(key) {
       summary.push(...p.summary.map(e=>({...e,start:at+e.start})));
       rowFrames=p.rowFrames;at+=p.frames;
     }
+  } else if(key.startsWith('r/')) {
+    const song=rewardScore(key.slice(2)),pcm=song.renderAll();
+    data=[new Float32Array(song.frames),new Float32Array(song.frames)];
+    for(let i=0;i<song.frames;i++){data[0][i]=pcm[i*2]/32768;data[1][i]=pcm[i*2+1]/32768;}
   } else if(key.startsWith('a/')) {
     const id=key.slice(2),steel=asset('s/'+id).data[0],chip=renderArcadeCue(id,steel.length);
     const blend=['rail','glance','guide-wall','brass-wall','spring','flipper-stop','flipper-release'].includes(id)?.18:.42;
@@ -85,12 +90,13 @@ function asset(key) {
 const steelKeys=MECHANISMS.filter(id=>id!=='rolling').map(id=>'s/'+id)
   .concat(['field','ramp','wire'].map(layer=>'s/rolling/'+layer));
 const arcadeKeys=ARCADE_CUES.map(id=>'a/'+id);
+const rewardKeys=REWARD_CUES.map(id=>'r/'+id);
 const firstKey=id=>id==='classic'?'classic/0':id+'/'+tracks.get(id).order[0];
 let preparation;
 function warm() {
   if(preparation) return preparation;
   // Warm the common cabinet first. Classic is prepared only when selected.
-  const keys=[firstKey('copper'),firstKey('arcade'),firstKey('high'),...steelKeys,...arcadeKeys];
+  const keys=[firstKey('copper'),firstKey('arcade'),firstKey('high'),...steelKeys,...arcadeKeys,...rewardKeys];
   for(const track of playbackTracks) track.patterns.forEach((_,i)=>keys.push(track.id+'/'+i));
   keys.push('high/finale');
   let at=0;
@@ -131,6 +137,11 @@ export function createAudio({AudioContext:Context=globalThis.AudioContext||globa
   function reanchor() {anchorTick=undefined;skipUntil=-1;}
   function silence(){quietEffects();quietMusic();reanchor();}
   function suspend(){paused=true;silence();}
+  function handoff(){
+    // Let admitted drain and bonus strikes finish while the match waits.
+    paused=true;quietRoll();quietMusic();reanchor();
+    lastTick=-1;previousMask=previousHeat=0;lifts.fill(0);
+  }
   function reset(){silence();paused=false;ended=false;lastTick=-1;previousMask=previousHeat=0;lifts.fill(0);}
   function detach() {
     silence();
@@ -151,7 +162,7 @@ export function createAudio({AudioContext:Context=globalThis.AudioContext||globa
       // No procedural PCM rendering takes place in update().
       if(effects) {
         for(const key of steelKeys) asset(key);
-        if(effectsStyle==='arcade') for(const key of arcadeKeys) asset(key);
+        if(effectsStyle==='arcade') for(const key of [...arcadeKeys,...rewardKeys]) asset(key);
       }
       if(music) {asset(firstKey(selected==='adaptive'?'copper':selected));asset('high/finale');asset(effectsStyle==='arcade'?'a/over':'s/over');}
       if(!preparation) void warm().catch(()=>{});
@@ -209,7 +220,7 @@ export function createAudio({AudioContext:Context=globalThis.AudioContext||globa
   }
   function strike(cue,at) {
     if(!cue || !chooseSlot(cue.priority)) return;
-    const key=effectsStyle==='arcade' && ARCADE_CUES.includes(cue.id) && assets.has('a/'+cue.id)?'a/'+cue.id:'s/'+cue.id;
+    const key=cue.key??(effectsStyle==='arcade' && ARCADE_CUES.includes(cue.id) && assets.has('a/'+cue.id)?'a/'+cue.id:'s/'+cue.id);
     const voice=source(key,cue.strength*CABINET_GAINS[cue.bus],cue.pan);
     if(!voice) return;
     Object.assign(voice,{at,priority:cue.priority});
@@ -219,6 +230,13 @@ export function createAudio({AudioContext:Context=globalThis.AudioContext||globa
     voice.node.onended=()=>drop(voice);
     voice.node.start(at);
     maxVoices=Math.max(maxVoices,voices.size);
+  }
+  function eventCue(event,state){
+    if(!REWARD_CUES.includes(event.type))return mapContact(event,state);
+    const id=event.type,complete=id.endsWith('-complete');
+    const key=effectsStyle==='arcade'&&assets.has('r/'+id)?'r/'+id:
+      complete?'s/award':id==='challenge-expired'?'s/warning':'s/score-pair';
+    return {id,key,strength:complete?1:.72,rate:1,bus:'score',priority:complete?3:1};
   }
   function rolling(state,at) {
     if(state.phase!=='playing') {quietRoll();return;}
@@ -257,6 +275,8 @@ export function createAudio({AudioContext:Context=globalThis.AudioContext||globa
       for(let i=0;i<Math.min(state.events.length,AUDIO_LIMITS.ledger);i++) {
         const event=state.events[i];
         switch(event.type) {
+          case 'finale-complete':case 'storm-complete':choose('high',6);break;
+          case 'circuit-complete':case 'relay-complete':choose('lattice',4);break;
           case 'precision': case 'jackpot':choose('high',5);break;
           case 'symmetry-circuit':choose('lattice',4);break;
           case 'wire-entry':case 'wire-exit':choose('steel',3);break;
@@ -332,7 +352,7 @@ export function createAudio({AudioContext:Context=globalThis.AudioContext||globa
     if(state.tiltHeat>=1.5 && previousHeat<1.5 && !state.tilted) play({type:'warning'});
     previousMask=mask;previousHeat=state.tiltHeat??0;
   }
-  function update(state,{highScore=false}={}) {
+  function update(state,{highScore=false,handoff=false}={}) {
     if(disposed || ended || !Number.isSafeInteger(state.tick) || state.tick<0 || state.tick<=lastTick) return;
     lastTick=state.tick;
     if(paused || context?.state!=='running' || !master) return;
@@ -349,14 +369,14 @@ export function createAudio({AudioContext:Context=globalThis.AudioContext||globa
         quietMusic();anchorTick=lastTick;anchorTime=at=now+.008;
       }
       at=Math.max(now,at);
-      if(lastTick<=skipUntil && state.phase!=='over') return;
-      if(state.phase==='over') {
-        ended=true;quietEffects();quietMusic();
+      if(lastTick<=skipUntil && state.phase!=='over' && !handoff) return;
+      if(state.phase==='over' || handoff) {
+        ended=!handoff;quietEffects();quietMusic();
         if(effects) for(let i=0;i<Math.min(AUDIO_LIMITS.ledger,state.events.length);i++) {
           const e=state.events[i];
           if(e.type==='drain'||e.type==='bonus')strike(mapContact(e,state),at);
         }
-        if(music) {
+        if(music && !handoff) {
           if(highScore) current=playPhrase('high',0,at,lastTick*FRAMES_PER_TICK,0,true);
           else {
             current=source(effectsStyle==='arcade' && assets.has('a/over')?'a/over':'s/over',.15);
@@ -367,7 +387,7 @@ export function createAudio({AudioContext:Context=globalThis.AudioContext||globa
           }
         }
       } else {
-        const play=e=>{if(effects) strike(mapContact(e,state),at);};
+        const play=e=>{if(effects) strike(eventCue(e,state),at);};
         observeHardware(state,play);
         if(effects) {
           rolling(state,at);
@@ -383,13 +403,13 @@ export function createAudio({AudioContext:Context=globalThis.AudioContext||globa
       maxQueue=Math.max(maxQueue,queue);
     } catch {detach();}
   }
-  return {activate,prepare:warm,update,suspend,reset,transport,
+  return {activate,prepare:warm,update,suspend,handoff,reset,transport,
     needsActivation(){return !disposed && (music||effects) && (paused||context?.state!=='running'||!master);},
     setEffectsStyle(value){
       if(value!=='steel' && value!=='arcade') throw RangeError('Unknown effects style');
       if(value===effectsStyle) return;
       effectsStyle=value;quietEffects();
-      if(!disposed && value==='arcade' && context && effects) for(const key of arcadeKeys) asset(key);
+      if(!disposed && value==='arcade' && context && effects) for(const key of [...arcadeKeys,...rewardKeys]) asset(key);
     },
     setMusic(value){music=Boolean(value);if(!music)quietMusic();},
     setEffects(value){effects=Boolean(value);if(!effects)quietEffects();},

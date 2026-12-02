@@ -232,6 +232,7 @@ dialog:has(.sound-foundry){width:min(800px,96vw);max-height:94svh;padding:18px 2
   .sf-files,.sf-actions{gap:5px}
 }
 @media(max-width:850px) and (min-height:451px){
+  .table-station{min-width:0}
   .marquee{display:contents}.marquee .title-block{grid-column:1;grid-row:1}
   .marquee .play-actions{grid-column:2;grid-row:1;justify-self:end}
   .marquee .copper-insert{order:3;justify-self:center;margin:4px 0 8px}
@@ -270,4 +271,26 @@ dialog:has(.sound-foundry){width:min(800px,96vw);max-height:94svh;padding:18px 2
 }
 @media(max-width:850px){
   #fullscreen{padding:6px;min-width:28px}
+}
+
+/* Beyond the High Score: compact, readable challenge and duel information. */
+.rules-select{margin:5px 0;min-width:0}
+.rules-select select{width:100%;min-width:0}
+.match-scores{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;color:#f3d0a1;font:600 11px var(--mono);margin:5px 0}
+.campaign-hud{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 6px;border-top:1px solid #66513c;padding:7px 0;color:#d3decb;font:600 10px/1.25 var(--mono);width:100%}
+.campaign-hud strong{color:#f2c489;overflow-wrap:anywhere}
+#challenge-progress{text-align:right;color:#a4ddbe}
+#challenge-goal{grid-column:1/-1;overflow-wrap:anywhere}
+#chain-info{grid-column:1/-1;color:#e4bf88}
+body[data-mode=handoff] #pause{display:none}
+body[data-mode=handoff] #start{background:#c3dfab;color:#182719}
+@media(max-width:850px){
+  .match-scores,.rules-select{width:100%;margin:2px 0}
+  .campaign-hud{padding:3px 0;font-size:9px;gap:2px 4px}
+  #chain-info{grid-column:1/-1}
+}
+@media(max-width:850px) and (min-height:451px){
+  body[data-rules=beyond] .table-station{width:min(100%,calc((100svh - 310px)*.729))}
+  body[data-rules=duel] .table-station{width:min(100%,calc((100svh - 330px)*.729))}
+  body[data-rules=classic] .table-station{width:min(100%,calc((100svh - 255px)*.729))}
 }

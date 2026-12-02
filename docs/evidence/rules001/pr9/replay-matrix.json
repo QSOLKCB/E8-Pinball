@@ -1,0 +1,957 @@
+{
+  "browser": "Chrome/156.0.8078.79",
+  "mode": "headless",
+  "accepted": {
+    "schemaVersion": 2,
+    "gameVersion": "0.2.0",
+    "tableId": "geometry-machine",
+    "tableRevision": 3,
+    "simulation": {
+      "physicsVersion": "mechanical-precision-route-1",
+      "hz": 120,
+      "substeps": 3,
+      "maxImpacts": 3,
+      "railSolver": "swept-capsule-v1"
+    },
+    "seed": 33,
+    "inputs": [
+      [
+        0,
+        4
+      ],
+      [
+        20,
+        0
+      ],
+      [
+        909,
+        4
+      ],
+      [
+        929,
+        0
+      ],
+      [
+        1818,
+        4
+      ],
+      [
+        1838,
+        0
+      ]
+    ],
+    "ticks": 2727,
+    "finalScore": 22450,
+    "finalDigest": "a974c90d"
+  },
+  "liveReference": {
+    "schemaVersion": 2,
+    "gameVersion": "0.3.0",
+    "tableId": "geometry-machine",
+    "tableRevision": 3,
+    "simulation": {
+      "physicsVersion": "mechanical-precision-route-1",
+      "hz": 120,
+      "substeps": 3,
+      "maxImpacts": 3,
+      "railSolver": "swept-capsule-v1"
+    },
+    "seed": 1,
+    "inputs": [
+      [
+        0,
+        4
+      ],
+      [
+        20,
+        0
+      ],
+      [
+        22,
+        32
+      ],
+      [
+        23,
+        0
+      ],
+      [
+        912,
+        4
+      ],
+      [
+        932,
+        0
+      ],
+      [
+        1824,
+        4
+      ],
+      [
+        1844,
+        0
+      ]
+    ],
+    "ticks": 2733,
+    "finalScore": 22450,
+    "finalDigest": "dfa6be53"
+  },
+  "arcadeReference": {
+    "schemaVersion": 2,
+    "gameVersion": "0.3.1",
+    "tableId": "geometry-machine",
+    "tableRevision": 4,
+    "simulation": {
+      "physicsVersion": "mechanical-precision-route-arcade-1",
+      "hz": 120,
+      "substeps": 3,
+      "maxImpacts": 3,
+      "railSolver": "swept-capsule-v1"
+    },
+    "seed": 1,
+    "inputs": [
+      [
+        0,
+        4
+      ],
+      [
+        20,
+        0
+      ],
+      [
+        22,
+        32
+      ],
+      [
+        23,
+        0
+      ],
+      [
+        52,
+        1
+      ],
+      [
+        82,
+        2
+      ],
+      [
+        112,
+        3
+      ],
+      [
+        142,
+        0
+      ],
+      [
+        172,
+        1
+      ],
+      [
+        202,
+        2
+      ],
+      [
+        232,
+        3
+      ],
+      [
+        262,
+        0
+      ],
+      [
+        292,
+        1
+      ],
+      [
+        322,
+        2
+      ],
+      [
+        352,
+        3
+      ],
+      [
+        382,
+        0
+      ],
+      [
+        412,
+        1
+      ],
+      [
+        442,
+        2
+      ],
+      [
+        472,
+        3
+      ],
+      [
+        502,
+        0
+      ],
+      [
+        532,
+        1
+      ],
+      [
+        562,
+        2
+      ],
+      [
+        592,
+        3
+      ],
+      [
+        622,
+        0
+      ],
+      [
+        652,
+        1
+      ],
+      [
+        682,
+        2
+      ],
+      [
+        712,
+        3
+      ],
+      [
+        742,
+        0
+      ],
+      [
+        772,
+        1
+      ],
+      [
+        802,
+        2
+      ],
+      [
+        832,
+        3
+      ],
+      [
+        862,
+        0
+      ],
+      [
+        892,
+        1
+      ],
+      [
+        922,
+        2
+      ],
+      [
+        952,
+        3
+      ],
+      [
+        982,
+        0
+      ],
+      [
+        1012,
+        1
+      ],
+      [
+        1042,
+        2
+      ],
+      [
+        1072,
+        3
+      ],
+      [
+        1102,
+        0
+      ],
+      [
+        1132,
+        1
+      ],
+      [
+        1162,
+        2
+      ],
+      [
+        1192,
+        3
+      ],
+      [
+        1222,
+        0
+      ],
+      [
+        1742,
+        4
+      ],
+      [
+        1762,
+        0
+      ],
+      [
+        1794,
+        1
+      ],
+      [
+        1824,
+        2
+      ],
+      [
+        1854,
+        3
+      ],
+      [
+        1884,
+        0
+      ],
+      [
+        1914,
+        1
+      ],
+      [
+        1944,
+        2
+      ],
+      [
+        1974,
+        3
+      ],
+      [
+        2004,
+        0
+      ],
+      [
+        2034,
+        1
+      ],
+      [
+        2064,
+        2
+      ],
+      [
+        2094,
+        3
+      ],
+      [
+        2124,
+        0
+      ],
+      [
+        2154,
+        1
+      ],
+      [
+        2184,
+        2
+      ],
+      [
+        2214,
+        3
+      ],
+      [
+        2244,
+        0
+      ],
+      [
+        2274,
+        1
+      ],
+      [
+        2304,
+        2
+      ],
+      [
+        2334,
+        3
+      ],
+      [
+        2364,
+        0
+      ],
+      [
+        2394,
+        1
+      ],
+      [
+        2424,
+        2
+      ],
+      [
+        2454,
+        3
+      ],
+      [
+        2484,
+        0
+      ],
+      [
+        2514,
+        1
+      ],
+      [
+        2544,
+        2
+      ],
+      [
+        2574,
+        3
+      ],
+      [
+        2604,
+        0
+      ],
+      [
+        2634,
+        1
+      ],
+      [
+        2664,
+        2
+      ],
+      [
+        2694,
+        3
+      ],
+      [
+        2724,
+        0
+      ],
+      [
+        2754,
+        1
+      ],
+      [
+        2784,
+        2
+      ],
+      [
+        2814,
+        3
+      ],
+      [
+        2844,
+        0
+      ],
+      [
+        2874,
+        1
+      ],
+      [
+        2904,
+        2
+      ],
+      [
+        2934,
+        3
+      ],
+      [
+        2964,
+        0
+      ],
+      [
+        3484,
+        4
+      ],
+      [
+        3504,
+        0
+      ],
+      [
+        3536,
+        1
+      ],
+      [
+        3566,
+        2
+      ],
+      [
+        3596,
+        3
+      ],
+      [
+        3626,
+        0
+      ],
+      [
+        3656,
+        1
+      ],
+      [
+        3686,
+        2
+      ],
+      [
+        3716,
+        3
+      ],
+      [
+        3746,
+        0
+      ],
+      [
+        3776,
+        1
+      ],
+      [
+        3806,
+        2
+      ],
+      [
+        3836,
+        3
+      ],
+      [
+        3866,
+        0
+      ],
+      [
+        3896,
+        1
+      ],
+      [
+        3926,
+        2
+      ],
+      [
+        3956,
+        3
+      ],
+      [
+        3986,
+        0
+      ],
+      [
+        4016,
+        1
+      ],
+      [
+        4046,
+        2
+      ],
+      [
+        4076,
+        3
+      ],
+      [
+        4106,
+        0
+      ],
+      [
+        4136,
+        1
+      ],
+      [
+        4166,
+        2
+      ],
+      [
+        4196,
+        3
+      ],
+      [
+        4226,
+        0
+      ],
+      [
+        4256,
+        1
+      ],
+      [
+        4286,
+        2
+      ],
+      [
+        4316,
+        3
+      ],
+      [
+        4346,
+        0
+      ],
+      [
+        4376,
+        1
+      ],
+      [
+        4406,
+        2
+      ],
+      [
+        4436,
+        3
+      ],
+      [
+        4466,
+        0
+      ],
+      [
+        4496,
+        1
+      ],
+      [
+        4526,
+        2
+      ],
+      [
+        4556,
+        3
+      ],
+      [
+        4586,
+        0
+      ],
+      [
+        4616,
+        1
+      ],
+      [
+        4646,
+        2
+      ],
+      [
+        4676,
+        3
+      ],
+      [
+        4706,
+        0
+      ]
+    ],
+    "ticks": 5217,
+    "finalScore": 33175,
+    "finalDigest": "68108275"
+  },
+  "cases": [
+    {
+      "id": "silence",
+      "settings": {
+        "music": false,
+        "effects": false,
+        "track": "copper",
+        "copper": false,
+        "volume": 0.5,
+        "effectsStyle": "steel",
+        "profile": "precision"
+      },
+      "balls": [
+        "1",
+        "2",
+        "3"
+      ],
+      "transitions": 1,
+      "deviceFailures": 0,
+      "starts": 0,
+      "lampDraws": 0,
+      "score": 22450,
+      "summary": "Game over",
+      "reduced": false,
+      "liveDigest": "dfa6be53",
+      "acceptedDigest": "a974c90d",
+      "acceptedInputChanges": 6
+    },
+    {
+      "id": "mechanics",
+      "settings": {
+        "music": false,
+        "effects": true,
+        "track": "copper",
+        "copper": false,
+        "volume": 0.5,
+        "effectsStyle": "steel",
+        "profile": "precision"
+      },
+      "balls": [
+        "1",
+        "2",
+        "3"
+      ],
+      "transitions": 1,
+      "deviceFailures": 0,
+      "starts": 158,
+      "lampDraws": 0,
+      "score": 22450,
+      "summary": "Game over",
+      "reduced": false,
+      "liveDigest": "dfa6be53",
+      "acceptedDigest": "a974c90d",
+      "acceptedInputChanges": 6
+    },
+    {
+      "id": "classic",
+      "settings": {
+        "music": true,
+        "effects": true,
+        "track": "classic",
+        "copper": false,
+        "volume": 0.5,
+        "effectsStyle": "steel",
+        "profile": "precision"
+      },
+      "balls": [
+        "1",
+        "2",
+        "3"
+      ],
+      "transitions": 1,
+      "deviceFailures": 0,
+      "starts": 381,
+      "lampDraws": 0,
+      "score": 22450,
+      "summary": "Game over",
+      "reduced": false,
+      "liveDigest": "dfa6be53",
+      "acceptedDigest": "a974c90d",
+      "acceptedInputChanges": 6
+    },
+    {
+      "id": "expanded",
+      "settings": {
+        "music": true,
+        "effects": true,
+        "track": "steel",
+        "copper": false,
+        "volume": 0.5,
+        "effectsStyle": "steel",
+        "profile": "precision"
+      },
+      "balls": [
+        "1",
+        "2",
+        "3"
+      ],
+      "transitions": 1,
+      "deviceFailures": 0,
+      "starts": 381,
+      "lampDraws": 0,
+      "score": 22450,
+      "summary": "Game over",
+      "reduced": false,
+      "liveDigest": "dfa6be53",
+      "acceptedDigest": "a974c90d",
+      "acceptedInputChanges": 6
+    },
+    {
+      "id": "arcade-silence",
+      "settings": {
+        "music": false,
+        "effects": false,
+        "track": "copper",
+        "copper": false,
+        "volume": 0.5,
+        "effectsStyle": "steel",
+        "profile": "arcade"
+      },
+      "balls": [
+        "1",
+        "2",
+        "3"
+      ],
+      "transitions": 1,
+      "deviceFailures": 0,
+      "starts": 0,
+      "lampDraws": 0,
+      "score": 33175,
+      "summary": "Game over",
+      "reduced": false,
+      "liveDigest": "68108275",
+      "acceptedDigest": "68108275",
+      "acceptedInputChanges": 128
+    },
+    {
+      "id": "arcade",
+      "settings": {
+        "music": true,
+        "effects": true,
+        "track": "arcade",
+        "copper": false,
+        "volume": 0.5,
+        "effectsStyle": "arcade",
+        "profile": "arcade"
+      },
+      "balls": [
+        "1",
+        "2",
+        "3"
+      ],
+      "transitions": 1,
+      "deviceFailures": 0,
+      "starts": 1060,
+      "lampDraws": 0,
+      "score": 33175,
+      "summary": "Game over",
+      "reduced": false,
+      "liveDigest": "68108275",
+      "acceptedDigest": "68108275",
+      "acceptedInputChanges": 128
+    },
+    {
+      "id": "arcade-pause-foundry",
+      "settings": {
+        "music": true,
+        "effects": true,
+        "track": "arcade",
+        "copper": false,
+        "volume": 0.5,
+        "effectsStyle": "arcade",
+        "profile": "arcade"
+      },
+      "balls": [
+        "1",
+        "2",
+        "3"
+      ],
+      "transitions": 12,
+      "deviceFailures": 0,
+      "starts": 1060,
+      "lampDraws": 0,
+      "score": 33175,
+      "summary": "Game over",
+      "reduced": false,
+      "foundryContextAfterClose": "closed",
+      "liveDigest": "68108275",
+      "acceptedDigest": "68108275",
+      "acceptedInputChanges": 128
+    },
+    {
+      "id": "adaptive",
+      "settings": {
+        "music": true,
+        "effects": true,
+        "track": "adaptive",
+        "copper": false,
+        "volume": 0.5,
+        "effectsStyle": "steel",
+        "profile": "precision"
+      },
+      "balls": [
+        "1",
+        "2",
+        "3"
+      ],
+      "transitions": 1,
+      "deviceFailures": 0,
+      "starts": 307,
+      "lampDraws": 0,
+      "score": 22450,
+      "summary": "Game over",
+      "reduced": false,
+      "liveDigest": "dfa6be53",
+      "acceptedDigest": "a974c90d",
+      "acceptedInputChanges": 6
+    },
+    {
+      "id": "copper",
+      "settings": {
+        "music": true,
+        "effects": true,
+        "track": "copper",
+        "copper": true,
+        "volume": 0.5,
+        "effectsStyle": "steel",
+        "profile": "precision"
+      },
+      "balls": [
+        "1",
+        "2",
+        "3"
+      ],
+      "transitions": 1,
+      "deviceFailures": 0,
+      "starts": 381,
+      "lampDraws": 173,
+      "score": 22450,
+      "summary": "Game over",
+      "reduced": false,
+      "liveDigest": "dfa6be53",
+      "acceptedDigest": "a974c90d",
+      "acceptedInputChanges": 6
+    },
+    {
+      "id": "device-failure",
+      "settings": {
+        "music": true,
+        "effects": true,
+        "track": "copper",
+        "copper": false,
+        "volume": 0.5,
+        "effectsStyle": "steel",
+        "profile": "precision"
+      },
+      "balls": [
+        "1",
+        "2",
+        "3"
+      ],
+      "transitions": 1,
+      "deviceFailures": 6,
+      "starts": 0,
+      "lampDraws": 0,
+      "score": 22450,
+      "summary": "Game over",
+      "reduced": false,
+      "liveDigest": "dfa6be53",
+      "acceptedDigest": "a974c90d",
+      "acceptedInputChanges": 6
+    },
+    {
+      "id": "pause-resume",
+      "settings": {
+        "music": true,
+        "effects": true,
+        "track": "copper",
+        "copper": true,
+        "volume": 0.5,
+        "effectsStyle": "steel",
+        "profile": "precision"
+      },
+      "balls": [
+        "1",
+        "2",
+        "3"
+      ],
+      "transitions": 12,
+      "deviceFailures": 0,
+      "starts": 381,
+      "lampDraws": 0,
+      "score": 22450,
+      "summary": "Game over",
+      "reduced": true,
+      "liveDigest": "dfa6be53",
+      "acceptedDigest": "a974c90d",
+      "acceptedInputChanges": 6
+    },
+    {
+      "id": "foundry-before-play",
+      "settings": {
+        "music": true,
+        "effects": true,
+        "track": "copper",
+        "copper": false,
+        "volume": 0.5,
+        "effectsStyle": "steel",
+        "profile": "precision"
+      },
+      "balls": [
+        "1",
+        "2",
+        "3"
+      ],
+      "transitions": 1,
+      "deviceFailures": 0,
+      "starts": 382,
+      "lampDraws": 0,
+      "score": 22450,
+      "summary": "Game over",
+      "reduced": false,
+      "foundryContextAfterClose": "closed",
+      "liveDigest": "dfa6be53",
+      "acceptedDigest": "a974c90d",
+      "acceptedInputChanges": 6
+    }
+  ]
+}

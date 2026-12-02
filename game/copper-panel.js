@@ -14,7 +14,7 @@ const programs = [0,1,2,3].map(phase => createCopperProgram({
     {line:21,op:'palette',index:3,color:[134,104,74,255]}
   ]
 }));
-const relays = new Set(['rail','bat-contact','bumper','sling','guide-wall','wire-entry','ramp-entry','target','jackpot','precision','bank','over']);
+const relays = new Set(['rail','bat-contact','bumper','sling','guide-wall','wire-entry','ramp-entry','target','jackpot','precision','bank','over','shot-chain','relay-complete','circuit-complete','storm-hit','storm-complete','finale-complete']);
 export function createCopperPanel(canvas) {
   const display = new CopperDisplay(W,H);
   const indices = new Uint8Array(W*H);
@@ -38,7 +38,7 @@ export function createCopperPanel(canvas) {
   }
   draw(null,0);
   return {
-    event(type) { if (relays.has(type)) pulse = type==='over'||type==='jackpot' ? 1 : .55; },
+    event(type) { if (relays.has(type)) pulse = type==='over'||type==='jackpot'||type.endsWith('-complete') ? 1 : .55; },
     update(now,enabled,transport) {
       if (!enabled) {
         pulse=0;

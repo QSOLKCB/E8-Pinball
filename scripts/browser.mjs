@@ -17,8 +17,8 @@ const server = createServer(async (req,res) => {
     if (!url.pathname.startsWith('/E8-Pinball/')) throw Error();
     const rel = url.pathname.slice(12) || 'index.html';
     if (rel === 'bench.html') {res.setHeader('Content-Type','text/html');res.end('<!doctype html><body></body>');return;}
-    if (!/^(index\.html|cabinet\.css|(?:game|vendor)\/[\w./-]+\.js)$/.test(rel)) throw Error();
-    const data = await readFile(new URL(rel,root));
+    if (!/^(index\.html|standalone\.html|cabinet\.css|(?:game|vendor)\/[\w./-]+\.js)$/.test(rel)) throw Error();
+    const data = await readFile(new URL(rel==='standalone.html'?'dist/e8-pinball.html':rel,root));
     res.setHeader('Content-Type',rel.endsWith('.js')?'text/javascript':rel.endsWith('.css')?'text/css':'text/html');
     res.end(data);
   } catch { res.writeHead(404); res.end(); }
@@ -78,7 +78,8 @@ async function ready() {
     if(errors.length) throw Error(errors.join('\n'));
     await new Promise(r=>setTimeout(r,20));
   }
-  throw Error('Cabinet failed to boot '+JSON.stringify(requests.slice(-10)));
+  const page=await evaluate('({url:location.href,title:document.title,body:document.body?.innerText.slice(0,500)})');
+  throw Error('Cabinet failed to boot '+JSON.stringify({page,requests:requests.filter(u=>!u.startsWith('data:')).slice(-10)}));
 }
 const harness = `
   window.meter = null;window.contexts=[];
@@ -105,9 +106,10 @@ const harness = `
   let queued=new Map(),stamp=0,frameId=0;
   window.requestAnimationFrame=cb=>{queued.set(++frameId,cb);return frameId;};
   window.cancelAnimationFrame=id=>queued.delete(id);
-  window.drive = frames => {for(let n=0;n<frames;n++) {
-    const work=queued; queued=new Map(); stamp+=1000/60; work.forEach(cb=>cb(stamp));
-  }};
+  window.driveStep = milliseconds => {
+    const work=queued; queued=new Map(); stamp+=milliseconds; work.forEach(cb=>cb(stamp));
+  };
+  window.drive = frames => {for(let n=0;n<frames;n++)driveStep(1000/60);};
   window.tapKey = (code,down) => window.dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{code,bubbles:true,cancelable:true}));
 `;
 
@@ -168,18 +170,147 @@ async function exerciseLab(offline) {
   return {choices,ticks:paused,guideEvents:guide.events};
 }
 
+// Exercise real cabinet controls and a completed schema-3 match in both
+// hosted and disconnected builds, not just the pure match engine.
+async function exerciseDuel(offline){
+  const module=offline?'e8/game/cabinet.js':'./game/cabinet.js';
+  const persistence=offline?'e8/game/persistence.js':'./game/persistence.js';
+  await evaluate(`import(${JSON.stringify(module)}).then(m=>{
+    window.readMatch=m.cabinetMatchStatus;window.readDuelAudio=m.cabinetAudioStatus;
+  })`);
+  const categories=['precision','arcade','beyond-precision','beyond-arcade','duel-precision','duel-arcade'];
+  await evaluate(`import(${JSON.stringify(persistence)}).then(m=>{
+    window.readRankings=()=>Object.fromEntries(${JSON.stringify(categories)}.map(c=>[c,m.loadScores(undefined,c)]));
+  })`);
+  const beforeRankings=await evaluate('readRankings()');
+  assert.deepEqual(beforeRankings['duel-arcade'],[],'Duel qualification starts with an empty ranking');
+  const original=await evaluate(`(()=>({profile:document.getElementById('flipper-profile').value,
+    sound:document.getElementById('sound').getAttribute('aria-pressed')==='true',
+    music:document.getElementById('music').getAttribute('aria-pressed')==='true',
+    best:document.getElementById('best').textContent}))()`);
+  await evaluate(`(()=>{for(const [id,value] of [['game-rules','duel'],['flipper-profile','arcade']]){
+    const n=document.getElementById(id);n.value=value;n.dispatchEvent(new Event('change'));}
+    for(const id of ['sound','music']){const n=document.getElementById(id);if(n.getAttribute('aria-pressed')!=='true')n.click();}
+    document.activeElement.blur();})()`);
+  await key('Enter','keyDown');await key('Enter','keyUp');
+  await evaluate(`(async()=>{
+    for(let i=0;i<120&&readDuelAudio().device!=='running';i++)await new Promise(nativeFrame);
+    if(readDuelAudio().device!=='running')throw Error('Duel audio did not start');
+    drive(1);
+  })()`);
+  await key('Space','keyDown');await evaluate('drive(13)');await key('Space','keyUp');
+  const handoffAudio=await evaluate(`(async()=>{
+    // Pace the outgoing turn against the native device, including its drain.
+    for(let i=0;i<2400&&readMatch().mode==='active';i++){await new Promise(nativeFrame);drive(1);}
+    if(readMatch().mode!=='handoff')throw Error('First duel drain did not hand off');
+    return readDuelAudio();
+  })()`);
+  assert.equal(handoffAudio.cueCounts.drain,1);
+  assert.equal(handoffAudio.cueCounts.score,1,'Earned ball bonus chime');
+  assert.equal(handoffAudio.voices,2,'Drain and bonus tails survive the handoff');
+  assert.equal(handoffAudio.musicSources,0,'No match-ending music at handoff');
+  assert.equal(handoffAudio.late,0);assert.equal(handoffAudio.dropped,0);
+  const waiting=await evaluate('JSON.stringify(readMatch())');
+  await evaluate('drive(5)');assert.equal(await evaluate('JSON.stringify(readMatch())'),waiting);
+  // All controls are up at confirmation. A new trusted press must survive
+  // the discarded first sample and charge every subsequent incoming tick.
+  await key('Enter','keyDown');await key('Enter','keyUp');await key('Space','keyDown');
+  await evaluate(`drive(1);driveStep(1000/120)`);
+  assert.equal(await evaluate('readMatch().players[1].tick'),1);
+  assert.equal(await evaluate('readMatch().players[1].chargeTicks'),0);
+  await evaluate(`for(const id of ['sound','music'])document.getElementById(id).click();
+    drive(6);driveStep(1000/120)`);
+  assert.equal(await evaluate('readMatch().players[1].tick'),14);
+  assert.equal(await evaluate('readMatch().players[1].chargeTicks'),13);
+  await key('Space','keyUp');await evaluate('drive(1)');
+  assert.equal(await evaluate('readMatch().players[1].phase'),'playing','Fresh incoming press launches');
+  const live=await evaluate(`(()=>{
+    const turns=[0,1],drainChecks=[];
+    let frames=0;
+    while(document.body.dataset.mode!=='ended'&&frames<24000){
+      let m=readMatch();
+      if(m.mode==='handoff'){
+        const snapshot=JSON.stringify(m);
+        tapKey('Space',true);drive(5);
+        if(JSON.stringify(readMatch())!==snapshot)throw Error('Handoff advanced the simulation');
+        const rules=document.getElementById('game-rules');rules.value='classic';rules.dispatchEvent(new Event('change'));
+        if(rules.value!=='duel')throw Error('Changed rules during a match');
+        document.getElementById('start').click();drive(3);tapKey('Space',false);drive(2);
+        m=readMatch();
+        const p=m.players[m.active];
+        if(p.phase!=='shooter'||p.chargeTicks!==0)throw Error('Outgoing held control leaked into next turn');
+        turns.push(m.active);drainChecks.push(m.tick);frames+=10;
+      } else if(m.mode==='active'){
+        if(m.players[m.active].phase==='shooter'){
+          // Distinct player launches make score ordering and winner checks sensitive.
+          tapKey('Space',true);drive(m.active===0?13:7);tapKey('Space',false);drive(1);frames+=14;
+        } else {drive(5);frames+=5;}
+      } else throw Error('Unexpected mode '+m.mode);
+    }
+    if(document.body.dataset.mode!=='ended')throw Error('Duel did not finish');
+    document.querySelector('#dialog-body button').click();
+    return {turns,drainChecks,state:readMatch(),summary:document.querySelector('#dialog-body h3').textContent,
+      cards:[...document.querySelectorAll('#dialog-body .score-card')].map(n=>({
+        label:n.querySelector('span').textContent,score:n.querySelector('strong').textContent
+      })),scoreboard:['score-p1','score-p2'].map(id=>document.getElementById(id).textContent)};
+  })()`);
+  assert.deepEqual(live.turns,[0,1,0,1,0,1]);
+  assert.equal(live.state.players.length,2);
+  assert(live.state.players.every(p=>p.phase==='over'&&p.ball===3));
+  const receipt=await downloadJson('e8-geometry-replay.json');
+  assert.equal(receipt.gameVersion,'0.4.0');assert.equal(receipt.schemaVersion,3);
+  assert.equal(receipt.tableRevision,6);assert.equal(receipt.profile,'arcade');assert.equal(receipt.playerCount,2);
+  assert.deepEqual(receipt.finalScores,live.state.players.map(p=>p.score));
+  assert.notEqual(receipt.finalScores[0],receipt.finalScores[1],'Duel must exercise unequal ordered scores');
+  const formatted=receipt.finalScores.map(n=>n.toLocaleString('en-US'));
+  assert.deepEqual(live.scoreboard,formatted,'Labeled P1/P2 scoreboard order');
+  assert.deepEqual(live.cards,formatted.map((score,i)=>({label:'Player '+(i+1),score})),'Labeled summary score order');
+  assert.equal(live.summary,'Player '+(receipt.finalScores[0]>receipt.finalScores[1]?1:2)+' wins');
+  const verifier=offline?'e8/game/verify-recording.js':'./game/verify-recording.js';
+  const verified=await evaluate(`import(${JSON.stringify(verifier)}).then(m=>m.verifyRecording(${JSON.stringify(receipt)}))`);
+  assert.equal(verified.phase,'over');assert.deepEqual(verified.scores,receipt.finalScores);
+  assert.equal(verified.digest,receipt.finalDigest);
+  // Wait for the queued same-origin ranking writes before reading storage.
+  await evaluate(`navigator.locks?.request('qsol.e8-pinball.scores.v1.duel-arcade',()=>{})`);
+  const afterRankings=await evaluate('readRankings()');
+  for(const category of categories.filter(c=>c!=='duel-arcade')){
+    assert.deepEqual(afterRankings[category],beforeRankings[category],category+' ranking isolation');
+  }
+  assert.deepEqual(afterRankings['duel-arcade'],receipt.finalScores.slice().sort((a,b)=>b-a),'Both scores reach Duel/Arcade');
+  await evaluate(`(()=>{document.getElementById('dialog-close').click();
+    for(const [id,value] of [['game-rules','classic'],['flipper-profile',${JSON.stringify(original.profile)}]]){
+      const n=document.getElementById(id);n.value=value;n.dispatchEvent(new Event('change'));
+    }
+    for(const [id,wanted] of [['sound',${original.sound}],['music',${original.music}]]){
+      const n=document.getElementById(id);if((n.getAttribute('aria-pressed')==='true')!==wanted)n.click();
+    }
+  })()`);
+  assert.equal(await evaluate("document.getElementById('best').textContent"),original.best,'Classic ranking isolation');
+  return {turns:live.turns,scores:verified.scores,digest:verified.digest,ticks:verified.ticks,receipt};
+}
+
 async function run(url,offline) {
   const {targetId}=await rpc('Target.createTarget',{url:'about:blank'});
   session=(await rpc('Target.attachToTarget',{targetId,flatten:true})).sessionId;
   await rpc('Browser.setDownloadBehavior',{behavior:'allow',downloadPath:temp});
   await call('Runtime.enable');await call('Page.enable');await call('Network.enable');
   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
-  if(offline) await call('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
+  const standaloneHttp=offline&&url.startsWith('http:');
+  const network=offline=>call('Network.emulateNetworkConditions',{offline,latency:0,downloadThroughput:0,uploadThroughput:0});
+  async function reload(){
+    if(standaloneHttp)await network(false);
+    await call('Page.reload');await ready();
+    if(standaloneHttp)await network(true);
+  }
+  if(standaloneHttp)await call('Storage.clearDataForOrigin',{origin:new URL(url).origin,storageTypes:'all'});
+  if(offline&&!standaloneHttp) await call('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
   await call('Page.addScriptToEvaluateOnNewDocument',{source:harness});
   requests.length=0;
   await call('Page.navigate',{url});await ready();
+  if(standaloneHttp)await call('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
   const err=()=>assert.deepEqual(errors,[]);
   assert.equal(await evaluate('audioProof().count'),0);
+  assert.equal(await evaluate("document.getElementById('game-rules').value"),'beyond');
   assert.equal(await evaluate("document.getElementById('flipper-profile').value"),'arcade');
   assert.equal(await evaluate("document.getElementById('soundtrack').value"),'arcade');
   assert.equal(await evaluate("document.getElementById('effects-style').value"),'arcade');
@@ -195,7 +326,7 @@ async function run(url,offline) {
   }
   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
   // Keep the historical Precision route audition and archived control sequence.
-  await evaluate("(()=>{for(const [id,value] of [['flipper-profile','precision'],['soundtrack','copper'],['effects-style','steel']]){const n=document.getElementById(id);n.value=value;n.dispatchEvent(new Event('change'));}})()");
+  await evaluate("(()=>{for(const [id,value] of [['game-rules','classic'],['flipper-profile','precision'],['soundtrack','copper'],['effects-style','steel']]){const n=document.getElementById(id);n.value=value;n.dispatchEvent(new Event('change'));}})()");
   await evaluate('drive(2)');
   if(process.env.SCREENSHOT && !offline) {
     const png=await call('Page.captureScreenshot',{format:'png'});
@@ -268,7 +399,7 @@ async function run(url,offline) {
   assert.equal(await evaluate('document.body.dataset.phase'),'shooter');
   const reads=requests.filter(s=>!s.startsWith('data:'));
   for(const name of reads) assert(offline ? name === url : name.startsWith(hosted), 'Unexpected request '+name);
-  await call('Page.reload');await ready();
+  await reload();
   assert.equal(await evaluate('Number(document.getElementById("best").textContent.replaceAll(",",""))'),result.score);
   // Import the accepted release fixture through the same file chooser an owner uses.
   await evaluate("document.getElementById('scores').click()");
@@ -311,9 +442,29 @@ async function run(url,offline) {
   assert.equal(routeScore,1825);
   const routeAudio=await evaluate('readAudio()');
   for(const id of ['ramp-entry','wire-entry','wire-exit']) assert(routeAudio.cueCounts[id]>0,'Missing route cue '+id+' '+JSON.stringify(routeAudio));
-  await call('Page.reload');await ready();
+  await reload();
   const foundry=await exerciseFoundry({evaluate,call,downloadJson,temp,screenshot:!offline && process.env.FOUNDRY_SCREENSHOT});
+  const duel=await exerciseDuel(offline);
+  await reload();
   if(!offline) {
+    await call('Emulation.setDeviceMetricsOverride',{width:375,height:568,deviceScaleFactor:1,mobile:true});
+    await call('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
+    for(const rules of ['classic','beyond','duel']){
+      await evaluate(`(()=>{const n=document.getElementById('game-rules');n.value=${JSON.stringify(rules)};
+        n.dispatchEvent(new Event('change'));window.scrollTo(0,0);drive(2);})()`);
+      for(const state of ['attract','active']){
+        if(state==='active')await evaluate("document.getElementById('start').click();drive(2)");
+        const portrait=await evaluate(`(()=>({scrollY,
+          boxes:[playfield,...document.querySelectorAll('[data-action]')].map(n=>{
+            const r=n.getBoundingClientRect();return {id:n.id||n.dataset.action,left:r.left,top:r.top,right:r.right,bottom:r.bottom};
+          })}))()`);
+        assert.equal(portrait.scrollY,0,'Portrait controls require no scrolling');
+        for(const b of portrait.boxes)assert(b.left>=0&&b.top>=0&&b.right<=375&&b.bottom<=568,
+          rules+' '+state+' short portrait '+JSON.stringify(b));
+      }
+      await reload();
+    }
+    await evaluate("(()=>{const n=document.getElementById('game-rules');n.value='classic';n.dispatchEvent(new Event('change'));})()");
     await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
     await call('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
     await call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
@@ -343,7 +494,7 @@ async function run(url,offline) {
   }
   err();
   await rpc('Target.closeTarget',{targetId});
-  return {...result,lab,foundry,routeAudio,routeScore,legacyResult,resourceCount:reads.length,sampleRate:liveAudio.sampleRate,liveRms:liveAudio.rms,mutedRms:0};
+  return {...result,lab,foundry,duel,routeAudio,routeScore,legacyResult,resourceCount:reads.length,sampleRate:liveAudio.sampleRate,liveRms:liveAudio.rms,mutedRms:0};
 }
 
 // Measure diagnostic draw submission on one production-state trace. Exclude prediction,
@@ -508,9 +659,12 @@ try {
     console.log('Hosted',web);
     const standalone=join(temp,'cabinet.html');
     await copyFile(new URL('dist/e8-pinball.html',root),standalone);
-    const file=await run(pathToFileURL(standalone).href,true);
-    console.log('Offline file',file);
+    const standaloneUrl=process.env.E8_STANDALONE_HTTP?hosted+'standalone.html':pathToFileURL(standalone).href;
+    const file=await run(standaloneUrl,true);
+    console.log(process.env.E8_STANDALONE_HTTP?'Disconnected standalone over HTTP':'Offline file',file);
     assert.equal(web.digest,file.digest);
+    assert.deepEqual(web.duel.receipt,file.duel.receipt,'Exact hosted/offline duel receipt, including every input');
+    assert.deepEqual(web.duel.turns,file.duel.turns,'Hosted/offline duel turn order');
     const render=await benchmark();
     console.log('Rendering',render);
     const overlay=await overlayBenchmark();
@@ -520,7 +674,7 @@ try {
     console.log('Live cabinet',liveGame);
     const sustained=process.env.E8_LONG_RUN ? await liveBenchmark(120000) : undefined;
     if(sustained) console.log('Sustained cabinet',sustained);
-    if(process.env.E8_EVIDENCE) await writeFile(process.env.E8_EVIDENCE,JSON.stringify({browser,mode,hardware,renderer:gpu.auxAttributes?.glRenderer,compositing:gpu.featureStatus?.gpu_compositing,hosted:web,offline:file,render,overlay,copper,liveGame,sustained},null,2)+'\n');
+    if(process.env.E8_EVIDENCE) await writeFile(process.env.E8_EVIDENCE,JSON.stringify({browser,mode,standaloneTransport:process.env.E8_STANDALONE_HTTP?'http':'file',hardware,renderer:gpu.auxAttributes?.glRenderer,compositing:gpu.featureStatus?.gpu_compositing,hosted:web,offline:file,render,overlay,copper,liveGame,sustained},null,2)+'\n');
   }
   assert.deepEqual(errors,[]);
 } finally {
