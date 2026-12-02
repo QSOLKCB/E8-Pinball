@@ -1,12 +1,18 @@
 # Changelog
 
-## v0.9.1 candidate · Table Foundry selection correction
+## v1.0.0 candidate · THE LOST ARCADE COLLECTION
+
+- Consolidates all eight machines and the full creation, replay, championship, cabinet and audio facilities.
+- Adds a complete public-input game and receipt verification matrix for all 64 table/mode/profile combinations.
+- Adds exact-commit native release qualification, non-mutating standalone byte checks, retained stage logs and owner acceptance gates.
+- Aligns release metadata without modifying released gameplay or recording identities.
+
+## v0.9.0 · The Table Foundry (including template selection correction)
 
 - Load a fresh project immediately when the source-template selector changes; synchronize the applied JSON, inspector, geometry preview and practice receipt.
 - Restore the applied source on cancellation or rejection; synchronize the selector after import, JSON apply and local reload. Confirm before replacing edited projects or unapplied drafts.
 - Keep all eight released table definitions and mechanical/replay identities unchanged.
 
-## v0.9.0 · The Table Foundry
 
 - Adds a data-only versioned portable table project, interactive geometry handles, editable JSON, template cloning, validation, local persistence and import/export.
 - Adds isolated silent practice using production mechanics, with custom project-bound deterministic receipts. Protects the released catalogue, rankings and championships.

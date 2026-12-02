@@ -175,3 +175,7 @@ Headed and headless Chrome each completed the hosted and disconnected game at 28
 ## E8-CABINET-001 qualification
 
 Run `node --test tests/cabinet-options.test.mjs`, the complete regression suite, `node scripts/offline.mjs` and `node scripts/browser.mjs`. The cabinet browser contract checks perspective transforms, backing resolution, persisted settings, paused input isolation, bounded frame observations, hardware receipt export, cancellation and hosted/offline behavior. Device-specific timings require an owner run on the actual hardware. See [virtual cabinet contract](VIRTUAL_CABINET.md).
+
+## v1.0.0 release qualification
+
+See [the consolidated exact-commit release runner](RELEASE_QUALIFICATION.md) and [owner acceptance card](OWNER_ACCEPTANCE.md). Previous release results above are historical evidence, not a pass for a later candidate. The full matrix requires completed public-input games and exact same-runtime replay reconstruction across all 64 official categories. Coverage of particular shots is reported independently of game completion.

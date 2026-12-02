@@ -6,9 +6,9 @@ A lost 1996 arcade cabinet, imagined by QSOL-IMC. **The Geometry Machine** is th
 
 ![The ball crossing the chrome Gosset Return after a timed right-flipper shot](docs/evidence/phys002/gosset-return.png)
 
-**[Play E8 Pinball on GitHub Pages](https://qsolkcb.github.io/E8-Pinball/)** · [Latest published release: v0.8.0](https://github.com/QSOLKCB/E8-Pinball/releases/tag/v0.8.0) · [Changelog](CHANGELOG.md)
+**[Play E8 Pinball on GitHub Pages](https://qsolkcb.github.io/E8-Pinball/)** · [Latest published release: v0.9.0](https://github.com/QSOLKCB/E8-Pinball/releases/tag/v0.9.0) · [Changelog](CHANGELOG.md)
 
-**Current development milestone:** Table Foundry template-selection correction (v0.9.1 candidate). Replay Theatre & Championships is published as v0.8.0. Release tagging and device acceptance are separate from development.
+**Current development milestone:** v1.0.0 — THE LOST ARCADE COLLECTION (release candidate). The Table Foundry and its template-selection correction are published together as v0.9.0. Tagging requires explicit owner acceptance.
 
 ## Play
 
@@ -31,7 +31,19 @@ For local development, run `uv run --no-project python -m http.server 3000 --bin
 
 Touch controls sit below the table on small screens. Standard gamepads use the shoulder buttons for flippers and A for the plunger. See [controls](docs/CONTROLS.md).
 
-## The Table Foundry · v0.9.0 candidate
+## v1.0.0 — The Lost Arcade Collection
+
+Eight physically differentiated machines, four game modes, two mechanical profiles, 64 local ranking categories, original chip audio, virtual cabinet options, mechanical laboratory, Replay Theatre, championship and custom Table Foundry. The release milestone consolidates qualification instead of changing released mechanics or receipt identities.
+
+From a clean exact-commit checkout with Node 22+ and local Chromium:
+
+```sh
+node scripts/release-qualification.mjs --out /tmp/e8-v100-evidence
+```
+
+See [release gates and evidence](docs/RELEASE_QUALIFICATION.md) and the [owner acceptance card](docs/OWNER_ACCEPTANCE.md). A successful automated run does not authorize tagging or replace physical playtesting.
+
+## The Table Foundry · v0.9.0
 
 Open **Table Foundry** and select any of the eight machines to load its clone immediately. Reset to template restores the current source; edited projects require confirmation before replacement. Select a geometry handle and click the plan or enter coordinates; add guide rails, bumpers and auxiliary bats; adjust gravity and edit the portable JSON for materials, dimensions, route nodes, elevation and artwork. Validate, save and export a project locally. Test play uses the production 120 Hz physics in a separate silent, unranked solo cabinet. Practice receipts include the complete custom project and can be verified independently. The official machines, rankings and championships never register custom definitions.
 
