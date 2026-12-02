@@ -10,7 +10,6 @@ import {cpus,release} from 'node:os';
 const baseline='9d2dc3b55510da15fffd6ef77d1783d668d201e2';
 const root=realpathSync(fileURLToPath(new URL('../',import.meta.url)));
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
-const read=path=>readFileSync(path,'utf8');
 function git(...args){
  const r=spawnSync('git',args,{cwd:root,encoding:'utf8',maxBuffer:16*1024*1024});
  if(r.error||r.status!==0)throw Error('git '+args.join(' ')+': '+(r.error?.message??r.stderr));
@@ -75,6 +74,7 @@ function main(){
   if(!tests.length)throw Error('No regression tests');
   stage('regression',['--test',...tests]);
   stage('complete-matrix',['tests/release-matrix.mjs']);
+  stage('multiball-activation-matrix',['tests/release-multiball.mjs']);
   for(const profile of ['precision','arcade']){
    const dir=join(out,profile);mkdirSync(dir);
    const extra={E8_FLIPPER_PROFILE:profile,E8_FAILURE_DIR:dir,E8_ROUTE_FAILURE:join(dir,'route-failure.json'),E8_CONTACT_FAILURE:join(dir,'contact-failure.json')};
