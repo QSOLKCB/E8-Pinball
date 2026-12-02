@@ -1,0 +1,31 @@
+# Maintainer-installable workflow template. Install under .github/workflows/
+# with workflow-write permission; this file alone does not enable Actions.
+name: E8 release qualification
+on:
+  workflow_dispatch:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          # The runtime identity gate compares against the published baseline commit.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Native exact-head qualification
+        run: node scripts/release-qualification.mjs --out "$RUNNER_TEMP/e8-release-evidence" --standalone-http
+      - name: Preserve evidence even on qualification failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e8-release-qualification
+          path: ${{ runner.temp }}/e8-release-evidence
+          if-no-files-found: error

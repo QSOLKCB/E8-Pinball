@@ -3,6 +3,9 @@
 import {readFile, writeFile, mkdir} from 'node:fs/promises';
 import {posix} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {createHash} from 'node:crypto';
+const args=process.argv.slice(2);
+if(args.length>1||args.some(a=>a!=='--check'))throw Error('Usage: node scripts/offline.mjs [--check]');
 
 const root = new URL('../',import.meta.url);
 const read = path => readFile(new URL(path,root),'utf8');
@@ -39,7 +42,13 @@ const notices = await Promise.all(['LICENSE','NOTICE','vendor/games2/LICENSE','v
 replaceOne(/<\/body>/i,'<script type="text/plain" id="distribution-notices">' +
   notices.join('\n\n').replace(/<\/script/gi,'<\\/script') + '</script>\n</body>');
 const dist = new URL('dist/', root);
-await mkdir(dist,{recursive:true});
 const out = new URL('e8-pinball.html',dist);
-await writeFile(out,page);
-console.log(fileURLToPath(out), Buffer.byteLength(page), 'bytes,',Object.keys(imports).length,'modules');
+const bytes=Buffer.from(page),sha256=createHash('sha256').update(bytes).digest('hex');
+if(args.includes('--check')){
+ const committed=await readFile(out);
+ if(!committed.equals(bytes))throw Error('Committed standalone differs from native build; run node scripts/offline.mjs and review the diff');
+ console.log(JSON.stringify({checked:true,bytes:bytes.length,modules:Object.keys(imports).length,sha256}));
+}else{
+ await mkdir(dist,{recursive:true});await writeFile(out,bytes);
+ console.log(fileURLToPath(out), bytes.length, 'bytes,',Object.keys(imports).length,'modules');
+}

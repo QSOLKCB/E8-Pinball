@@ -739,24 +739,73 @@ async function run(url,offline) {
     await evaluate('drive(2)');
     const phone=await evaluate('(()=>{const r=playfield.getBoundingClientRect();const t=document.querySelector("[data-action=plunger]").getBoundingClientRect();return [r.left,r.top,r.right,r.bottom,t.bottom,document.body.scrollWidth]})()');
     assert(phone[0]>=0 && phone[1]>=0 && phone[2]<=390 && phone[3]<=844 && phone[4]<=844 && phone[5]<=390, 'mobile table and controls '+phone);
+    // CDP touch acknowledgement is not a DOM pointer-event delivery barrier.
+    // Observe real browser events before advancing the synthetic frame clock.
+    // Do not synthesize pointer events, force focus, or retry gameplay input.
+    await evaluate(`import('./game/cabinet.js').then(m=>{
+      window.readPortrait=m.cabinetMatchStatus;
+      window.portraitEvents=[];
+      for(const type of ['pointerdown','pointerup','pointercancel','lostpointercapture']){
+        document.addEventListener(type,e=>{
+          const control=e.target.closest?.('[data-action]');
+          if(control)portraitEvents.push({type,action:control.dataset.action,id:e.pointerId,
+            pointerType:e.pointerType,trusted:e.isTrusted});
+        },true);
+      }
+    })`);
+    const portraitState=()=>evaluate(`({
+      state:readPortrait(),phase:document.body.dataset.phase,
+      held:[...document.querySelectorAll('[data-action].held')].map(n=>n.dataset.action).sort(),
+      events:portraitEvents.slice(),focus:document.hasFocus(),hidden:document.hidden,
+      scroll:[scrollX,scrollY],viewport:[innerWidth,innerHeight],
+      dialog:!!document.querySelector('dialog[open]')
+    })`);
+    async function waitPortrait(type,actions){
+      for(let i=0;i<100;i++){
+        const reading=await portraitState();
+        const delivered=actions.every(action=>reading.events.some(e=>
+          e.type===type&&e.action===action&&e.pointerType==='touch'&&e.trusted));
+        if(reading.events.some(e=>e.type==='pointercancel'))throw Error('Portrait touch cancelled '+JSON.stringify(reading));
+        if(delivered)return reading;
+        await new Promise(resolve=>setTimeout(resolve,20));
+      }
+      throw Error('Portrait touch delivery timeout '+type+' '+actions.join(',')+' '+JSON.stringify(await portraitState()));
+    }
     const box=await evaluate(`(()=>{
-      const btn=document.querySelector('[data-action=plunger]');btn.scrollIntoView({block:'center'});
-      const b=btn.getBoundingClientRect();return {x:b.left+b.width/2,y:b.top+b.height/2};
+      const btn=document.querySelector('[data-action=plunger]'),b=btn.getBoundingClientRect();
+      const x=b.left+b.width/2,y=b.top+b.height/2;
+      return {x,y,hit:document.elementFromPoint(x,y)?.closest('[data-action]')?.dataset.action??null};
     })()`);
-    await call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[box]});
+    assert.equal(box.hit,'plunger','Portrait plunger hit target '+JSON.stringify(box));
+    await call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:box.x,y:box.y,id:1}]});
+    const pressed=await waitPortrait('pointerdown',['plunger']);
+    assert.equal(pressed.state.mode,'active','Touch did not start cabinet '+JSON.stringify(pressed));
+    assert.deepEqual(pressed.held,['plunger'],'Plunger not held '+JSON.stringify(pressed));
     await evaluate('drive(15)');
+    const charged=await portraitState();
+    assert.ok(charged.state.players[0].chargeTicks>0,'Touch did not charge plunger '+JSON.stringify(charged));
+    assert.equal(charged.phase,'shooter','Ball launched before release '+JSON.stringify(charged));
     await call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    const released=await waitPortrait('pointerup',['plunger']);
+    assert.deepEqual(released.held,[],'Plunger remains held '+JSON.stringify(released));
     await evaluate('drive(1)');
-    assert.equal(await evaluate('document.body.dataset.phase'),'playing');
+    const launched=await portraitState();
+    assert.equal(launched.phase,'playing','Touch release did not launch '+JSON.stringify(launched));
+    await evaluate('portraitEvents.length=0');
     const fingers=await evaluate(`['left','right'].map((action,id)=>{
       const r=document.querySelector('[data-action="'+action+'"]').getBoundingClientRect();
-      return {id:id+1,x:r.x+r.width/2,y:r.y+r.height/2};
+      const x=r.left+r.width/2,y=r.top+r.height/2;
+      return {id:id+1,x,y,hit:document.elementFromPoint(x,y)?.closest('[data-action]')?.dataset.action??null};
     })`);
-    await call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:fingers});
+    assert.deepEqual(fingers.map(f=>f.hit),['left','right'],'Portrait flipper hit targets '+JSON.stringify(fingers));
+    await call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:fingers.map(({id,x,y})=>({id,x,y}))});
+    const flipped=await waitPortrait('pointerdown',['left','right']);
+    assert.deepEqual(flipped.held,['left','right'],'Both touch flippers must be held '+JSON.stringify(flipped));
     await evaluate('drive(3)');
     assert.equal(await evaluate("document.querySelectorAll('[data-action].held').length"),2);
     await call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-    assert.equal(await evaluate("document.querySelectorAll('[data-action].held').length"),0);
+    const fingersReleased=await waitPortrait('pointerup',['left','right']);
+    assert.deepEqual(fingersReleased.held,[],'Touch flippers remain held '+JSON.stringify(fingersReleased));
     assert.equal(await evaluate('matchMedia("(prefers-reduced-motion: reduce)").matches'),true);
     assert.equal(await evaluate("document.getElementById('pattern-position').value"),'Standby');
   }
